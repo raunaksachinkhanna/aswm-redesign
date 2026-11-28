@@ -176,6 +176,7 @@ ${MARKER}
 <title>${esc(model.name)} · ${esc(family.title)} · ASWM</title>
 <meta name="description" content="${esc(`${model.name}, ${family.title.toLowerCase()}: ${summary}.`)}">
 <link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/motion.css" media="(prefers-reduced-motion: no-preference)">
 <script src="../assets/site.js" defer></script>
 </head>
 <body>
