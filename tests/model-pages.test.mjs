@@ -3,13 +3,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER} from '../scripts/build-model-pages.mjs';
+import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER, pdfText, specPdf, specRows} from '../scripts/build-model-pages.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('model pages and table links are up to date with the product tables', () => {
   const files = buildAll(ROOT);
-  for (const [path, html] of files) assert.equal(readFileSync(ROOT + path, 'utf8'), html, `${path} is stale: run node scripts/build-model-pages.mjs`);
+  for (const [path, content] of files) assert.ok(readFileSync(ROOT + path).equals(Buffer.isBuffer(content) ? content : Buffer.from(content)), `${path} is stale: run node scripts/build-model-pages.mjs`);
   const pages = readdirSync(ROOT + 'models').filter(f => f.endsWith('.html')).map(f => 'models/' + f);
   for (const p of pages) assert.ok(files.has(p), `${p} is no longer in a product table`);
 });
@@ -61,4 +61,27 @@ test('parseTable reads row and column tables and fails loudly on a bad one', () 
 
 test('every generated page carries the generator marker', () => {
   for (const [p, html] of buildAll(ROOT)) if (p.startsWith('models/')) assert.ok(html.includes(MARKER), p);
+});
+
+test('pdfText escapes and encodes for PDF built-in fonts', () => {
+  assert.equal(pdfText('150 × 200 cm'), '150 \\327 200 cm');
+  assert.equal(pdfText('500 g/m²'), '500 g/m\\262');
+  assert.equal(pdfText('MK1 (Olive)'), 'MK1 \\(Olive\\)');
+  assert.equal(pdfText('a\\b'), 'a\\\\b');
+  assert.throws(() => pdfText('\u2603'), /cannot be written/);
+});
+
+test('specPdf writes a valid, deterministic one-page PDF', () => {
+  const model = {name: 'Test', label: 'Model', fields: [['Composition', '50% wool, 50% other fibres'], ['Finished size', '150 × 200 cm'], ['Weight per blanket', '1,500 g'], ['Colour', 'Grey']]};
+  const family = {title: 'Relief blankets', source: 'relief.html'};
+  const rows = specRows(model);
+  assert.deepEqual(rows.find(([l]) => l === 'Area weight'), ['Area weight', 'approx. 500 g/m² (calculated)']);
+  const a = specPdf(model, family, rows), b = specPdf(model, family, rows);
+  assert.ok(a.equals(b));
+  const text = a.toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4') && text.trimEnd().endsWith('%%EOF'));
+  const start = Number(/startxref\n(\d+)/.exec(text)[1]);
+  assert.equal(text.slice(start, start + 4), 'xref');
+  for (const m of text.matchAll(/^(\d{10}) 00000 n $/gm)) assert.match(text.slice(Number(m[1])), /^\d+ 0 obj/);
+  assert.ok(a.length < 4096, `PDF is ${a.length} bytes`);
 });

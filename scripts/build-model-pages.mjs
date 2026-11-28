@@ -16,6 +16,7 @@ const PHOTOS = 'assets/img/models';
 // Colourway names for extra photographs, from the file names on aswm.com.
 const COLOURWAYS = {'super-cheviot-throw-2': 'grey checks', 'sunshine-throws-2': 'red', 'sunshine-throws-3': 'lavender', 'sunshine-throws-4': 'maroon'};
 import {join, resolve} from 'node:path';
+import {deflateSync} from 'node:zlib';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const FAMILIES = [
@@ -118,12 +119,95 @@ function chrome(html) {
   return {header: up(/<header class="site-head">[\s\S]*?<\/header>/.exec(html)[0]), footer: up(/<footer class="site-foot">[\s\S]*?<\/footer>/.exec(html)[0])};
 }
 
-function modelPage(model, family, siblings, {header, footer}, photos = []) {
+// The specification rows shown on a model page and its PDF: the table's fields, plus a calculated area weight
+// after the weight when one size and one weight allow it. n = fields. Time O(n), auxiliary space O(n).
+export function specRows(model) {
   const rows = [[model.label, model.name], ...model.fields];
   const size = model.fields.find(([l]) => l === 'Finished size')?.[1];
   const weight = model.fields.find(([l]) => l === 'Weight per blanket')?.[1];
   const calc = !model.fields.some(([l]) => l === 'Area weight') && size && weight ? areaWeight(size, weight) : null;
   if (calc) rows.splice(rows.findIndex(([l]) => l === 'Weight per blanket') + 1, 0, ['Area weight', calc]);
+  return rows;
+}
+
+// --- One-page specification sheet as a PDF, written directly (no dependencies, no embedded fonts). ---
+// PDF's built-in fonts (Helvetica, Times) with WinAnsi encoding cover every character the tables use (× ² ·).
+// n = characters on the page. Time O(n), auxiliary space O(n). Deterministic: no dates, so rebuilds are byte-identical.
+const WINANSI = {'\u2019': 0x92, '\u2018': 0x91, '\u201c': 0x93, '\u201d': 0x94, '\u2013': 0x96};
+export function pdfText(str) {
+  let out = '';
+  for (const ch of str) {
+    const code = WINANSI[ch] ?? ch.codePointAt(0);
+    if (code > 0xff) throw new Error(`character ${ch} cannot be written in a PDF built-in font`);
+    out += ch === '(' || ch === ')' || ch === '\\' ? '\\' + ch : code < 32 || code > 126 ? '\\' + code.toString(8).padStart(3, '0') : ch;
+  }
+  return out;
+}
+// Greedy word wrap by an average Helvetica width (0.52 em), conservative so text never runs past the margin.
+function wrap(text, size, width) {
+  const max = Math.floor(width / (size * 0.52)), lines = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line && (line + ' ' + word).length > max) { lines.push(line); line = word; } else line = line ? line + ' ' + word : word;
+  }
+  return line ? [...lines, line] : lines;
+}
+export function specPdf(model, family, rows) {
+  const INK = '0.145 0.220 0.180', RUST = '0.561 0.251 0.157', MUTED = '0.322 0.349 0.298', RULE = '0.776 0.776 0.714';
+  const ops = [];
+  const text = (font, size, x, y, str, colour = INK) => ops.push(`${colour} rg BT /${font} ${size} Tf ${x} ${y} Td (${pdfText(str)}) Tj ET`);
+  const line = (y, w = 0.6) => ops.push(`${RULE} RG ${w} w 50 ${y} m 545 ${y} l S`);
+  text('F3', 17, 50, 792, 'Amritsar Swadeshi Textile Corporation Pvt. Ltd.');
+  text('F1', 9, 50, 776, 'Amritsar, Punjab, India  \u00b7  info@aswm.com  \u00b7  +91 92160 14406  \u00b7  +91 82830 33162', MUTED);
+  line(764, 1);
+  text('F2', 10, 50, 736, family.title, RUST);
+  text('F3', 30, 50, 702, model.name);
+  text('F2', 11, 50, 666, 'Specification');
+  let y = 650;
+  line(y + 2, 1);
+  for (const [label, value] of rows) {
+    const lines = wrap(value, 10.5, 320);
+    text('F2', 10.5, 50, y - 15, label);
+    lines.forEach((l, i) => text('F1', 10.5, 225, y - 15 - i * 14, l));
+    y -= 12 + lines.length * 14;
+    line(y);
+  }
+  y -= 26;
+  const notes = [];
+  if (rows.some(([, v]) => v.includes('(calculated)'))) notes.push('Area weight is calculated from the finished size and weight. It is not measured.');
+  notes.push(`Published specifications on aswm.com: aswm.com/${family.source}`, 'All values are subject to confirmation on order.');
+  for (const note of notes) for (const l of wrap(note, 9, 495)) { text('F1', 9, 50, y, l, MUTED); y -= 13; }
+  y -= 14;
+  text('F2', 11, 50, y, `Request a quotation for ${model.name}`, RUST);
+  text('F1', 10, 50, y - 16, 'Email info@aswm.com with the quantity, destination and any packing or marking needs.');
+  line(64);
+  text('F1', 8, 50, 50, 'Independent portfolio concept. Not affiliated with ASWM. Specifications as published by ASWM.', MUTED);
+  const stream = deflateSync(Buffer.from(ops.join('\n'), 'latin1'), {level: 9});
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R >>',
+    null,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>',
+    `<< /Title (${pdfText(`${model.name} specification`)}) /Producer (scripts/build-model-pages.mjs) >>`
+  ];
+  const parts = [Buffer.from('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', 'latin1')], offsets = [];
+  let length = parts[0].length;
+  objects.forEach((body, i) => {
+    const chunk = body === null
+      ? Buffer.concat([Buffer.from(`${i + 1} 0 obj\n<< /Length ${stream.length} /Filter /FlateDecode >>\nstream\n`), stream, Buffer.from('\nendstream\nendobj\n')])
+      : Buffer.from(`${i + 1} 0 obj\n${body}\nendobj\n`, 'latin1');
+    offsets.push(length); parts.push(chunk); length += chunk.length;
+  });
+  const xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}`;
+  parts.push(Buffer.from(`${xref}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info ${objects.length} 0 R >>\nstartxref\n${length}\n%%EOF\n`, 'latin1'));
+  return Buffer.concat(parts);
+}
+
+function modelPage(model, family, siblings, {header, footer}, photos = [], pdf = null) {
+  const rows = specRows(model);
   const calculated = rows.some(([, v]) => v.includes('(calculated)'));
   const summary = model.fields.map(([, v]) => v).join(', ');
   // Use the table's own quotation link; tables without one (fabric, yarn) get a link prefilled with family and product.
@@ -164,6 +248,7 @@ ${gallery}<div>
 ${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
 </tbody></table>
 ${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}<p class="note"><a href="https://aswm.com/${family.source}">Published specifications on aswm.com</a></p>
+${pdf ? `<p><a href="../${pdf.path}">Download specification (PDF, ${Math.max(1, Math.ceil(pdf.bytes / 1024))} KB)</a></p>\n` : ''}
 ${gallery ? '' : '</div>\n<div>\n'}<h2 id="enq-h">Request a quotation</h2>
 <p>Tell us the quantity, destination and any packing or marking needs. Ask us for samples, packing details and lead times.</p>
 <p><a class="btn" href="${enquiry}">Request a quotation for ${esc(model.name)}</a></p>
@@ -199,7 +284,10 @@ export function buildAll(root) {
       const path = `models/${(family.prefix ?? '') + slugify(model.name)}.html`;
       if (slugs.has(path)) throw new Error(`two models share ${path}`);
       slugs.add(path);
-      out.set(path, modelPage(model, family, models, parts, photosFor(root, (family.prefix ?? '') + slugify(model.name))));
+      const slug = (family.prefix ?? '') + slugify(model.name);
+      const pdf = specPdf(model, family, specRows(model));
+      out.set(`assets/specs/${slug}.pdf`, pdf);
+      out.set(path, modelPage(model, family, models, parts, photosFor(root, slug), {path: `assets/specs/${slug}.pdf`, bytes: pdf.length}));
     }
   }
   for (const [path, html] of pages) out.set(path, html);
@@ -209,24 +297,31 @@ export function buildAll(root) {
 function main() {
   const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
   const files = buildAll(root);
-  const dir = join(root, 'models');
-  const extra = existsSync(dir) ? readdirSync(dir).filter(f => !files.has(`models/${f}`)) : [];
-  const orphans = extra.filter(f => f.endsWith('.html') && readFileSync(join(dir, f), 'utf8').includes(MARKER));
-  const foreign = extra.filter(f => !orphans.includes(f) && f !== '.DS_Store');
-  if (foreign.length) { console.error(`models/ holds files this script did not make: ${foreign.join(', ')}. Move them; nothing was changed.`); process.exit(1); }
-  const stale = [...files].filter(([path, html]) => !existsSync(join(root, path)) || readFileSync(join(root, path), 'utf8') !== html).map(([p]) => p);
+  const specDir = join(root, 'assets/specs');
+  // Generated files carry a marker, so cleanup can never remove anything this script did not make.
+  const generated = path => path.endsWith('.html') ? readFileSync(join(root, path), 'utf8').includes(MARKER)
+    : path.endsWith('.pdf') && readFileSync(join(root, path), 'latin1').includes('/Producer (scripts/build-model-pages.mjs)');
+  const extra = ['models', 'assets/specs'].flatMap(folder => existsSync(join(root, folder))
+    ? readdirSync(join(root, folder)).filter(f => f !== '.DS_Store' && !files.has(`${folder}/${f}`)).map(f => `${folder}/${f}`) : []);
+  const orphans = extra.filter(generated);
+  const foreign = extra.filter(p => !orphans.includes(p));
+  if (foreign.length) { console.error(`Files this script did not make: ${foreign.join(', ')}. Move them; nothing was changed.`); process.exit(1); }
+  const bytes = content => Buffer.isBuffer(content) ? content : Buffer.from(content);
+  const stale = [...files].filter(([path, content]) => !existsSync(join(root, path)) || !readFileSync(join(root, path)).equals(bytes(content))).map(([p]) => p);
   if (process.argv.includes('--check')) {
     if (stale.length || orphans.length) {
-      console.error(`Out of date: ${[...stale, ...orphans.map(f => 'models/' + f + ' (no longer in a table)')].join(', ')}\nRun: node scripts/build-model-pages.mjs`);
+      console.error(`Out of date: ${[...stale, ...orphans.map(p => p + ' (no longer in a table)')].join(', ')}\nRun: node scripts/build-model-pages.mjs`);
       process.exit(1);
     }
     console.log(`${files.size} files up to date`);
     return;
   }
-  mkdirSync(dir, {recursive: true});
+  mkdirSync(join(root, 'models'), {recursive: true});
+  mkdirSync(specDir, {recursive: true});
   for (const path of stale) writeFileSync(join(root, path), files.get(path));
-  for (const f of orphans) rmSync(join(dir, f)); // generated pages whose model left the tables
-  console.log(`${files.size - new Set(FAMILIES.map(f => f.page)).size} model pages; wrote ${stale.length}, removed ${orphans.length}`);
+  for (const path of orphans) rmSync(join(root, path)); // generated files whose model left the tables
+  const pages = [...files.keys()].filter(p => p.startsWith('models/')).length;
+  console.log(`${pages} model pages and ${pages} specification PDFs; wrote ${stale.length}, removed ${orphans.length}`);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();

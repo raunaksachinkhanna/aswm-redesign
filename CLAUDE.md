@@ -6,7 +6,8 @@ humanitarian, government, NGO and export buyers ordering in bulk. Goal: qualifie
 
 Static site, no build step: `index.html`, `blankets.html`, `blankets.html`, `fabrics.html`,
 `company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. `models/*.html` are generated from the
-product tables by `node scripts/build-model-pages.mjs`: edit the tables, then rebuild; never edit model pages by hand. Docs in `docs/` (claims register:
+product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet each in `assets/specs/`: edit the tables,
+  then rebuild; never edit model pages or spec sheets by hand. Docs in `docs/` (claims register:
 `docs/copy-deck.md`). Tooling: `scripts/check.mjs`, `scripts/qa.mjs`, `tests/`. Agents: `.claude/agents/`.
 
 ## Content rules (never break)
