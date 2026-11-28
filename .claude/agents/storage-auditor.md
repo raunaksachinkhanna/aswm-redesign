@@ -23,7 +23,8 @@ For each image over budget give the exact command to recompress it from /source-
   cwebp -q 72 -m 6 -resize 908 0 source-images/loom.jpg -o assets/img/loom-908.webp
   avifenc --min 24 --max 34 -s 4 source-images/loom.png assets/img/loom-908.avif
   ffmpeg -i source-images/loom.jpg -vf scale=908:-1 -c:v libaom-av1 -still-picture 1 -crf 32 assets/img/loom-908.avif
-On macOS without avifenc: sips -s format avif -s formatOptions 55 in.jpg --out out.avif
+Never suggest macOS sips for AVIF: Firefox cannot decode its output. Without avifenc, use sharp from a temp folder
+(npm i --prefix "$TMPDIR/sharp" sharp), never installed in the repo.
 
 Do not suggest rewriting git history; if history is the main cost, explain the trade-off only.
 
