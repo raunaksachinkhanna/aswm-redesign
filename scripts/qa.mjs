@@ -119,13 +119,15 @@ async function worksWithoutJs({page, where, js, name}) {
       tables: [...document.querySelectorAll('main table')].filter(t => !t.closest('#calc')).length,
       hiddenTables: [...document.querySelectorAll('main table')].filter(t => !t.closest('#calc') && !shown(t)).length,
       form: form && {shown: shown(form), action: form.getAttribute('action'), submit: shown(form.querySelector('[type=submit]'))},
-      nojsNote: shown(document.getElementById('nojs'))
+      nojsNote: shown(document.getElementById('nojs')),
+      preview: shown(document.getElementById('preview'))
     };
   });
   if (r.navHidden) fail(where, `${r.navHidden} navigation link(s) hidden without JS`);
   if (name !== 'index.html' && name !== 'company.html' && !r.tables) fail(where, 'no product table');
   if (r.hiddenTables) fail(where, `${r.hiddenTables} table(s) hidden without JS`);
   if (name === 'company.html' && !(r.form?.shown && r.form.submit && r.form.action?.startsWith('mailto:'))) fail(where, 'enquiry form not usable without JS');
+  if (name === 'company.html' && r.preview) fail(where, 'enquiry preview and Copy button shown without JS');
   if (name === 'relief-institutional.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
 }
 
@@ -285,6 +287,7 @@ async function enquiryPrefill({page, origin}) {
     const got = await page.inputValue('#f-' + key);
     if (got !== value) fail('enquiry prefill', `${key} is "${got}", expected "${value}"`);
   }
+  if (!await page.isVisible('#preview')) fail('enquiry prefill', 'enquiry preview should be visible with JS on');
   await page.goto(`${origin}/company.html?family=Not%20a%20family#enquiry`);
   if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
 }

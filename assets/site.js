@@ -114,7 +114,7 @@ if(nav){
 if(rfq){
   const draft=()=>[...new FormData(rfq)].filter(([,v])=>v.trim()).map(([k,v])=>k+': '+v).join('\n');
   const refresh=()=>{byId('summary').textContent=draft();byId('copy-state').textContent=''};
-  rfq.addEventListener('input',refresh);refresh();
+  rfq.addEventListener('input',refresh);refresh();byId('preview').hidden=false;
   byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft());byId('copy-state').textContent=' Copied.'}catch{const range=document.createRange();range.selectNodeContents(byId('summary'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);byId('copy-state').textContent=' Text selected. Use your device’s copy command.'}};
 }
 }
