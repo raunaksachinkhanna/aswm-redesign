@@ -75,7 +75,7 @@ All model names, compositions, sizes, weights and colours on the product pages a
 
 ## Images
 
-**Product photographs:** every model page shows ASWM's own photograph from the product pop-ups on aswm.com (downloaded 28 Nov 2026, at the owner's request): 43 models plus extra colourways for Super Cheviot Throw and Sunshine Throws. They are about 400 × 320 px and dated, so replace them when new photographs exist. Originals are in the gitignored `/source-images/aswm-products/`.
+**Product photographs:** every model page shows ASWM's own photograph from the product pop-ups on aswm.com (downloaded 28 Nov 2026, at the owner's request): 43 models plus extra colourways for Super Cheviot Throw and Sunshine Throws. They are about 400 × 320 px and dated, so replace them when new photographs exist. Originals are in the gitignored `/source-images/aswm-products/`. The six yarn photos are reframed so each cone is centred and fills 85% of the frame height (crop and scale only; nothing retouched), at the owner's request.
 
 **Logo:** the Hansa swan mark in the header is Verified as ASWM's: aswm.com shows a "Hansa Regd." logo on every page (checked 28 Nov 2026). `assets/img/hansa.svg` was converted from ASWM's Illustrator file (`final logo.eps`, 2019) by reading its path data, recoloured to the site ink, with 1px rings so they stay visible at header size. Keep the EPS in `/source-images/` (gitignored).
 
