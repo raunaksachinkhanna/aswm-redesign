@@ -129,7 +129,13 @@ async function worksWithoutJs({page, where, js, name}) {
   if (name === 'relief-institutional.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs];
+// n = images on the page. Time O(n), auxiliary space O(broken). Lazy images not yet fetched are skipped.
+async function imagesLoad({page, where}) {
+  const broken = await page.$$eval('img', imgs => imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.currentSrc || i.src));
+  if (broken.length) fail(where, `broken image(s): ${broken.join(', ')}`);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 

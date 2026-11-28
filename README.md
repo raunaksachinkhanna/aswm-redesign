@@ -43,7 +43,19 @@ Product names, compositions, sizes, weights and colours come from ASWM's publish
 - `docs/content-migration.md`: old page to new page map, 301 redirects, what's still needed from ASWM
 - `docs/known-issues.md`: open bugs and gaps from the latest review
 - `docs/spec-template.html`: fuller relief specification sheet template (packing, testing, commercial rows)
-- `docs/screenshots/`: desktop and mobile renders of every page
+
+## Screenshots
+
+Screenshots are not committed. Every CI run renders every page at 1440, 720, 390 and 320 px, with and without JavaScript: open the run under the Actions tab and download the `screenshots` artifact (kept for 7 days). The weekly audit uploads `audit-screenshots` the same way. Locally, `scripts/qa.mjs` writes them to `screenshots/` (gitignored).
+
+## Checks and agents
+
+```
+node scripts/check.mjs   # size budgets, links and #fragments, img sizes, banned words, em dashes
+node --test              # unit tests (calculator, check helpers)
+```
+
+Browser QA needs Playwright, installed outside the repo (see the top of `scripts/qa.mjs`). `CLAUDE.md` holds the project rules. Claude Code agents live in `.claude/agents/` (reviewer, qa-tester, storage-auditor, claims-auditor, fixer). The weekly audit (`.github/workflows/weekly-audit.yml`) runs them every Monday and updates the pinned "Weekly site audit" issue. Run it any time from Actions > Weekly site audit > Run workflow.
 
 ## Licence
 
