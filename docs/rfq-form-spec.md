@@ -34,7 +34,7 @@ To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own ha
 | 14 | Also send: Samples / Test reports / Specification sheet | Samples, Test reports, Specification sheet | checkboxes | No | | |
 | 15 | Message | Message | textarea | No | | |
 
-Product family options: Relief blankets, Institutional blankets, Traditional blankets, Lifestyle blankets and throws, Acrylic mink blankets, Woollen fabric, Woollen yarn, Not sure yet.
+Product family options: Relief blankets, Institutional blankets, Traditional blankets, Lifestyle blankets and throws, Woollen fabric, Woollen yarn, Not sure yet.
 
 Quantity accepts commas and spaces as separators (`5,000` is fine). Decimals, negatives and text are rejected with a message instead of being silently changed.
 

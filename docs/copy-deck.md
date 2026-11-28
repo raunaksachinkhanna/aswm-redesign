@@ -64,6 +64,7 @@ All model names, compositions, sizes, weights and colours on the product pages a
 | Relief GSM: approx. 433 and 500 g/m² | Calculated (weight ÷ 3 m² nominal size) |
 | Order calculator weights and bale counts | Calculated estimates, labelled as such; bale size is the buyer's input, not a packing spec |
 | Product codes, tolerances, construction, packing, bale data, marking, tests, MOQ, lead time, Incoterm, port, sample policy | Client confirmation required |
+| Acrylic mink blankets | Removed from the site at the owner's request (28 Nov 2026), with the design code list. Rows below are kept for reference |
 | Mink composition percentage and weights | Client confirmation required |
 | Mink design photographs | Client confirmation required. mink5.html and mink6.html load (checked 28 Nov 2026) but list only names (Senator06 to Senator16, Ocelot Dots, New Port, Cow Hide, Bridget) with no size, so they are not on the site |
 | Scarlet weight by size | Client confirmation required. institutional.html lists "1800 / 2000 gms or 1200 gms" and two sizes without pairing them; the site shows the weights unpaired |

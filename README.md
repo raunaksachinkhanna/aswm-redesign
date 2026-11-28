@@ -11,7 +11,7 @@ Unofficial concept redesign of the Amritsar Swadeshi Woollen Mills website ([asw
 |---|---|
 | `index.html` | Home: product families, a relief spec example, enquiry route |
 | `relief-institutional.html` | Relief blankets (Calamity vs Afghan + order calculator), army/police and hotel/hospital blankets |
-| `blankets.html` | Traditional, lifestyle and acrylic mink blankets |
+| `blankets.html` | Traditional and lifestyle blankets |
 | `fabric-yarn.html` | Woollen fabric and yarn |
 | `company.html` | History, inside the mill, company facts, enquiry form, contact |
 
