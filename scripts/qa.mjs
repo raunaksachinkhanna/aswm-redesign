@@ -17,7 +17,7 @@ import {extname, join, normalize, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const PAGES = ['index.html', 'relief-institutional.html', 'blankets.html', 'fabric-yarn.html', 'company.html',
+const PAGES = ['index.html', 'blankets.html', 'fabrics.html', 'yarn.html', 'company.html',
   ...readdirSync(join(ROOT, 'models')).filter(f => f.endsWith('.html')).sort().map(f => 'models/' + f)];
 const WIDTHS = [1440, 720, 390, 320];
 const MOBILE = 760; // matches the CSS breakpoint
@@ -131,7 +131,7 @@ async function worksWithoutJs({page, where, js, name}) {
   if (r.hiddenTables) fail(where, `${r.hiddenTables} table(s) hidden without JS`);
   if (name === 'company.html' && !(r.form?.shown && r.form.submit && r.form.action?.startsWith('mailto:'))) fail(where, 'enquiry form not usable without JS');
   if (name === 'company.html' && r.preview) fail(where, 'enquiry preview and Copy button shown without JS');
-  if (name === 'relief-institutional.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
+  if (name === 'blankets.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
   if (name === 'index.html') { // #7: specification download in the hero and a verified facts strip, without JS
     const home = await page.evaluate(() => {
       const shown = el => !!el && el.getClientRects().length > 0;
@@ -198,7 +198,7 @@ const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWo
 // Known issue 3. n = cases (fixed, 6). Time O(n), auxiliary space O(1).
 async function calculatorEdgeCases({page, origin}) {
   const where = 'calculator';
-  await page.goto(`${origin}/relief-institutional.html#calculator`);
+  await page.goto(`${origin}/blankets.html#calculator`);
   const run = async (qty, bale = '20') => {
     await page.fill('#c-bale', bale);
     await page.fill('#c-qty', qty);

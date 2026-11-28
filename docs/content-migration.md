@@ -8,13 +8,13 @@ From the old aswm.com (about 20 table-layout pages) to 5 new pages. Pages read o
 | profile.html | 1957 founding, 1998 Koreatex, process overview | company.html#history, #mill | Keep facts; drop superlatives, employee count, named clients. |
 | infrastructure.html | Spinning, weaving, finishing equipment and sites | company.html#mill | Keep processes and sites. Hold capacities until confirmed. |
 | products.html | Category index | index.html product families | Replace. |
-| relief.html | Calamity, Afghan specs | relief-institutional.html#relief, PDF | Migrate in full into the spec template. Stock figure held. |
-| institutional.html | 11 models, army/police and hotel/hospital | relief-institutional.html#institutional, #hotel | Migrate in full. |
+| relief.html | Calamity, Afghan specs | blankets.html#relief, PDF | Migrate in full into the spec template. Stock figure held. |
+| institutional.html | 11 models, army/police and hotel/hospital | blankets.html#institutional, #hotel | Migrate in full. |
 | traditional.html | 7 models | blankets.html#traditional | Migrate in full. |
 | lifestyle.html | 13 listings | blankets.html#lifestyle | Migrate; colourways of one model merged into one row. |
 | mink.html, mink2 to mink6.html | Design codes and sizes | (not migrated) | Acrylic mink blankets removed from the site at the owner's request (28 Nov 2026). Their URLs redirect to the blankets page. |
-| fabrics.html | Intro + 8 qualities | fabric-yarn.html#fabric | Migrate in full. |
-| yarn.html | Intro + 6 yarns | fabric-yarn.html#yarn | Migrate in full; flag 16 vs 20 Nm. |
+| fabrics.html | Intro + 8 qualities | fabrics.html#fabric | Migrate in full. |
+| yarn.html | Intro + 6 yarns | yarn.html#yarn | Migrate in full; flag 16 vs 20 Nm. |
 | qpolicy.html | Quality policy text | (not migrated) | Generic. Replace with named standards and test reports once supplied. |
 | iso.html | Empty page | (not migrated) | Add current certificate to company facts when supplied. |
 | contact.html | Address, phones, email, GST, long form | company.html#contact, #enquiry | Migrate contacts; flag two addresses; replace form. |
@@ -29,8 +29,8 @@ Keep old links and search rankings working. On Apache hosting, add to `.htaccess
 Redirect 301 /profile.html /company.html
 Redirect 301 /infrastructure.html /company.html#mill
 Redirect 301 /products.html /index.html
-Redirect 301 /relief.html /relief-institutional.html
-Redirect 301 /institutional.html /relief-institutional.html#institutional
+Redirect 301 /relief.html /blankets.html
+Redirect 301 /institutional.html /blankets.html#institutional
 Redirect 301 /traditional.html /blankets.html#traditional
 Redirect 301 /lifestyle.html /blankets.html#lifestyle
 Redirect 301 /mink.html /blankets.html
@@ -39,8 +39,8 @@ Redirect 301 /mink3.html /blankets.html
 Redirect 301 /mink4.html /blankets.html
 Redirect 301 /mink5.html /blankets.html
 Redirect 301 /mink6.html /blankets.html
-Redirect 301 /fabrics.html /fabric-yarn.html
-Redirect 301 /yarn.html /fabric-yarn.html#yarn
+Redirect 301 /fabrics.html /fabrics.html
+Redirect 301 /yarn.html /yarn.html#yarn
 Redirect 301 /qpolicy.html /company.html#facts
 Redirect 301 /iso.html /company.html#facts
 Redirect 301 /contact.html /company.html#contact

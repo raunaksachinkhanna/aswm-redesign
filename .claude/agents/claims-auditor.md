@@ -11,8 +11,8 @@ Calculated. Fetch only aswm.com pages: relief.html, institutional.html, traditio
 mink.html, mink2.html to mink6.html, fabrics.html, yarn.html, profile.html, infrastructure.html, contact.html.
 If a page fails to load, say so and fall back to the claims register for that page; do not guess.
 
-Compare every model name, composition, size, weight and colour in index.html, relief-institutional.html,
-blankets.html, fabric-yarn.html, company.html and assets/aswm-relief-blanket-specifications.pdf
+Compare every model name, composition, size, weight and colour in index.html, blankets.html,
+blankets.html, fabrics.html, company.html and assets/aswm-relief-blanket-specifications.pdf
 (read the PDF's text) with those sources. Formatting changes are fine (cm, g, thousands separators, × for x,
 sentence case colours, merged colourways) when the copy deck says so.
 

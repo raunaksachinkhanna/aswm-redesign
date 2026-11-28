@@ -14,13 +14,13 @@ import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const FAMILIES = [
-  {page: 'relief-institutional.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief', source: 'relief.html'},
-  {page: 'relief-institutional.html', table: 't-army', title: 'Army and police blankets', section: 'institutional', source: 'institutional.html'},
-  {page: 'relief-institutional.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel', source: 'institutional.html'},
+  {page: 'blankets.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief', source: 'relief.html'},
+  {page: 'blankets.html', table: 't-army', title: 'Army and police blankets', section: 'institutional', source: 'institutional.html'},
+  {page: 'blankets.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel', source: 'institutional.html'},
   {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional', source: 'traditional.html'},
   {page: 'blankets.html', table: 't-life', title: 'Lifestyle blankets and throws', section: 'lifestyle', source: 'lifestyle.html'},
-  {page: 'fabric-yarn.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', source: 'fabrics.html', prefix: 'fabric-', enquiry: 'Woollen fabric'},
-  {page: 'fabric-yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', source: 'yarn.html', prefix: 'yarn-', enquiry: 'Woollen yarn'}
+  {page: 'fabrics.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', source: 'fabrics.html', prefix: 'fabric-', enquiry: 'Woollen fabric'},
+  {page: 'yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', source: 'yarn.html', prefix: 'yarn-', enquiry: 'Woollen yarn'}
 ];
 
 // Every generated page carries this line; cleanup only ever removes files that have it.
