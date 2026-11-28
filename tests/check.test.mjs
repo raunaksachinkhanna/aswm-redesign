@@ -58,6 +58,9 @@ test('checkRef resolves files and #fragments', () => {
   assert.match(checkRef('index.html', '#nope', files, ids), /missing #nope in index.html/);
   assert.match(checkRef('index.html', 'gone.html', files, ids), /missing file gone.html/);
   assert.match(checkRef('index.html', '../outside.html', files, ids), /missing file/);
+  assert.equal(checkRef('index.html', 'company.html#50%', files, ids), 'bad percent escape');
+  assert.equal(checkRef('index.html', '50%.html', files, ids), 'bad percent escape');
+  assert.match(checkRef('index.html', 'company.html#Email', files, new Map([['company.html', collectIds('<input name="Email" id="f-email">')]])), /missing #Email/);
 });
 
 test('heroImages finds every source of the fetchpriority=high picture', () => {
@@ -70,4 +73,7 @@ test('imgsWithoutSize flags images missing width or height', () => {
   assert.equal(imgsWithoutSize('<img src="a" width="1" height="2">').length, 0);
   assert.equal(imgsWithoutSize('<img src="a" width="1">').length, 1);
   assert.equal(imgsWithoutSize('<img src="a">').length, 1);
+  assert.deepEqual(imgsWithoutSize('<p>\n<img\n  src="a"\n  width="1">').map(h => h.line), [2]);
+  assert.equal(imgsWithoutSize('<img\n src="a"\n width="1"\n height="2">').length, 0);
+  assert.equal(imgsWithoutSize('<img src="a" data-width="1" data-height="2">').length, 1);
 });

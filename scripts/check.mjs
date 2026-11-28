@@ -23,7 +23,7 @@ export const BANNED = [/\blargest\b/i, /\bpremier\b/i, /\bfinest\b/i, /\bworld[-
 // Case-sensitive on purpose: the acronyms, not ordinary words such as "un-".
 export const AGENCIES = /\b(?:UN|ICRC|IFRC|UNICEF|UNHCR|MSF|Red Cross|Red Crescent|M[ée]decins Sans Fronti[èe]res)\b/;
 
-// n = files under root. Time O(n), auxiliary space O(depth + n). Iterative, so deep trees cannot overflow the stack.
+// n = files under root. Time O(n log n) for the final sort (the walk is O(n)), auxiliary space O(depth + n). Iterative, so deep trees cannot overflow the stack.
 export function listFiles(root) {
   const out = [], stack = [root];
   while (stack.length) {
@@ -84,7 +84,11 @@ export function extractRefs(html) {
 }
 
 // n = HTML length. Time O(n), auxiliary space O(ids).
-export const collectIds = html => new Set([...html.matchAll(/\b(?:id|name)\s*=\s*"([^"]+)"/g)].map(m => m[1]));
+// Fragment targets are id attributes, plus name on <a> (legacy anchors). name on form fields or meta is not a target.
+export const collectIds = html => new Set([...html.matchAll(/\sid\s*=\s*"([^"]+)"|<a\b[^>]*\sname\s*=\s*"([^"]+)"/gi)].map(m => m[1] ?? m[2]));
+
+// n = string length. Time O(n), auxiliary space O(n). A malformed escape such as "50%" returns null instead of throwing.
+const safeDecode = s => { try { return decodeURIComponent(s); } catch { return null; } };
 
 export const isExternal = url => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
 
@@ -92,9 +96,10 @@ export const isExternal = url => /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(url);
 export function checkRef(from, url, files, idsByFile) {
   if (!url || isExternal(url)) return null;
   const hashAt = url.indexOf('#');
-  const fragment = hashAt >= 0 ? decodeURIComponent(url.slice(hashAt + 1)) : '';
-  const pathPart = (hashAt >= 0 ? url.slice(0, hashAt) : url).split('?')[0];
-  const target = pathPart ? posix.normalize(posix.join(posix.dirname(from), decodeURIComponent(pathPart))) : from;
+  const fragment = hashAt >= 0 ? safeDecode(url.slice(hashAt + 1)) : '';
+  const pathPart = safeDecode((hashAt >= 0 ? url.slice(0, hashAt) : url).split('?')[0]);
+  if (fragment === null || pathPart === null) return 'bad percent escape';
+  const target = pathPart ? posix.normalize(posix.join(posix.dirname(from), pathPart)) : from;
   if (target.startsWith('../') || !files.has(target)) return `missing file ${target}`;
   if (fragment && fragment !== 'top' && target.endsWith('.html') && !idsByFile.get(target)?.has(fragment)) return `missing #${fragment} in ${target}`;
   return null;
@@ -110,11 +115,17 @@ export function heroImages(from, html) {
   return out;
 }
 
-// n = HTML length. Time O(n), auxiliary space O(hits).
-export const imgsWithoutSize = html => lineHits(html, line => {
-  for (const tag of line.match(/<img\b[^>]*>/gi) || []) if (!/\bwidth\s*=/.test(tag) || !/\bheight\s*=/.test(tag)) return tag.slice(0, 60);
-  return null;
-});
+// n = HTML length. Time O(n), auxiliary space O(hits). Matches whole tags, so a tag split over lines still counts;
+// (^|\s) keeps data-width from passing as width.
+export function imgsWithoutSize(html) {
+  const hits = [];
+  let line = 1, counted = 0;
+  for (const m of html.matchAll(/<img\b[^>]*>/gi)) {
+    for (; counted < m.index; counted++) if (html.charCodeAt(counted) === 10) line++;
+    if (!/\swidth\s*=/i.test(m[0]) || !/\sheight\s*=/i.test(m[0])) hits.push({line, match: m[0].replace(/\s+/g, ' ').slice(0, 60)});
+  }
+  return hits;
+}
 
 const fmtKB = bytes => (bytes / KB).toFixed(1) + ' KB';
 

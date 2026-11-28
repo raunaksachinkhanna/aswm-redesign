@@ -2,7 +2,9 @@ name: Weekly site audit
 
 # Runs the qa-tester, storage-auditor, claims-auditor and reviewer agents (.claude/agents/) and posts ONE
 # combined report to the pinned "Weekly site audit" issue and the job summary. The audit only reports:
-# Claude gets no Edit or Write tools and no GitHub write access; a plain shell step posts the report.
+# Claude gets no Edit or Write tools, no GitHub write access, and Bash only for the exact commands listed in
+# --allowedTools (no node -e, xargs or shells), because claims-auditor reads untrusted text from aswm.com.
+# A plain shell step posts the report.
 #
 # Note: GitHub runs scheduled workflows only from the default branch, and in public repositories disables
 # them after 60 days without repository activity. Re-enable it from the Actions tab if that happens.
@@ -77,7 +79,7 @@ jobs:
             Keep it under 400 lines. Do not claim checks that did not run.
           claude_args: |
             --max-turns 30
-            --allowedTools "Agent,Task,Read,Grep,Glob,Bash(node:*),Bash(npx playwright:*),Bash(git count-objects:*),Bash(git ls-files:*),Bash(du:*),Bash(ls:*),Bash(sort:*),Bash(head:*),Bash(xargs:*),Bash(shasum:*),Bash(sha256sum:*),WebFetch(domain:aswm.com),WebFetch(domain:www.aswm.com)"
+            --allowedTools "Agent,Task,Read,Grep,Glob,Bash(node scripts/check.mjs),Bash(node scripts/qa.mjs),Bash(node --test),Bash(git count-objects -vH),Bash(du -sh .git),Bash(shasum -a 256 assets/img/*),WebFetch(domain:aswm.com),WebFetch(domain:www.aswm.com)"
             --json-schema '{"type":"object","properties":{"report":{"type":"string"}},"required":["report"]}'
 
       - name: Post the report to the pinned issue and the job summary

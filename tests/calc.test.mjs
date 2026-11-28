@@ -12,7 +12,8 @@ test('parseQuantity accepts plain and grouped whole numbers', () => {
   assert.equal(parseQuantity(' 5 000 '), 5000);
   assert.equal(parseQuantity('1,000,000'), 1000000);
   assert.equal(parseQuantity('10,00,000'), 1000000); // Indian grouping
-  assert.equal(parseQuantity('5 000'), 5000); // no-break space
+  assert.equal(parseQuantity('5' + String.fromCharCode(0xa0) + '000'), 5000); // no-break space
+  assert.equal(parseQuantity('5' + String.fromCharCode(0x202f) + '000'), 5000); // narrow no-break space
   assert.equal(parseQuantity('999999999'), 999999999);
   assert.equal(parseQuantity(5000), 5000);
 });

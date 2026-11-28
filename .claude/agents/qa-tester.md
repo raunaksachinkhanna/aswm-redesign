@@ -11,6 +11,8 @@ set or Playwright is missing, install it in a temp folder:
   PW_DIR="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/pw"
   npm i --prefix "$PW_DIR" --no-save --no-audit --no-fund playwright && npx --prefix "$PW_DIR" playwright install chromium
 Then run: PW_DIR="$PW_DIR" node scripts/qa.mjs
+In the weekly audit Playwright is preinstalled, PW_DIR is set, and Bash allows only `node scripts/qa.mjs`,
+`node scripts/check.mjs` and `node --test`, so run exactly those.
 
 What it checks (extend the script rather than testing by hand, and keep each check's complexity comment):
 - No horizontal overflow at 1440, 720, 390 and 320 px, with and without JavaScript.
