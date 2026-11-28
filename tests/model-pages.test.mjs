@@ -3,13 +3,13 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER, pdfText, specPdf, specRows} from '../scripts/build-model-pages.mjs';
+import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER, pdfText, specPdf, specRows, sameFile, pdfContent} from '../scripts/build-model-pages.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 test('model pages and table links are up to date with the product tables', () => {
   const files = buildAll(ROOT);
-  for (const [path, content] of files) assert.ok(readFileSync(ROOT + path).equals(Buffer.isBuffer(content) ? content : Buffer.from(content)), `${path} is stale: run node scripts/build-model-pages.mjs`);
+  for (const [path, content] of files) assert.ok(sameFile(path, readFileSync(ROOT + path), Buffer.isBuffer(content) ? content : Buffer.from(content)), `${path} is stale: run node scripts/build-model-pages.mjs`);
   const pages = readdirSync(ROOT + 'models').filter(f => f.endsWith('.html')).map(f => 'models/' + f);
   for (const p of pages) assert.ok(files.has(p), `${p} is no longer in a product table`);
 });
@@ -84,4 +84,20 @@ test('specPdf writes a valid, deterministic one-page PDF', () => {
   assert.equal(text.slice(start, start + 4), 'xref');
   for (const m of text.matchAll(/^(\d{10}) 00000 n $/gm)) assert.match(text.slice(Number(m[1])), /^\d+ 0 obj/);
   assert.ok(a.length < 4096, `PDF is ${a.length} bytes`);
+});
+
+test('specPdf edge cases: empty value, long word, long name, overflow', () => {
+  const family = {title: 'Woollen yarn', source: 'yarn.html'};
+  const empty = specPdf({name: 'X', label: 'Yarn', fields: [['Colour', '']]}, family, [['Yarn', 'X'], ['Colour', '']]);
+  assert.match(pdfContent(empty), /\(Colour\) Tj/);
+  const long = 'W'.repeat(200);
+  assert.ok(pdfContent(specPdf({name: long, label: 'Yarn', fields: []}, family, [['Yarn', long]])).includes('Tf 50 702 Td'));
+  const many = Array.from({length: 40}, (_, i) => [`Row ${i}`, 'value']);
+  assert.throws(() => specPdf({name: 'Y', label: 'Yarn', fields: []}, family, many), /too long for one page/);
+});
+
+test('pdfContent ignores compression differences', () => {
+  const pdf = specPdf({name: 'Z', label: 'Yarn', fields: []}, {title: 'T', source: 's.html'}, [['Yarn', 'Z']]);
+  assert.ok(sameFile('a.pdf', pdf, pdf));
+  assert.ok(!sameFile('a.pdf', pdf, specPdf({name: 'Q', label: 'Yarn', fields: []}, {title: 'T', source: 's.html'}, [['Yarn', 'Q']])));
 });
