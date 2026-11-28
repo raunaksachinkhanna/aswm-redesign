@@ -355,7 +355,26 @@ async function videoThumbnail({page, origin}) {
   if (!src?.startsWith('https://www.youtube-nocookie.com/embed/')) fail('video', `click did not load the no-cookie player (${src})`);
 }
 
-const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail];
+// Dark theme (#15). n = sample pages x 2 widths. Time O(n x elements), auxiliary space O(failures).
+// Same contrast and overflow rules as light mode, a dark page background, and a logo turned light.
+async function darkMode({page, origin}) {
+  await page.emulateMedia({colorScheme: 'dark'});
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({width, height: 900});
+    for (const name of ['index.html', 'blankets.html', 'fabrics.html', 'yarn.html', 'company.html', 'models/sabina.html', 'models/fabric-401.html']) {
+      const where = `${name} @${width}px dark`;
+      await page.goto(`${origin}/${name}`);
+      await textContrast({page, where});
+      await noHorizontalOverflow({page, where});
+      const r = await page.evaluate(() => ({bg: getComputedStyle(document.body).backgroundColor, logo: getComputedStyle(document.querySelector('.brand img')).filter}));
+      const [R, G, B] = r.bg.match(/\d+/g).map(Number);
+      if (R + G + B > 150) fail(where, `page background is not dark (${r.bg})`);
+      if (!r.logo || r.logo === 'none') fail(where, 'logo is not lightened, so it disappears on the dark background');
+    }
+  }
+}
+
+const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
