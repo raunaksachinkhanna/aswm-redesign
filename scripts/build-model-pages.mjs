@@ -20,7 +20,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const FAMILIES = [
   {page: 'blankets.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief', source: 'relief.html'},
-  {page: 'blankets.html', table: 't-army', title: 'Army and police blankets', section: 'institutional', source: 'institutional.html'},
+  {page: 'blankets.html', table: 't-army', title: 'Army, police and railway blankets', section: 'institutional', source: 'institutional.html'},
   {page: 'blankets.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel', source: 'institutional.html'},
   {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional', source: 'traditional.html'},
   {page: 'blankets.html', table: 't-life', title: 'Lifestyle blankets and throws', section: 'lifestyle', source: 'lifestyle.html'},
