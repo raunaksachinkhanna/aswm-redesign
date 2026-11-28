@@ -25,10 +25,13 @@ function packBales(quantity,perBale,mode='extra'){
   if(mode==='extra')return [[full,perBale],[1,rest]];
   return full===1?[[1,perBale+rest]]:[[full-1,perBale],[1,perBale+rest]];
 }
-if(typeof module!=='undefined')module.exports={parseQuantity,packBales};
+// n = digits in the number. Time O(n), auxiliary space O(n). International grouping (100,000, never 1,00,000), as the
+// writing guide requires for international buyers. Trade-off: fixed locale, not the visitor's, so every buyer sees one format.
+const formatNumber=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
+if(typeof module!=='undefined')module.exports={parseQuantity,packBales,formatNumber};
 if(typeof document!=='undefined'){
 const byId=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:1});
+const fmt=formatNumber;
 function renderCalculator(){
   const q=parseQuantity(byId('c-qty').value),b=parseQuantity(byId('c-bale').value);
   const valid=Boolean(q&&b);

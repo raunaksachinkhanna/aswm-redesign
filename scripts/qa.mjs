@@ -208,6 +208,11 @@ async function calculatorEdgeCases({page, origin}) {
   await page.check('input[name="left"][value="merge"]');
   r = await page.evaluate(() => document.getElementById('o-b').textContent);
   if (!r.startsWith('3 bales') || !r.includes('40')) fail(where, `100 at 30 per bale, merged: "${r}"`);
+  // #6: international grouping in every output, including the bale text carried to the enquiry form.
+  await page.check('input[name="left"][value="extra"]');
+  r = await run('100000', '30');
+  const out = await page.evaluate(() => ['o-cw', 'o-aw', 'o-b', 'o-cb', 'o-diff'].map(id => document.getElementById(id).textContent).join(' | '));
+  if (!out.includes('130,000 kg') || /\d,\d\d,\d{3}/.test(out + decodeURIComponent(r.quote))) fail(where, `lakh grouping or wrong total: ${out}`);
   r = await run('999999999');
   if (r.err || !r.bales.includes('bales')) fail(where, `999,999,999 rejected: ${r.err}`);
 }

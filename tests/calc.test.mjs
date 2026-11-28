@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 
-const {parseQuantity, packBales} = createRequire(import.meta.url)('../assets/site.js');
+const {parseQuantity, packBales, formatNumber} = createRequire(import.meta.url)('../assets/site.js');
 
 test('parseQuantity accepts plain and grouped whole numbers', () => {
   assert.equal(parseQuantity('1'), 1);
@@ -86,4 +86,14 @@ test('packBales does not mutate and rejects invalid input', () => {
   assert.throws(() => packBales('10', 2), RangeError);
   assert.throws(() => packBales(10, 2, 'split'), RangeError);
   assert.deepEqual(packBales(10, 3), [[3, 3], [1, 1]]); // default mode is "extra"
+});
+
+test('formatNumber uses international grouping, never lakh grouping (#6)', () => {
+  assert.equal(formatNumber(100000), '100,000');
+  assert.equal(formatNumber(1234567), '1,234,567');
+  assert.equal(formatNumber(1499999998500), '1,499,999,998,500');
+  assert.equal(formatNumber(130000), '130,000');
+  assert.equal(formatNumber(7.5), '7.5');
+  assert.equal(formatNumber(0), '0');
+  assert.equal(formatNumber(999), '999');
 });
