@@ -295,6 +295,12 @@ async function mobileMenu({page, origin}) {
   await page.click('.nav-toggle');
   if (!(await navShown())) fail('mobile menu', 'Menu button does not open the nav');
   if (await page.getAttribute('.nav-toggle', 'aria-expanded') !== 'true') fail('mobile menu', 'aria-expanded not set to true');
+  await page.keyboard.press('Tab');
+  if (!await page.evaluate(() => document.activeElement.closest('nav') !== null)) fail('mobile menu', 'Tab from the Menu button does not reach a nav link');
+  await page.keyboard.press('Escape');
+  if (await navShown()) fail('mobile menu', 'Escape does not hide the nav');
+  if (await page.getAttribute('.nav-toggle', 'aria-expanded') !== 'false') fail('mobile menu', 'aria-expanded not false after Escape');
+  if (!await page.evaluate(() => document.activeElement === document.querySelector('.nav-toggle'))) fail('mobile menu', 'focus does not return to the Menu button after Escape');
 }
 
 // n = 4 parameters. Time O(1), auxiliary space O(1).

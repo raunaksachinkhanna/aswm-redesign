@@ -117,6 +117,9 @@ if(nav){
   toggle.setAttribute('aria-controls',nav.id);toggle.setAttribute('aria-expanded','false');
   nav.before(toggle);nav.classList.add('compact-menu');
   toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(nav.classList.toggle('expanded')));
+  // n = 1 keydown event. Time O(1), auxiliary space O(1). Trade-off: one listener on the header, not one per link.
+  const closeOnEscape=e=>{if(e.key==='Escape'&&nav.classList.contains('expanded')&&(e.target===toggle||nav.contains(e.target))){nav.classList.remove('expanded');toggle.setAttribute('aria-expanded','false');toggle.focus()}};
+  document.querySelector('.site-head').addEventListener('keydown',closeOnEscape);
 }
 if(rfq){
   const draft=()=>[...new FormData(rfq)].filter(([,v])=>v.trim()).map(([k,v])=>k+': '+v).join('\n');
