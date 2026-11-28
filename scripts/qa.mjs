@@ -107,7 +107,29 @@ async function headersDoNotBreakWords({page, where}) {
   if (broken.length) fail(where, `header or button words break mid-word: ${[...new Set(broken)].join(', ')}`);
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords];
+// n = links, tables and form fields on the page. Time O(n), auxiliary space O(1).
+// Without JavaScript: nav links, product tables and the enquiry form must be visible and usable.
+async function worksWithoutJs({page, where, js, name}) {
+  if (js) return;
+  const r = await page.evaluate(() => {
+    const shown = el => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+    const form = document.getElementById('rfq');
+    return {
+      navHidden: [...document.querySelectorAll('.site-head nav a')].filter(a => !shown(a)).length,
+      tables: [...document.querySelectorAll('main table')].filter(t => !t.closest('#calc')).length,
+      hiddenTables: [...document.querySelectorAll('main table')].filter(t => !t.closest('#calc') && !shown(t)).length,
+      form: form && {shown: shown(form), action: form.getAttribute('action'), submit: shown(form.querySelector('[type=submit]'))},
+      nojsNote: shown(document.getElementById('nojs'))
+    };
+  });
+  if (r.navHidden) fail(where, `${r.navHidden} navigation link(s) hidden without JS`);
+  if (name !== 'index.html' && name !== 'company.html' && !r.tables) fail(where, 'no product table');
+  if (r.hiddenTables) fail(where, `${r.hiddenTables} table(s) hidden without JS`);
+  if (name === 'company.html' && !(r.form?.shown && r.form.submit && r.form.action?.startsWith('mailto:'))) fail(where, 'enquiry form not usable without JS');
+  if (name === 'relief-institutional.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 
@@ -180,7 +202,59 @@ async function enquiryErrorSummary({page, origin}) {
   if (required.join() !== 'f-org,f-name,f-email,f-family,f-qty') fail(where, `required attributes: ${required.join()}`);
 }
 
-const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary];
+// n = focusable elements per page (capped at 60 Tab presses). Time O(pages x n), auxiliary space O(1).
+// Skip link first, every stop visible with a focus indicator, and order follows the document.
+async function keyboardFocus({page, origin}) {
+  await page.setViewportSize({width: 1440, height: 900});
+  for (const name of PAGES) {
+    const where = `keyboard ${name}`;
+    await page.goto(`${origin}/${name}`);
+    await page.evaluate(() => { window.__prev = null; });
+    for (let i = 0; i < 60; i++) {
+      await page.keyboard.press('Tab');
+      const r = await page.evaluate(() => {
+        const el = document.activeElement;
+        if (!el || el === document.body) return {done: true};
+        const cs = getComputedStyle(el), rect = el.getBoundingClientRect();
+        const label = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + (el.textContent || el.value || '').trim().slice(0, 30) + '"';
+        const backwards = window.__prev && !(window.__prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+        window.__prev = el;
+        return {label, skip: el.classList.contains('skip'), visible: rect.width > 0 && rect.height > 0,
+          indicator: (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none', backwards};
+      });
+      if (r.done) break;
+      if (i === 0 && !r.skip) fail(where, `first Tab stop is ${r.label}, not the skip link`);
+      if (!r.visible) fail(where, `Tab stop ${i + 1} is invisible: ${r.label}`);
+      if (!r.indicator) fail(where, `no visible focus indicator on ${r.label}`);
+      if (r.backwards) fail(where, `focus jumps backwards to ${r.label}`);
+    }
+  }
+}
+
+// n = 1 page. Time O(1), auxiliary space O(1). The compact menu on phones opens and reports its state.
+async function mobileMenu({page, origin}) {
+  await page.setViewportSize({width: 390, height: 800});
+  await page.goto(`${origin}/index.html`);
+  const navShown = () => page.evaluate(() => document.querySelector('.site-head nav').getClientRects().length > 0);
+  if (await navShown()) fail('mobile menu', 'nav is open before the Menu button is pressed');
+  await page.click('.nav-toggle');
+  if (!(await navShown())) fail('mobile menu', 'Menu button does not open the nav');
+  if (await page.getAttribute('.nav-toggle', 'aria-expanded') !== 'true') fail('mobile menu', 'aria-expanded not set to true');
+}
+
+// n = 4 parameters. Time O(1), auxiliary space O(1).
+async function enquiryPrefill({page, origin}) {
+  const want = {family: 'Relief blankets', product: 'Afghan', qty: '5000', bale: '2 × 30 pcs + 1 × 40 pcs'};
+  await page.goto(`${origin}/company.html?${new URLSearchParams(want)}#enquiry`);
+  for (const [key, value] of Object.entries(want)) {
+    const got = await page.inputValue('#f-' + key);
+    if (got !== value) fail('enquiry prefill', `${key} is "${got}", expected "${value}"`);
+  }
+  await page.goto(`${origin}/company.html?family=Not%20a%20family#enquiry`);
+  if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
+}
+
+const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill];
 
 async function main() {
   const {chromium} = loadPlaywright();
