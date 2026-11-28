@@ -5,18 +5,20 @@
 //   PW_DIR="$TMPDIR/pw" node scripts/qa.mjs
 // Screenshots go to /screenshots (gitignored). Exit code 1 if any check fails, 2 if Playwright is missing.
 //
-// n = pages x widths x JS modes (5 x 4 x 2 = 40 page loads). Time O(n x per-page DOM work), dominated by
+// n = pages x widths x JS modes ((5 + model pages) x 4 x 2 page loads). Time O(n x per-page DOM work), dominated by
 // browser layout, not by this script. Auxiliary space O(failures) in memory, one screenshot per load on disk.
 // Trade-off: pages load one at a time in a single browser, so output order is stable and memory stays flat,
 // at the cost of a slower run than parallel tabs (about 20 s, well inside the CI timeout).
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
 import {readFile, mkdir, appendFile} from 'node:fs/promises';
+import {readdirSync} from 'node:fs';
 import {extname, join, normalize, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const PAGES = ['index.html', 'relief-institutional.html', 'blankets.html', 'fabric-yarn.html', 'company.html'];
+const PAGES = ['index.html', 'relief-institutional.html', 'blankets.html', 'fabric-yarn.html', 'company.html',
+  ...readdirSync(join(ROOT, 'models')).filter(f => f.endsWith('.html')).sort().map(f => 'models/' + f)];
 const WIDTHS = [1440, 720, 390, 320];
 const MOBILE = 760; // matches the CSS breakpoint
 const SHOTS = join(ROOT, 'screenshots');
@@ -361,7 +363,7 @@ async function main() {
           await page.goto(`${origin}/${name}`, {waitUntil: 'load'});
           for (const check of PAGE_CHECKS) await check({page, where, width, js, name});
           for (const e of errors) fail(where, `console or page error: ${e}`);
-          await page.screenshot({path: join(SHOTS, `${name.replace('.html', '')}-${width}${js ? '' : '-nojs'}.jpg`), fullPage: true, type: 'jpeg', quality: 60});
+          await page.screenshot({path: join(SHOTS, `${name.replace('.html', '').replace('/', '-')}-${width}${js ? '' : '-nojs'}.jpg`), fullPage: true, type: 'jpeg', quality: 60});
         }
       }
       await ctx.close();

@@ -14,6 +14,7 @@ Unofficial concept redesign of the Amritsar Swadeshi Woollen Mills website ([asw
 | `blankets.html` | Traditional and lifestyle blankets |
 | `fabric-yarn.html` | Woollen fabric and yarn |
 | `company.html` | History, inside the mill, company facts, enquiry form, contact |
+| `models/*.html` | One page per model (specifications, quotation link, related models), generated from the product tables by `node scripts/build-model-pages.mjs` |
 
 ## Run locally
 

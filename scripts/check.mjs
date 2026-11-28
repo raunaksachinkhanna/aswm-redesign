@@ -216,7 +216,7 @@ export function run(root) {
     for (const hit of findEmDashes(text)) errors.push(`${f.path}:${hit.line} em dash`);
     const site = f.path.endsWith('.html') || (f.path.startsWith('assets/') && f.path.endsWith('.js'));
     const doc = f.path.startsWith('docs/') && f.path.endsWith('.md') && f.path !== 'docs/writing-guide.md'; // the guide lists the words
-    const page = site && !f.path.includes('/'); // the five site pages (docs/spec-template.html is an internal template)
+    const page = site && (!f.path.includes('/') || f.path.startsWith('models/')); // site and model pages, not docs/ templates
     const copy = f.path.endsWith('.html') ? visibleText(text) : site ? jsStrings(text) : text;
     if (site || doc) for (const hit of findBanned(site ? copy : text, {quotedAllowed: doc})) errors.push(`${f.path}:${hit.line} banned word "${hit.match}"`);
     if (page || (site && f.path.endsWith('.js'))) for (const hit of findStyle(copy)) errors.push(`${f.path}:${hit.line} style ${hit.match}`);

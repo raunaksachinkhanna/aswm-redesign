@@ -5,7 +5,8 @@ blankets, woollen fabric and yarn). Portfolio piece, not affiliated with ASWM. A
 humanitarian, government, NGO and export buyers ordering in bulk. Goal: qualified bulk enquiries. Design: minimal.
 
 Static site, no build step: `index.html`, `relief-institutional.html`, `blankets.html`, `fabric-yarn.html`,
-`company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. Docs in `docs/` (claims register:
+`company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. `models/*.html` are generated from the
+product tables by `node scripts/build-model-pages.mjs`: edit the tables, then rebuild; never edit model pages by hand. Docs in `docs/` (claims register:
 `docs/copy-deck.md`). Tooling: `scripts/check.mjs`, `scripts/qa.mjs`, `tests/`. Agents: `.claude/agents/`.
 
 ## Content rules (never break)

@@ -1,0 +1,199 @@
+#!/usr/bin/env node
+// Builds one static page per model in models/ from the product tables on the category pages, and links each model
+// name in those tables to its page. The tables stay the single source of truth: edit a table, then run
+//   node scripts/build-model-pages.mjs          (write)
+//   node scripts/build-model-pages.mjs --check  (exit 1 if any page or link is out of date; also run by node --test)
+// Pages show only what the tables publish, plus an area weight calculated from one size and one weight, labelled
+// "(calculated)". Plain HTML, so they work without JavaScript.
+//
+// n = total table cells across the category pages, m = models. Time O(n + m^2) (each page lists its family's other
+// models), auxiliary space O(n + output size). Trade-off: regex parsing of our own regular, hand-written tables keeps
+// this dependency-free; it is not a general HTML parser, so the parser fails loudly on a table it cannot read.
+import {readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync} from 'node:fs';
+import {join, resolve} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+
+export const FAMILIES = [
+  {page: 'relief-institutional.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief', source: 'relief.html'},
+  {page: 'relief-institutional.html', table: 't-army', title: 'Army and police blankets', section: 'institutional', source: 'institutional.html'},
+  {page: 'relief-institutional.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel', source: 'institutional.html'},
+  {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional', source: 'traditional.html'},
+  {page: 'blankets.html', table: 't-life', title: 'Lifestyle blankets and throws', section: 'lifestyle', source: 'lifestyle.html'},
+  {page: 'fabric-yarn.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', source: 'fabrics.html', prefix: 'fabric-', enquiry: 'Woollen fabric'},
+  {page: 'fabric-yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', source: 'yarn.html', prefix: 'yarn-', enquiry: 'Woollen yarn'}
+];
+
+// Every generated page carries this line; cleanup only ever removes files that have it.
+export const MARKER = '<meta name="generator" content="scripts/build-model-pages.mjs">';
+
+const ENT = {amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' '};
+// n = string length for each helper below. Time O(n), auxiliary space O(n).
+export const text = html => html.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|nbsp);/g, (m, e) => ENT[e]).replace(/\s+/g, ' ').trim();
+export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const slugify = s => s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Area weight from one size and one weight, as the relief table does: weight / (width x length).
+// n = 1. Time O(1), space O(1). Returns null unless both values are single, plain figures (no "or", no ranges).
+export function areaWeight(size, weight) {
+  const s = /^(\d+) × (\d+) cm$/.exec(size), w = /^([\d,]+) g$/.exec(weight);
+  if (!s || !w) return null;
+  const grams = Number(w[1].replace(/,/g, '')), m2 = (Number(s[1]) * Number(s[2])) / 10000;
+  return m2 > 0 ? `approx. ${Math.round(grams / m2).toLocaleString('en-GB')} g/m² (calculated)` : null;
+}
+
+function tableHtml(html, id) {
+  const m = new RegExp(`<table\\b[^>]*\\bid="${id}"[^>]*>[\\s\\S]*?</table>`).exec(html);
+  if (!m) throw new Error(`table #${id} not found`);
+  return m[0];
+}
+
+// n = cells in the table. Time O(n), auxiliary space O(n).
+// Returns [{name, fields: [[label, value]], enquiry: href}] and the table with each model name linked.
+export function parseTable(table, family) {
+  const models = [];
+  const headers = [...(/<thead>([\s\S]*?)<\/thead>/.exec(table)?.[1] ?? '').matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(m => text(m[1]));
+  const label = family.layout === 'columns' ? 'Model' : headers[0];
+  const link = name => `<a href="models/${(family.prefix ?? '') + slugify(name)}.html">${esc(name)}</a>`;
+  let linked = table;
+  if (family.layout === 'columns') {
+    const names = headers.slice(1);
+    names.forEach(name => models.push({name, label, fields: [], enquiry: null}));
+    for (const row of table.matchAll(/<tr><th scope="row">([\s\S]*?)<\/th>([\s\S]*?)<\/tr>/g)) {
+      const cells = [];
+      for (const td of row[2].matchAll(/<td(?: colspan="(\d+)")?>([\s\S]*?)<\/td>/g)) for (let i = 0; i < Number(td[1] ?? 1); i++) cells.push(td[2]);
+      if (cells.length !== names.length) throw new Error(`#${family.table}: row "${text(row[1])}" has ${cells.length} cells for ${names.length} models`);
+      const rowLabel = text(row[1]);
+      cells.forEach((cell, i) => {
+        if (rowLabel === 'Enquiry') models[i].enquiry = /href="([^"]+)"/.exec(cell)?.[1] ?? null;
+        else models[i].fields.push([rowLabel, text(cell)]);
+      });
+    }
+    linked = table.replace(/<thead>[\s\S]*?<\/thead>/, thead => thead.replace(/<th scope="col">([\s\S]*?)<\/th>/g, (m, inner, i) =>
+      names.includes(text(inner)) ? `<th scope="col">${link(text(inner))}</th>` : m));
+  } else {
+    linked = table.replace(/<tr><th scope="row">([\s\S]*?)<\/th>([\s\S]*?)<\/tr>/g, (whole, th, rest) => {
+      const name = text(th);
+      const fields = [...rest.matchAll(/<td data-label="([^"]+)">([\s\S]*?)<\/td>/g)].map(m => [m[1], text(m[2])]);
+      const enquiry = /<td>[\s\S]*?href="([^"]+)"/.exec(rest)?.[1] ?? null;
+      models.push({name, label, fields, enquiry});
+      return `<tr><th scope="row">${link(name)}</th>${rest}</tr>`;
+    });
+  }
+  if (!models.length) throw new Error(`#${family.table}: no models found`);
+  return {models, linked};
+}
+
+// Header and footer from the category page, with relative URLs pointing one folder up and no aria-current.
+function chrome(html) {
+  const up = s => s.replace(/\b(href|src)="(?![a-z]+:|#|\/)/g, '$1="../').replace(/ aria-current="page"/g, '');
+  return {header: up(/<header class="site-head">[\s\S]*?<\/header>/.exec(html)[0]), footer: up(/<footer class="site-foot">[\s\S]*?<\/footer>/.exec(html)[0])};
+}
+
+function modelPage(model, family, siblings, {header, footer}) {
+  const rows = [[model.label, model.name], ...model.fields];
+  const size = model.fields.find(([l]) => l === 'Finished size')?.[1];
+  const weight = model.fields.find(([l]) => l === 'Weight per blanket')?.[1];
+  const calc = !model.fields.some(([l]) => l === 'Area weight') && size && weight ? areaWeight(size, weight) : null;
+  if (calc) rows.splice(rows.findIndex(([l]) => l === 'Weight per blanket') + 1, 0, ['Area weight', calc]);
+  const calculated = rows.some(([, v]) => v.includes('(calculated)'));
+  const summary = model.fields.map(([, v]) => v).join(', ');
+  // Use the table's own quotation link; tables without one (fabric, yarn) get a link prefilled with family and product.
+  if (!model.enquiry && !family.enquiry) throw new Error(`#${family.table}: "${model.name}" has no quotation link and the family has no enquiry name`);
+  const href = model.enquiry ?? esc(`company.html?${new URLSearchParams({family: family.enquiry, product: model.name}).toString().replace(/\+/g, '%20')}#enquiry`);
+  const enquiry = /^(?:[a-z]+:|#|\/)/.test(href) ? href : '../' + href; // relative links move one folder up
+  const others = siblings.filter(s => s !== model);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+${MARKER}
+<title>${esc(model.name)} · ${esc(family.title)} · ASWM</title>
+<meta name="description" content="${esc(`${model.name}, ${family.title.toLowerCase()}: ${summary}.`)}">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+${header}
+<main id="main">
+<div class="wrap">
+<section class="page-head">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../${family.page}#${family.section}">${esc(family.title)}</a></nav>
+<h1>${esc(model.name)}</h1>
+</section>
+<section class="section split" aria-labelledby="spec-h">
+<div>
+<h2 id="spec-h">Specifications</h2>
+<table class="spec"><tbody>
+${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
+</tbody></table>
+${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}<p class="note"><a href="https://aswm.com/${family.source}">Published specifications on aswm.com</a></p>
+</div>
+<div>
+<h2 id="enq-h">Request a quotation</h2>
+<p>Tell us the quantity, destination and any packing or marking needs. Ask us for samples, packing details and lead times.</p>
+<p><a class="btn" href="${enquiry}">Request a quotation for ${esc(model.name)}</a></p>
+</div>
+</section>
+${others.length ? `<section class="section" aria-labelledby="more-h">
+<h2 id="more-h">More ${esc(family.title.toLowerCase())}</h2>
+<ul class="siblings">
+${others.map(s => `<li><a href="${(family.prefix ?? '') + slugify(s.name)}.html">${esc(s.name)}</a></li>`).join('\n')}
+</ul>
+<p><a href="../${family.page}#${family.section}">Compare all ${esc(family.title.toLowerCase())}</a></p>
+</section>
+` : ''}</div>
+</main>
+${footer}
+</body>
+</html>
+`;
+}
+
+// Returns a Map of repo-relative path to file content: every model page plus the category pages with linked names.
+export function buildAll(root) {
+  const out = new Map(), pages = new Map(), slugs = new Set();
+  for (const family of FAMILIES) {
+    if (!pages.has(family.page)) pages.set(family.page, readFileSync(join(root, family.page), 'utf8'));
+    const html = pages.get(family.page);
+    const table = tableHtml(html, family.table);
+    const {models, linked} = parseTable(table, family);
+    pages.set(family.page, html.replace(table, () => linked)); // a function, so $& or $' in a model name stays literal
+    const parts = chrome(html);
+    for (const model of models) {
+      if (!slugify(model.name)) throw new Error(`#${family.table}: model "${model.name}" has no letters or digits for a file name`);
+      const path = `models/${(family.prefix ?? '') + slugify(model.name)}.html`;
+      if (slugs.has(path)) throw new Error(`two models share ${path}`);
+      slugs.add(path);
+      out.set(path, modelPage(model, family, models, parts));
+    }
+  }
+  for (const [path, html] of pages) out.set(path, html);
+  return out;
+}
+
+function main() {
+  const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+  const files = buildAll(root);
+  const dir = join(root, 'models');
+  const extra = existsSync(dir) ? readdirSync(dir).filter(f => !files.has(`models/${f}`)) : [];
+  const orphans = extra.filter(f => f.endsWith('.html') && readFileSync(join(dir, f), 'utf8').includes(MARKER));
+  const foreign = extra.filter(f => !orphans.includes(f) && f !== '.DS_Store');
+  if (foreign.length) { console.error(`models/ holds files this script did not make: ${foreign.join(', ')}. Move them; nothing was changed.`); process.exit(1); }
+  const stale = [...files].filter(([path, html]) => !existsSync(join(root, path)) || readFileSync(join(root, path), 'utf8') !== html).map(([p]) => p);
+  if (process.argv.includes('--check')) {
+    if (stale.length || orphans.length) {
+      console.error(`Out of date: ${[...stale, ...orphans.map(f => 'models/' + f + ' (no longer in a table)')].join(', ')}\nRun: node scripts/build-model-pages.mjs`);
+      process.exit(1);
+    }
+    console.log(`${files.size} files up to date`);
+    return;
+  }
+  mkdirSync(dir, {recursive: true});
+  for (const path of stale) writeFileSync(join(root, path), files.get(path));
+  for (const f of orphans) rmSync(join(dir, f)); // generated pages whose model left the tables
+  console.log(`${files.size - new Set(FAMILIES.map(f => f.page)).size} model pages; wrote ${stale.length}, removed ${orphans.length}`);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) main();
