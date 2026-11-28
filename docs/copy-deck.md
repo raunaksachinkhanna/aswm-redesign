@@ -64,7 +64,9 @@ All model names, compositions, sizes, weights and colours on the product pages a
 | Order calculator weights and bale counts | Calculated estimates, labelled as such; bale size is the buyer's input, not a packing spec |
 | Product codes, tolerances, construction, packing, bale data, marking, tests, MOQ, lead time, Incoterm, port, sample policy | Client confirmation required |
 | Mink composition percentage and weights | Client confirmation required |
-| Mink design photographs | Client confirmation required (pages mink5 and mink6 could not be read) |
+| Mink design photographs | Client confirmation required. mink5.html and mink6.html load (checked 28 Nov 2026) but list only names (Senator06 to Senator16, Ocelot Dots, New Port, Cow Hide, Bridget) with no size, so they are not on the site |
+| Scarlet weight by size | Client confirmation required. institutional.html lists "1800 / 2000 gms or 1200 gms" and two sizes without pairing them; the site shows the weights unpaired |
+| Wording choices | Site copy: "Grey Blanket" (source: "Grey Blankets"); 2K14 finish "Flat finish" (source also says "Light weight fabric", dropped as it reads oddly at 400 GSM; confirm); relief "Compression: Not specified" row is site copy, not a source field |
 
 ## Images
 
