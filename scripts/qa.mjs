@@ -130,6 +130,15 @@ async function worksWithoutJs({page, where, js, name}) {
   if (name === 'company.html' && !(r.form?.shown && r.form.submit && r.form.action?.startsWith('mailto:'))) fail(where, 'enquiry form not usable without JS');
   if (name === 'company.html' && r.preview) fail(where, 'enquiry preview and Copy button shown without JS');
   if (name === 'relief-institutional.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
+  if (name === 'index.html') { // #7: specification download in the hero and a verified facts strip, without JS
+    const home = await page.evaluate(() => {
+      const shown = el => !!el && el.getClientRects().length > 0;
+      const pdf = document.querySelector('.hero a[href$=".pdf"]');
+      return {pdf: shown(pdf) && /\(PDF, \d+ KB\)/.test(pdf.textContent), facts: [...document.querySelectorAll('dl.facts > div')].filter(shown).length};
+    });
+    if (!home.pdf) fail(where, 'no visible specification download (with its size) in the hero');
+    if (home.facts < 3 || home.facts > 4) fail(where, `facts strip has ${home.facts} visible items, expected 3 or 4`);
+  }
 }
 
 // n = images on the page. Time O(n) plus the image fetches, auxiliary space O(n) for the pending loads.

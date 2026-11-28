@@ -14,9 +14,9 @@ Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` 
 6. The enquiry email subject no longer uses an em dash.
 7. Images are AVIF with WebP fallback, and every image has `width` and `height`.
 8. The specification PDF is built from `docs/spec-template.html` (`scripts/build-spec-pdf.mjs`), with the site's units and colour names. Packing, testing and commercial rows appear once ASWM confirms them.
+9. The homepage hero has the specification download, and a strip of three verified company facts follows it.
 
 ## Gaps against the brief
 
-- No "Download relief blanket specifications" button in the hero, and no company-facts strip on the homepage.
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.
