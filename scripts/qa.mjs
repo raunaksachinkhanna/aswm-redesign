@@ -1,0 +1,141 @@
+#!/usr/bin/env node
+// Browser QA for the static site: every page at four widths, with and without JavaScript.
+// Playwright is NOT a repo dependency. Install it outside the repo and point PW_DIR at that folder:
+//   npm i --prefix "$TMPDIR/pw" playwright && npx --prefix "$TMPDIR/pw" playwright install chromium
+//   PW_DIR="$TMPDIR/pw" node scripts/qa.mjs
+// Screenshots go to /screenshots (gitignored). Exit code 1 if any check fails, 2 if Playwright is missing.
+//
+// n = pages x widths x JS modes (5 x 4 x 2 = 40 page loads). Time O(n x per-page DOM work), dominated by
+// browser layout, not by this script. Auxiliary space O(failures) in memory, one screenshot per load on disk.
+// Trade-off: pages load one at a time in a single browser, so output order is stable and memory stays flat,
+// at the cost of a slower run than parallel tabs (about 20 s, well inside the CI timeout).
+import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
+import {readFile, mkdir, appendFile} from 'node:fs/promises';
+import {extname, join, normalize, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const PAGES = ['index.html', 'relief-institutional.html', 'blankets.html', 'fabric-yarn.html', 'company.html'];
+const WIDTHS = [1440, 720, 390, 320];
+const MOBILE = 760; // matches the CSS breakpoint
+const SHOTS = join(ROOT, 'screenshots');
+const TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp',
+  '.avif': 'image/avif', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf', '.svg': 'image/svg+xml'};
+
+const failures = [];
+const passes = [];
+const fail = (where, msg) => failures.push(`${where}: ${msg}`);
+
+function loadPlaywright() {
+  const base = process.env.PW_DIR ? resolve(process.env.PW_DIR) : ROOT;
+  try {
+    return createRequire(join(base, 'noop.js'))('playwright');
+  } catch {
+    console.error('Playwright not found. Install it outside the repo and set PW_DIR (see the top of scripts/qa.mjs).');
+    process.exit(2);
+  }
+}
+
+// n = 1 request. Time O(file size), auxiliary space O(file size). Trade-off: reads whole files; site files are tiny.
+function serve() {
+  const server = createServer(async (req, res) => {
+    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const file = normalize(join(ROOT, path === '/' ? 'index.html' : path));
+    if (!file.startsWith(ROOT + sep)) { res.writeHead(403).end(); return; }
+    try {
+      const body = await readFile(file);
+      res.writeHead(200, {'content-type': TYPES[extname(file)] || 'application/octet-stream'}).end(body);
+    } catch { res.writeHead(404).end('not found'); }
+  });
+  return new Promise(ok => server.listen(0, '127.0.0.1', () => ok({server, origin: `http://127.0.0.1:${server.address().port}`})));
+}
+
+// ---- Checks run on every page load. Each receives {page, where, width, js, name}. ----
+
+// n = elements on the page. Time O(n), auxiliary space O(1) beyond the first 3 offenders.
+async function noHorizontalOverflow({page, where}) {
+  const r = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    if (document.documentElement.scrollWidth <= vw) return null;
+    const wide = [];
+    for (const el of document.body.querySelectorAll('*')) {
+      if (el.getBoundingClientRect().right > vw + 1 && !el.closest('.table-wrap')) wide.push(el.tagName.toLowerCase() + (el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : ''));
+      if (wide.length === 3) break;
+    }
+    return {sw: document.documentElement.scrollWidth, vw, wide};
+  });
+  if (r) fail(where, `page scrolls sideways (${r.sw}px content in ${r.vw}px)${r.wide.length ? ", e.g. " + r.wide.join(", ") : ""}`);
+}
+
+// Known issue 1. n = cells in .stack tables. Time O(n), auxiliary space O(1).
+async function stackedTablesFit({page, where, width}) {
+  if (width > MOBILE) return;
+  const bad = await page.$$eval('table.stack', tables => tables.flatMap(t => {
+    const out = [];
+    const name = t.id || t.querySelector('caption')?.textContent.trim() || 'table';
+    const tw = t.getBoundingClientRect().width, ww = t.parentElement.clientWidth;
+    if (tw > ww + 1) out.push(`${name} is ${Math.round(tw)}px wide in a ${ww}px column`);
+    for (const td of t.querySelectorAll('td[data-label]')) {
+      if (!getComputedStyle(td, '::before').content.includes(td.dataset.label)) { out.push(`${name} cells have no data-label heading`); break; }
+    }
+    return out;
+  }));
+  for (const b of bad) fail(where, b);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit];
+
+// ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
+
+const FLOW_CHECKS = [];
+
+async function main() {
+  const {chromium} = loadPlaywright();
+  const {server, origin} = await serve();
+  const browser = await chromium.launch();
+  await mkdir(SHOTS, {recursive: true});
+  try {
+    for (const js of [true, false]) {
+      const ctx = await browser.newContext({javaScriptEnabled: js});
+      const page = await ctx.newPage();
+      let errors = [];
+      page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+      page.on('pageerror', e => errors.push(e.message));
+      for (const width of WIDTHS) {
+        await page.setViewportSize({width, height: 900});
+        for (const name of PAGES) {
+          const where = `${name} @${width}px JS ${js ? 'on' : 'off'}`;
+          errors = [];
+          await page.goto(`${origin}/${name}`, {waitUntil: 'load'});
+          for (const check of PAGE_CHECKS) await check({page, where, width, js, name});
+          for (const e of errors) fail(where, `console or page error: ${e}`);
+          await page.screenshot({path: join(SHOTS, `${name.replace('.html', '')}-${width}${js ? '' : '-nojs'}.jpg`), fullPage: true, type: 'jpeg', quality: 60});
+        }
+      }
+      await ctx.close();
+    }
+    passes.push(`${PAGE_CHECKS.length} page checks on ${PAGES.length} pages x ${WIDTHS.length} widths x JS on/off`);
+    for (const check of FLOW_CHECKS) {
+      const ctx = await browser.newContext();
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      const before = failures.length;
+      await check({page, origin});
+      for (const e of errors) fail(check.name, `page error: ${e}`);
+      if (failures.length === before) passes.push(check.name);
+      await ctx.close();
+    }
+  } finally {
+    await browser.close();
+    server.close();
+  }
+  const report = ['## Browser QA', '', failures.length ? `**${failures.length} failure(s)**` : '**All checks passed**', '',
+    ...failures.map(f => `- FAIL ${f}`), ...passes.map(p => `- pass: ${p}`), '', `Screenshots: ${SHOTS}`].join('\n');
+  console.log(report);
+  if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, report + '\n');
+  process.exit(failures.length ? 1 : 0);
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
