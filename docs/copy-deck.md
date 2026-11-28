@@ -25,6 +25,7 @@ Status key:
 | Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
 | Acrylic mink plant Swadeshi Koreatex, set up 1998 | Verified | profile.html |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
+| Homepage facts strip: spinning units at Amritsar and Sonepat only | Owner instruction (28 Nov 2026) | Permanallur left off the homepage at the owner's request; company.html#mill still lists it as published on infrastructure.html |
 | Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
 | Finishing: milling, scouring, raising, brushing, shearing, pressing; mink line polishing, inspection, satin binding | Verified | infrastructure.html |
 | Registered address | Client confirmation required | contact.html: VPO Nag Kalan, Majitha Road, Amritsar 143601. Footer of every other page: Ram Tirath Road, Amritsar 143001. Which is registered, which is the factory? |
