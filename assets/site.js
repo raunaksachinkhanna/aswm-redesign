@@ -113,6 +113,19 @@ if(rfq){
   });
 }
 
+// n = 1 click. Time O(1), auxiliary space O(1). Swaps the thumbnail for YouTube's no-cookie player only when the
+// visitor asks for it, so the page makes no YouTube request on load. Without JavaScript the link opens YouTube.
+for(const link of document.querySelectorAll('.video-link[data-video]')){
+  link.addEventListener('click',event=>{
+    event.preventDefault();
+    const frame=document.createElement('iframe');
+    frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(link.dataset.video)+'?autoplay=1&rel=0';
+    frame.title='Recycled wool process, from recycling to finishing (video)';
+    frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen=true;
+    link.replaceWith(frame);frame.focus();
+  });
+}
 const nav=document.querySelector('.site-head nav');
 if(nav){
   nav.id='main-navigation';

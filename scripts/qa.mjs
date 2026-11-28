@@ -346,7 +346,23 @@ async function enquiryPrefill({page, origin}) {
   if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
 }
 
-const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill];
+// n = 1 video. Time O(1), auxiliary space O(1). The thumbnail shows and links to YouTube; a click swaps in the
+// no-cookie player. YouTube requests are blocked so the check never depends on the network.
+async function videoThumbnail({page, origin}) {
+  await page.route(/youtube/, route => route.abort());
+  await page.goto(`${origin}/company.html#mill`);
+  const before = await page.evaluate(() => {
+    const a = document.querySelector('.video-link'), img = a?.querySelector('img');
+    return {href: a?.getAttribute('href'), shown: !!img && img.getClientRects().length > 0, name: a?.textContent.trim()};
+  });
+  if (!before.href?.startsWith('https://www.youtube.com/watch?v=')) fail('video', `thumbnail link is ${before.href}`);
+  if (!before.shown || !before.name) fail('video', 'thumbnail or its accessible name is missing');
+  await page.click('.video-link');
+  const src = await page.evaluate(() => document.querySelector('.video iframe')?.getAttribute('src'));
+  if (!src?.startsWith('https://www.youtube-nocookie.com/embed/')) fail('video', `click did not load the no-cookie player (${src})`);
+}
+
+const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
