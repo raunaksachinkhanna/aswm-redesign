@@ -132,4 +132,25 @@ if(rfq){
   rfq.addEventListener('input',refresh);refresh();byId('preview').hidden=false;
   byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft());byId('copy-state').textContent=' Copied.'}catch{const range=document.createRange();range.selectNodeContents(byId('summary'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);byId('copy-state').textContent=' Text selected. Use your device’s copy command.'}};
 }
+// n = 1 click. Time O(1), auxiliary space O(1). Light and dark switch. The dark palette is assets/dark.css, linked for
+// prefers-color-scheme: dark; choosing sets that link's media to all or not all and remembers it (a snippet in each
+// page head applies it before paint). Without JavaScript or storage the device setting decides. Trade-off: two states
+// (light, dark), not three, so one button is enough; clearing site data returns to the device setting.
+const dark=byId('dark'),head=document.querySelector('.site-head .wrap');
+if(dark&&head){
+  const button=document.createElement('button');
+  const sync=()=>button.setAttribute('aria-pressed',String(matchMedia(dark.media).matches));
+  button.type='button';button.className='theme';button.setAttribute('aria-label','Dark mode');sync();
+  button.onclick=()=>{
+    const next=button.getAttribute('aria-pressed')==='true'?'light':'dark';
+    const apply=()=>{dark.media=next==='dark'?'all':'not all';sync()};
+    try{localStorage.setItem('theme',next)}catch{}
+    if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)return apply();
+    const r=button.getBoundingClientRect(),root=document.documentElement;
+    root.style.setProperty('--x',r.left+r.width/2+'px');root.style.setProperty('--y',r.top+r.height/2+'px');
+    root.classList.add('theming'); // motion.css reveals the new theme as a circle growing from the button
+    document.startViewTransition(apply).finished.finally(()=>root.classList.remove('theming'));
+  };
+  head.append(button);
+}
 }

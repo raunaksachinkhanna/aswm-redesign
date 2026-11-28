@@ -4,6 +4,8 @@
 @view-transition{navigation:auto}
 ::view-transition-old(root){animation:.25s ease both fade}
 ::view-transition-new(root){animation:.55s var(--e) both up}
+.theming::view-transition-old(root){animation:none}
+.theming::view-transition-new(root){animation:reveal .7s var(--e)}
 .hero>div>*{animation:up .9s var(--e) both}
 .hero>div>:nth-child(2){animation-delay:.08s}.hero>div>:nth-child(3){animation-delay:.16s}.hero>div>:nth-child(4){animation-delay:.24s}
 .hero figure,.page-head>*{animation:up 1s var(--e) both .1s}
@@ -21,4 +23,5 @@
 @keyframes wipe{from{clip-path:inset(14% 0 0 round var(--r));scale:.97}}
 @keyframes drift{from{transform:scale(1.12) translateY(-3%)}to{transform:scale(1.12) translateY(3%)}}
 @keyframes shade{to{box-shadow:0 10px 30px -20px #0008}}
+@keyframes reveal{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(150vmax at var(--x) var(--y))}}
 @keyframes grow{from{scale:0 1}}

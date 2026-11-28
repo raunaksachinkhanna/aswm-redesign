@@ -1,0 +1,4 @@
+/* Dark palette. Linked with media="(prefers-color-scheme: dark)"; the theme switch in site.js sets that media to
+   all (always dark) or not all (always light), so the palette is written once. */
+:root{color-scheme:dark;--bg:#0e0f10;--sf:#17191b;--tn:#1f2124;--ink:#f1efe9;--mu:#a6a9ad;--ac:#ef8a5f;--on:#0e0f10;--er:#ff9a87;--ru:#26292c;--ln:#3a3d41;--fc:#8cb8ff;--bd:#17191b;--br:#33363a;--fd:#45484c}
+.brand img{filter:brightness(0) invert(.93)}
