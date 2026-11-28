@@ -14,6 +14,7 @@ Static site, no build step: `index.html`, `relief-institutional.html`, `blankets
 - No superlatives: largest, premier, finest, world-class, export quality, meets international standards.
 - Never imply UN, ICRC, IFRC, UNICEF, UNHCR or MSF approval.
 - No em dashes in site copy, docs or commit messages. Use commas, colons or full stops.
+- Write to `docs/writing-guide.md`: Indian (British) English, "quotation" not "quote", standard labels and units.
 - Keep the look: Georgia headings, system sans body, paper #f8f5ed, ink #25382e, rust #8f4028.
 
 ## Engineering standards

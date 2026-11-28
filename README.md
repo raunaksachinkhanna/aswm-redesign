@@ -38,6 +38,7 @@ Product names, compositions, sizes, weights and colours come from ASWM's publish
 
 ## Docs
 
+- `docs/writing-guide.md`: the house style for every word on the site
 - `docs/copy-deck.md`: every claim with its status and source, and what was removed from the old site
 - `docs/rfq-form-spec.md`: enquiry form fields and behaviour
 - `docs/content-migration.md`: old page to new page map, 301 redirects, what's still needed from ASWM

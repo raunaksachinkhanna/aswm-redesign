@@ -1,8 +1,9 @@
 // Unit tests for the helpers in scripts/check.mjs. Run: node --test
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {BUDGETS, budgetFor, findBanned, findEmDashes, findAgencies, extractRefs, collectIds, checkRef, heroImages, imgsWithoutSize}
-  from '../scripts/check.mjs';
+import {BUDGETS, budgetFor, findBanned, findEmDashes, findAgencies, extractRefs, collectIds, checkRef, heroImages, imgsWithoutSize,
+  findStyle, visibleText, jsStrings, pdfLinks, sizeLabel} from '../scripts/check.mjs';
+import {readFileSync} from 'node:fs';
 
 const DASH = String.fromCharCode(0x2014);
 
@@ -76,4 +77,43 @@ test('imgsWithoutSize flags images missing width or height', () => {
   assert.deepEqual(imgsWithoutSize('<p>\n<img\n  src="a"\n  width="1">').map(h => h.line), [2]);
   assert.equal(imgsWithoutSize('<img\n src="a"\n width="1"\n height="2">').length, 0);
   assert.equal(imgsWithoutSize('<img src="a" data-width="1" data-height="2">').length, 1);
+});
+
+test('findStyle applies the writing guide rules', () => {
+  const bad = ['Request a quote', 'Get a quote!', 'e.g. 5000', 'Click here', 'grey or gray', 'woolen yarn', 'Kindly revert',
+    'reach out', '1 lakh pieces', 'in order to', '400 GSM', '1500 gms', '150 x 200 cm', 'RELIEF BLANKETS'];
+  for (const line of bad) assert.equal(findStyle(line).length, 1, line);
+  const good = ['Request a quotation', 'for example 5000', 'grey, colour, fibre', 'woollen yarn', '500 g/m²', '150 × 200 cm',
+    'ASWM and PDF', 'Colour: Mix grey brown', ''];
+  for (const line of good) assert.deepEqual(findStyle(line), [], line);
+});
+
+test('visibleText keeps copy and attribute text, drops markup, keeps line numbers', () => {
+  const html = '<style>a{color:red}</style>\n<p class="x">Request a <b>quotation</b></p>\n<img alt="A loom" src="a.webp">\n<input placeholder="e.g. 20">';
+  const text = visibleText(html);
+  assert.equal(text.split('\n').length, 4);
+  assert.ok(!text.includes('color') && !text.includes('class'));
+  assert.match(text.split('\n')[1], /Request a\s+quotation/);
+  assert.match(text.split('\n')[2], /A loom/);
+  assert.deepEqual(findStyle(text).map(h => h.line), [4]);
+  assert.match(visibleText('Say &quot;quote&quot; &amp; more'), /"quote" & more/);
+  assert.equal(visibleText('<meta charset="utf-8" content="Get a quote">').trim(), '');
+  assert.match(visibleText('<meta name="description" content="Get a quote">'), /Get a quote/);
+});
+
+test('jsStrings keeps only string literal copy and skips code strings', () => {
+  assert.equal(jsStrings("if(!a&&b.tagName!=='SELECT')x='Request a quotation'"), 'Request a quotation');
+  assert.equal(jsStrings("addEventListener('submit',f)"), '');
+});
+
+test('site.js keeps its copy in single-quoted strings (an assumption of jsStrings)', () => {
+  assert.ok(!readFileSync(new URL('../assets/site.js', import.meta.url), 'utf8').includes('`'));
+});
+
+test('pdfLinks and sizeLabel', () => {
+  assert.deepEqual(pdfLinks('<a href="a.pdf">Download specification <b>(PDF, 3 KB)</b></a>\n<a href="b.html">x</a>'),
+    [{line: 1, href: 'a.pdf', text: 'Download specification (PDF, 3 KB)'}]);
+  assert.equal(sizeLabel(2381), '(PDF, 3 KB)');
+  assert.equal(sizeLabel(1024), '(PDF, 1 KB)');
+  assert.equal(sizeLabel(0), '(PDF, 1 KB)');
 });

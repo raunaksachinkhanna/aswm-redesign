@@ -39,7 +39,7 @@ function renderCalculator(){
   byId('c-extra').textContent='Use a separate partial bale';
   byId('c-merge').textContent='Add the remainder to the last full bale';
   byId('c-err').textContent=!valid&&(byId('c-qty').value||!b)?'Enter whole numbers above zero for quantity and bale size, for example 5,000.':'';
-  const arrangement=groups.map(([count,pieces])=>fmt(count)+' × '+fmt(pieces)+' pcs').join(' + ');
+  const arrangement=groups.map(([count,pieces])=>fmt(count)+' × '+fmt(pieces)+' pieces').join(' + ');
   byId('o-b').textContent=valid?fmt(groups.reduce((sum,[count])=>sum+count,0))+' bales ('+arrangement+')':'–';
   for(const [code,model,grams] of [['c','Calamity',1300],['a','Afghan',1500]]){
     byId('o-'+code+'w').textContent=valid?fmt(q*grams/1000)+' kg':'–';

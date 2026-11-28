@@ -172,7 +172,15 @@ async function textContrast({page, where}) {
   if (low.length) fail(where, `low text contrast: ${[...new Set(low)].slice(0, 5).join('; ')}${low.length > 5 ? ` (+${low.length - 5} more)` : ''}`);
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast];
+// Writing guide section 7: no words in full capitals, including capitals made by CSS.
+// n = elements on the page. Time O(n), auxiliary space O(hits).
+async function noForcedCapitals({page, where}) {
+  const caps = await page.$$eval('body *', els => els.filter(el => getComputedStyle(el).textTransform === 'uppercase' && el.textContent.trim())
+    .map(el => el.textContent.trim().slice(0, 30)));
+  if (caps.length) fail(where, `text-transform:uppercase on: ${caps.slice(0, 3).join('; ')}`);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast, noForcedCapitals];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 
