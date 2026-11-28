@@ -23,7 +23,7 @@ Status key:
 |---|---|---|
 | Legal name: Amritsar Swadeshi Textile Corporation Pvt. Ltd. | Verified | Every page footer |
 | Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
-| Acrylic mink plant Swadeshi Koreatex, set up 1998 | Verified as history only | profile.html. Owner (28 Nov 2026): it is no longer a plant, so the site does not describe it as current. company.html keeps the 1998 history entry |
+| Acrylic mink plant Swadeshi Koreatex, set up 1998 | Not on the site | profile.html. Owner (28 Nov 2026): it is no longer a plant and mink blankets are no longer offered, so the 1998 history entry was removed too |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
 | Spinning units: Amritsar and Sonepat only | Owner instruction (28 Nov 2026) | infrastructure.html also lists Permanallur; the owner asked for it to be removed from the site (homepage strip and company.html#mill) |
 | Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
