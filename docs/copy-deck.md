@@ -1,0 +1,71 @@
+# Copy deck and claims register
+
+Status key:
+
+- **Verified (ASWM published)**: stated on ASWM's own pages at aswm.com (read 28 Nov 2026). Kept on the site. Still reconfirm before launch, because the old site is years out of date.
+- **Calculated**: worked out from ASWM's published figures, and labelled as calculated on the page.
+- **Client confirmation required**: no ASWM source, conflicting sources, or likely out of date. Left off the customer-facing pages until ASWM confirms.
+- **Removed**: on the old site but not used, because it can't be substantiated or breaks the copy rules.
+
+## Headline copy
+
+| Location | Copy | Status |
+|---|---|---|
+| Home hero | Making blankets in Amritsar since 1957. | Verified (profile.html: "started in 1957 as a blanket manufacturing unit in Amritsar") |
+| Home subline | Explore blankets for relief programmes, hospitality and institutional supply, alongside woollen fabrics and yarn from the mill. | Verified (products.html categories; institutional.html lists hotel and hospital blankets) |
+| Home CTAs | Explore the range / Inside the mill | Site copy |
+| Relief note | Same size and blend. Afghan is 200 g heavier per blanket. | Verified (relief.html) |
+| Thermal line | Thermal classification and compliance testing available on request. | Not on the site. Add only if ASWM confirms they can provide it. |
+
+## Company facts
+
+| Claim | Status | Source or note |
+|---|---|---|
+| Legal name: Amritsar Swadeshi Textile Corporation Pvt. Ltd. | Verified | Every page footer |
+| Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
+| Acrylic mink plant Swadeshi Koreatex, set up 1998 | Verified | profile.html |
+| Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
+| Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
+| Finishing: milling, scouring, raising, brushing, shearing, pressing; mink line polishing, inspection, satin binding | Verified | infrastructure.html |
+| Registered address | Client confirmation required | contact.html: VPO Nag Kalan, Majitha Road, Amritsar 143601. Footer of every other page: Ram Tirath Road, Amritsar 143001. Which is registered, which is the factory? |
+| GST 03AAFCA0627F1ZC | Client confirmation required | contact.html; confirm it is current and that ASWM wants it published |
+| IEC / export registration | Client confirmation required | Not on old site |
+| UNGM registration | Client confirmation required | Not on old site; only show if registered |
+| ISO certification | Client confirmation required | Old site says ISO 9001:2000, a superseded edition. Show only a current certificate with number and scope |
+| Woolmark licence | Client confirmation required | Old site says "Woolmark Licensee"; show only with a current licence number |
+| Test standards and reports | Client confirmation required | None published |
+| Capacity figures (tonnes/day, metres/day, blankets/month) | Client confirmation required | infrastructure.html and wool-blended-blanket.html give figures; brief says show only if substantiated. Kept off the pages |
+| Export markets and client sectors | Client confirmation required | Not published in usable form |
+| Yarn count upper limit | Client confirmation required | yarn.html says 2 to 16 Nm; infrastructure.html says up to 20 Nm. Site uses 16 Nm |
+| Privacy: how ASWM keeps enquiry data | Client confirmation required | ASWM policy |
+
+## Removed from the old site
+
+| Old claim | Why removed |
+|---|---|
+| "India's Largest Manufacturer Exporter of Wool and Wool Blended Fabrics & Blankets" / "largest blanket manufacturer exporter from India" | Unsubstantiated superlative |
+| "one of India's premier organisations" / "finest, softest, prettiest... in the entire world" | Banned wording in the copy rules |
+| "Exporting to 27 countries" | No current evidence |
+| "Recipient of Highest Export Award in Blanket for Eight Times in the last 10 years" | Undated, unverifiable |
+| "employs over 1000 employees" | No current evidence |
+| Named customers: Yemen Army, Saudi Army, Unicef, International Red Cross | Client names need permission; can imply agency approval |
+| Calamity "Availability: 100,000 Pcs off the shelf delivery" | Stock changes; needs current confirmation |
+| "natural fireproof properties" (wool-blended-blanket.html) | Safety claim without a test report |
+| Garments link to aswmgd.com | Site did not load; Garments omitted until confirmed |
+| SEO filler pages (blanket-manufacturers-exporters.html etc.) | Written for search engines, not buyers |
+
+## Product data
+
+All model names, compositions, sizes, weights and colours on the product pages are copied from ASWM's product pages (relief, institutional, traditional, lifestyle, mink 1 to 4, fabrics, yarn). The only changes are formatting (cm and g with thousands separators, sentence case colours) and merging colourways of the same model into one row (Super Cheviot Throw, Sunshine Throws).
+
+| Item | Status |
+|---|---|
+| Relief GSM: approx. 433 and 500 g/m² | Calculated (weight ÷ 3 m² nominal size) |
+| Order calculator weights and bale counts | Calculated estimates, labelled as such; bale size is the buyer's input, not a packing spec |
+| Product codes, tolerances, construction, packing, bale data, marking, tests, MOQ, lead time, Incoterm, port, sample policy | Client confirmation required |
+| Mink composition percentage and weights | Client confirmation required |
+| Mink design photographs | Client confirmation required (pages mink5 and mink6 could not be read) |
+
+## Images
+
+The four photographs (loom, relief stack, institutional blankets, yarn cones) are illustrative images from the design concept, not photographs of ASWM. The hero caption says so. Replace them with ASWM's own photographs before launch.

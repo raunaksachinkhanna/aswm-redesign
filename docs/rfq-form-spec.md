@@ -1,0 +1,49 @@
+# RFQ form specification
+
+Location: `company.html#enquiry`. Linked from every page header ("Request quotation or samples"), every product row ("Enquire"), and the relief order calculator.
+
+## Behaviour
+
+| Situation | What happens |
+|---|---|
+| Submitting | The browser checks required fields and the quantity pattern (`[1-9][0-9]*`) with its own messages. Then the script opens a `mailto:info@aswm.com` draft with one `Label: value` line per filled field. |
+| Reviewing | "Review enquiry text" opens a live preview of the email body, with a Copy enquiry button. |
+| JavaScript off | The form posts to `mailto:info@aswm.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
+| Arriving from a product link | `?family=`, `&product=`, `&qty=` and `&bale=` in the URL prefill those fields. The calculator builds these links from the buyer's quantity and bale choice. |
+| Sending | Nothing is sent by the website. The buyer reviews and sends from their own email app. |
+
+To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own handler), change the form `action` and `method` and remove the `mailto` block in `assets/site.js`. Keep the field names.
+
+## Fields
+
+| # | Label | Name (email line) | Type | Required | Autocomplete | Validation message |
+|---|---|---|---|---|---|---|
+| 1 | Organisation / company | Organisation | text | Yes | organization | Enter your organisation or company name. |
+| 2 | Contact name | Contact name | text | Yes (brief); currently optional, see known issues | name | |
+| 3 | Email | Email | email | Yes | email | Enter an email address like name@organisation.org. |
+| 4 | Phone / WhatsApp | Phone | tel | No | tel | |
+| 5 | Country | Country | text | No | country-name | |
+| 6 | Delivery port or city | Delivery port or city | text | No | | |
+| 7 | Product family | Product family | select | Yes | | Choose a product family, or "Not sure yet". |
+| 8 | Product code or specification | Product code or specification | text | No | | |
+| 9 | Quantity in pieces | Quantity (pieces) | text, numeric keypad | Yes | | Enter the quantity as a whole number of pieces, for example 5000. |
+| 10 | Required bale configuration | Bale configuration | text | No | | |
+| 11 | Required delivery date | Required delivery date | date | No | | |
+| 12 | Incoterm | Incoterm | select: Not sure, EXW, FCA, FOB, CFR, CIF, DAP, DDP | No | | |
+| 13 | Packing and marking requirements | Packing and marking | textarea | No | | |
+| 14 | Also send: Samples / Test reports / Specification sheet | Samples, Test reports, Specification sheet | checkboxes | No | | |
+| 15 | Message | Message | textarea | No | | |
+
+Product family options: Relief blankets, Institutional blankets, Traditional blankets, Lifestyle blankets and throws, Acrylic mink blankets, Woollen fabric, Woollen yarn, Not sure yet.
+
+Quantity accepts commas and spaces as separators (`5,000` is fine). Decimals, negatives and text are rejected with a message instead of being silently changed.
+
+## Accessibility
+
+Visible labels on every field; autocomplete on contact fields; keyboard order follows the visual order; visible focus. Validation messages currently come from the browser (see `known-issues.md`).
+
+## Privacy statement (on page)
+
+"Your enquiry opens in your email app for review before sending."
+
+ASWM should add how it keeps and uses enquiry data before launch.
