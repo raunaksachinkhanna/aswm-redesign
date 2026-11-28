@@ -111,7 +111,35 @@ const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWo
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 
-const FLOW_CHECKS = [];
+// Known issue 3. n = cases (fixed, 6). Time O(n), auxiliary space O(1).
+async function calculatorEdgeCases({page, origin}) {
+  const where = 'calculator';
+  await page.goto(`${origin}/relief-institutional.html#calculator`);
+  const run = async (qty, bale = '20') => {
+    await page.fill('#c-bale', bale);
+    await page.fill('#c-qty', qty);
+    return page.evaluate(() => ({bales: document.getElementById('o-b').textContent, err: document.getElementById('c-err').textContent,
+      left: !document.getElementById('c-left').hidden, quote: document.getElementById('o-aq').getAttribute('href')}));
+  };
+  let r = await run('5,000');
+  if (!r.bales.startsWith('250 bales') || r.err) fail(where, `"5,000" at 20 per bale gave "${r.bales}" ${r.err}`);
+  if (!r.quote.includes('qty=5000')) fail(where, `quote link does not carry the quantity: ${r.quote}`);
+  r = await run(' 5 000 ');
+  if (!r.bales.startsWith('250 bales')) fail(where, `" 5 000 " gave "${r.bales}"`);
+  for (const bad of ['1.5', '-5', '0', 'abc']) {
+    r = await run(bad);
+    if (!r.err || r.bales !== '–') fail(where, `"${bad}" was not rejected (${r.bales})`);
+  }
+  r = await run('100', '30');
+  if (!r.left || !r.bales.startsWith('4 bales')) fail(where, `100 at 30 per bale, separate bale: "${r.bales}"`);
+  await page.check('input[name="left"][value="merge"]');
+  r = await page.evaluate(() => document.getElementById('o-b').textContent);
+  if (!r.startsWith('3 bales') || !r.includes('40')) fail(where, `100 at 30 per bale, merged: "${r}"`);
+  r = await run('999999999');
+  if (r.err || !r.bales.includes('bales')) fail(where, `999,999,999 rejected: ${r.err}`);
+}
+
+const FLOW_CHECKS = [calculatorEdgeCases];
 
 async function main() {
   const {chromium} = loadPlaywright();

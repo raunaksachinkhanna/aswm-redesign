@@ -1,27 +1,44 @@
 'use strict';
-const byId = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('en-IN', {maximumFractionDigits: 1});
-function integer(s) {
-  if (!/^[1-9]\d*$/.test(s.trim())) return null;
-  const n = Number(s);
-  return Number.isSafeInteger(n * 1500) ? n : null;
+// Thousands grouping: none, Western (5,000 or 5 000) or Indian (1,00,000). One separator style per value.
+const GROUPED=/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,3}(?: \d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d{1,2}(?: \d{2})* \d{3})$/;
+// n = input length, capped at 32 before any regex work. Time O(n), auxiliary space O(n) for the normalised copy.
+// Trade-off: strict grouping rejects "1,5" (a decimal comma in many locales) instead of silently reading 15.
+function parseQuantity(str,gramsPerPiece=1500){
+  if(typeof str!=='string'&&typeof str!=='number')return null;
+  const s=String(str).replace(/[\u00a0\u202f]/g,' ').trim();
+  if(s.length>32||!GROUPED.test(s))return null;
+  const digits=s.replace(/[, ]/g,'');
+  if(digits[0]==='0')return null;
+  const n=Number(digits);
+  return Number.isSafeInteger(n)&&Number.isSafeInteger(n*gramsPerPiece)?n:null;
 }
-function packing(q, b, merge) {
-  const full = Math.floor(q/b), rest = q%b;
-  if (!full) return [[1,q]];
-  if (!rest) return [[full,b]];
-  return (merge ? [[full-1,b],[1,b+rest]] : [[full,b],[1,rest]]).filter(([count]) => count>0);
+// n = 1 (two integers). Time O(1), auxiliary space O(1): at most two [count, piecesPerBale] groups.
+// Trade-off: groups, not one entry per bale, so 999,999,999 pieces costs the same as 10.
+function packBales(quantity,perBale,mode='extra'){
+  if(!Number.isSafeInteger(quantity)||quantity<0)throw new RangeError('quantity must be a whole number, 0 or more');
+  if(!Number.isSafeInteger(perBale)||perBale<1)throw new RangeError('perBale must be a whole number, 1 or more');
+  if(mode!=='extra'&&mode!=='merge')throw new RangeError('mode must be "extra" or "merge"');
+  if(quantity===0)return [];
+  const full=Math.floor(quantity/perBale),rest=quantity%perBale;
+  if(full===0)return [[1,quantity]];
+  if(rest===0)return [[full,perBale]];
+  if(mode==='extra')return [[full,perBale],[1,rest]];
+  return full===1?[[1,perBale+rest]]:[[full-1,perBale],[1,perBale+rest]];
 }
+if(typeof module!=='undefined')module.exports={parseQuantity,packBales};
+if(typeof document!=='undefined'){
+const byId=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString('en-IN',{maximumFractionDigits:1});
 function renderCalculator(){
-  const q=integer(byId('c-qty').value), b=integer(byId('c-bale').value);
+  const q=parseQuantity(byId('c-qty').value),b=parseQuantity(byId('c-bale').value);
   const valid=Boolean(q&&b);
   const choices=valid&&q>b&&q%b!==0;
   byId('c-left').hidden=!choices;
-  const merge=choices&&document.querySelector('[name="left"]:checked').value==='merge';
-  const groups=valid?packing(q,b,merge):[];
+  const mode=choices?document.querySelector('[name="left"]:checked').value:'extra';
+  const groups=valid?packBales(q,b,mode):[];
   byId('c-extra').textContent='Use a separate partial bale';
   byId('c-merge').textContent='Add the remainder to the last full bale';
-  byId('c-err').textContent=!valid&&(byId('c-qty').value||!b)?'Enter positive whole numbers for quantity and bale size.':'';
+  byId('c-err').textContent=!valid&&(byId('c-qty').value||!b)?'Enter whole numbers above zero for quantity and bale size, for example 5,000.':'';
   const arrangement=groups.map(([count,pieces])=>fmt(count)+' × '+fmt(pieces)+' pcs').join(' + ');
   byId('o-b').textContent=valid?fmt(groups.reduce((sum,[count])=>sum+count,0))+' bales ('+arrangement+')':'–';
   for(const [code,model,grams] of [['c','Calamity',1300],['a','Afghan',1500]]){
@@ -65,4 +82,5 @@ if(rfq){
   const refresh=()=>{byId('summary').textContent=draft();byId('copy-state').textContent=''};
   rfq.addEventListener('input',refresh);refresh();
   byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft());byId('copy-state').textContent=' Copied.'}catch{const range=document.createRange();range.selectNodeContents(byId('summary'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);byId('copy-state').textContent=' Text selected. Use your device’s copy command.'}};
+}
 }
