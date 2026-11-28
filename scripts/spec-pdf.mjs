@@ -1,14 +1,14 @@
 // One-page specification sheets as PDF, written directly: no dependencies and no embedded fonts. PDF's built-in
-// Helvetica and Helvetica-Bold (matching the site's system sans) with WinAnsi encoding cover every character the product
+// Helvetica, Helvetica-Bold and Times-Roman (titles, like the site's serif headings) with WinAnsi encoding cover every character the product
 // tables use (× ² ·). The Hansa swan is drawn from the site's own SVG paths. Content is deterministic (no dates);
 // compressed bytes can differ between zlib versions, so builds are compared with pdfContent, not byte for byte.
 import {readFileSync} from 'node:fs';
 import {deflateSync, inflateSync} from 'node:zlib';
 
 const A4 = {w: 595, h: 842}, M = 48, RIGHT = A4.w - M, WIDTH = RIGHT - M;
-// The site's tokens: ink #16181a, accent #a8391a, muted #5b5f63, rule #d3d0c8, tint #efede7.
-const INK = '0.086 0.094 0.102', RUST = '0.659 0.224 0.102', MUTED = '0.357 0.373 0.388', RULE = '0.827 0.816 0.784',
-  TINT = '0.937 0.929 0.906', WHITE = '1 1 1', SOFT = '0.88 0.875 0.85';
+// The site's tokens: indigo #1a2142, madder #a3271c, muted #575c70, rule #c4b8a2, tint #e8dfcf.
+const INK = '0.102 0.129 0.259', RUST = '0.639 0.153 0.110', MUTED = '0.341 0.361 0.439', RULE = '0.769 0.722 0.635',
+  TINT = '0.910 0.875 0.812', WHITE = '1 1 1', SOFT = '0.86 0.82 0.75';
 const CONTACTS = 'info@aswm.com  ·  +91 92160 14406  ·  +91 82830 33162';
 const COMPANY = 'Amritsar Swadeshi Textile Corporation Pvt. Ltd.';
 
@@ -192,7 +192,7 @@ export function specSheet(root, {eyebrow, title, subtitle, columns, rows, notes,
     null,
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>',
     `<< /Title (${pdfText(title)}) /Producer (scripts/build-model-pages.mjs) >>`
   ];
   const parts = [Buffer.from('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', 'latin1')], offsets = [];
