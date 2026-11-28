@@ -24,6 +24,7 @@ Status key:
 | Legal name: Amritsar Swadeshi Textile Corporation Pvt. Ltd. | Verified | Every page footer |
 | Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
 | Acrylic mink plant Swadeshi Koreatex, set up 1998 | Not on the site | profile.html. Owner (28 Nov 2026): it is no longer a plant and mink blankets are no longer offered, so the 1998 history entry was removed too |
+| Recycle stage (Inside the mill): "Regenerated wool and regenerated acrylic fibres go into our yarn and fabric blends, alongside virgin wool." | Owner instruction; wording Verified | Stage added at the owner's request (28 Nov 2026). Wording uses only yarn.html (regenerated wool and regenerated acrylic) and fabrics.html (blends of virgin and regenerated wools). Confirm whether ASWM regenerates fibre in-house before saying more |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
 | Spinning units: Amritsar and Sonepat only | Owner instruction (28 Nov 2026) | infrastructure.html also lists Permanallur; the owner asked for it to be removed from the site (homepage strip and company.html#mill) |
 | Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
