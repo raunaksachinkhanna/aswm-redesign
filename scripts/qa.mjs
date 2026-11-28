@@ -135,7 +135,36 @@ async function imagesLoad({page, where}) {
   if (broken.length) fail(where, `broken image(s): ${broken.join(', ')}`);
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad];
+// n = elements in main, d = tree depth. Time O(n x d), auxiliary space O(1) per element. Trade-off: no pseudo-elements,
+// gradients or background images; an ancestor with an image is treated as its colour only.
+// Text must reach WCAG contrast: 4.5:1, or 3:1 for large text (24px+, or 18.66px+ bold).
+async function textContrast({page, where}) {
+  const low = await page.evaluate(() => {
+    const parse = c => { const m = c.match(/[\d.]+/g).map(Number); return {r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1}; };
+    const lum = ({r, g, b}) => [r, g, b].reduce((s, v, i) => { v /= 255; return s + (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4) * [0.2126, 0.7152, 0.0722][i]; }, 0);
+    const out = [];
+    for (const el of document.querySelectorAll('main *')) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.data.trim())) continue;
+      const rect = el.getBoundingClientRect();
+      if (el.closest('.sr') || !rect.width || !rect.height) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden') continue;
+      let bg = {r: 255, g: 255, b: 255, a: 1};
+      for (let a = el; a; a = a.parentElement) {
+        const c = parse(getComputedStyle(a).backgroundColor);
+        if (c.a > 0) { bg = c; break; }
+      }
+      const fg = parse(cs.color), [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+      const ratio = (hi + 0.05) / (lo + 0.05), px = parseFloat(cs.fontSize);
+      const large = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight, 10) >= 700);
+      if (ratio < (large ? 3 : 4.5)) out.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : el.className ? '.' + String(el.className).split(' ')[0] : ''} "${el.textContent.trim().slice(0, 20)}" ${ratio.toFixed(2)}:1`);
+    }
+    return out;
+  });
+  if (low.length) fail(where, `low text contrast: ${[...new Set(low)].slice(0, 5).join('; ')}${low.length > 5 ? ` (+${low.length - 5} more)` : ''}`);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 
