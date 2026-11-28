@@ -300,6 +300,7 @@ async function keyboardFocus({page, origin}) {
       const r = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body || el === window.__prev) return {done: true}; // Firefox leaves focus on the last stop when Tab exits the page
+        if (window.__prev && el.classList.contains('skip')) return {done: true}; // Chrome wraps focus back to the skip link after the last stop
         const cs = getComputedStyle(el), rect = el.getBoundingClientRect();
         const label = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + (el.textContent || el.value || '').trim().slice(0, 30) + '"';
         const backwards = window.__prev && !(window.__prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);

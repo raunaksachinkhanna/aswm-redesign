@@ -1,0 +1,101 @@
+/* Motion layer, decorative only. All motion sits behind prefers-reduced-motion: no-preference; content in view
+   is never left faded. .motion and .motion-fine are set by assets/motion.js and the homepage head. */
+@media (prefers-reduced-motion: no-preference) {
+
+/* Page transitions: the header stays put, the page lifts out and the next settles in. */
+.site-head { view-transition-name: site-head; }
+::view-transition-old(root) { animation: vt-out .32s cubic-bezier(.7, 0, .2, 1) both; }
+::view-transition-new(root) { animation: vt-in .55s cubic-bezier(.2, .7, .1, 1) both; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-14px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(22px); } }
+
+@supports (animation-timeline: scroll()) {
+  /* Reading progress, drawn as a single thread across the top of the window. */
+  body::after {
+    content: ""; position: fixed; inset: 0 0 auto; height: 3px; z-index: 60; pointer-events: none;
+    background: linear-gradient(90deg, var(--rust), var(--action));
+    transform-origin: 0 50%; transform: scaleX(0);
+    animation: thread linear both; animation-timeline: scroll(root);
+  }
+  @keyframes thread { to { transform: scaleX(1); } }
+
+  /* Section headings get a thread underline that draws as they scroll into view. */
+  .section > h2, .section-head h2 {
+    background: linear-gradient(var(--rust), var(--rust)) 0 100% / 0 2px no-repeat; padding-bottom: .3rem;
+    animation: underline linear both; animation-timeline: view(); animation-range: entry 10% cover 30%;
+  }
+  @keyframes underline { to { background-size: 3.5rem 2px; } }
+
+  /* The hero photograph drifts slowly as the page scrolls past it. */
+  .motion .hero .loom-wrap img { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+  @keyframes drift { to { transform: translateY(7%) scale(1.07); } }
+}
+
+/* Headline: each word rises out of its own line. */
+/* Until the script has split the words or woven the photo, hold them back; if it never runs, show them anyway. */
+.motion .hero h1:not(.words) { opacity: 0; animation: release 0s 1.5s forwards; }
+.motion .hero figure:not(.woven) picture { clip-path: inset(0 0 0 100%); animation: release 0s 1.5s forwards; }
+@keyframes release { to { opacity: 1; clip-path: inset(0); } }
+.motion .hero h1.words .w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0 .12em .1em 0; margin: 0 -.12em -.1em 0; }
+.motion .hero h1.words .w > span { display: inline-block; transform: translateY(108%); animation: word .95s cubic-bezier(.2, .75, .1, 1) forwards; animation-delay: calc(var(--i) * 65ms + 100ms); }
+@keyframes word { to { transform: none; } }
+
+/* Hero photograph: unveiled from the right, then threads are woven across it. */
+.motion .hero figure { position: relative; }
+.loom-wrap { position: relative; display: block; overflow: hidden; clip-path: inset(0); animation: unveil 1.25s cubic-bezier(.75, 0, .2, 1) .15s both; }
+@keyframes unveil { from { clip-path: inset(0 0 0 100%); } }
+.loom { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; }
+.loom line, .loom path { fill: none; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.1s cubic-bezier(.6, 0, .2, 1) forwards; animation-delay: var(--d); }
+.loom line { stroke: #f8f5ed; stroke-width: 1px; opacity: .4; }
+.loom path { stroke: #e8a07f; stroke-width: 2.5px; opacity: .85; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.loom .shuttle { fill: #f8f5ed; transform-box: view-box; animation: shuttle 3.2s cubic-bezier(.65, 0, .35, 1) 2.6s 4 alternate both; }
+@keyframes shuttle { from { transform: translateX(0); } to { transform: translateX(96px); } }
+
+/* A soft light follows the pointer across the opening section. */
+.motion-fine .hero { position: relative; isolation: isolate; }
+.motion-fine .hero::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: var(--glow, 0);
+  background: radial-gradient(28rem circle at var(--px, 50%) var(--py, 50%), color-mix(in srgb, var(--rust) 16%, transparent), transparent 70%);
+  transition: opacity .6s;
+}
+
+/* Product cards tilt toward the pointer, the photograph eases in and a sheen passes over. */
+.motion-fine .families > a { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s cubic-bezier(.2, .7, .1, 1); }
+.motion-fine .families > a:hover { transition-duration: .12s; }
+.families > a { position: relative; overflow: hidden; }
+.families > a picture { display: block; overflow: hidden; }
+.families > a img { transition: transform .9s cubic-bezier(.2, .7, .1, 1); }
+.families > a:hover img, .families > a:focus-visible img { transform: scale(1.07); }
+.families > a::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / .16) 50%, transparent 62%);
+  transform: translateX(-110%); transition: transform 1s cubic-bezier(.2, .7, .1, 1);
+}
+.families > a:hover::after { transform: translateX(110%); }
+.families .go { display: inline-block; transition: translate .35s cubic-bezier(.2, .7, .1, 1); }
+.families > a:hover .go { translate: .35rem 0; }
+
+/* Buttons lean toward the pointer. */
+.motion-fine .btn { translate: var(--mx, 0) var(--my, 0); transition: translate .35s cubic-bezier(.2, .7, .1, 1), transform .15s, background-color .2s; }
+
+/* Running band of product names: moves three times, then rests. */
+.marquee-track { display: inline-flex; animation: marquee 42s linear 3; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* Rust edge on hovered table rows. */
+.table-wrap tbody tr { transition: box-shadow .25s; }
+.table-wrap tbody tr:hover { box-shadow: inset 3px 0 0 var(--rust); }
+}
+
+/* Band of product names under the opening section (static markup, decorative, hidden from screen readers). */
+.marquee {
+  width: 100%; max-width: 100%; min-width: 0; contain: paint; overflow: hidden; white-space: nowrap; margin: 0 0 1rem; padding: 1rem 0; border-block: 1px solid var(--rule);
+  font: italic clamp(1.3rem, 2.4vw, 2rem)/1 var(--serif); color: var(--rust);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-track { display: inline-flex; }
+.marquee-track span { padding-right: 2.6rem; }
+.marquee-track span::after { content: "\2726"; padding-left: 2.6rem; font-style: normal; font-size: .7em; vertical-align: .15em; }
