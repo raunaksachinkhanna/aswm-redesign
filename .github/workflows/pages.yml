@@ -32,12 +32,15 @@ jobs:
       # Same checks as ci.yml: nothing deploys unless they pass.
       - run: node scripts/check.mjs
       - run: node --test
+      - id: pages
+        uses: actions/configure-pages@v6
+      # 404.html is served for missing pages at any depth, so its links become root-relative (#26).
       - name: Stage only the site files
         run: |
           mkdir _site
           cp ./*.html _site/
           cp -R assets models _site/
-      - uses: actions/configure-pages@v6
+          node scripts/pages-404.mjs _site/404.html "${{ steps.pages.outputs.base_path }}/"
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

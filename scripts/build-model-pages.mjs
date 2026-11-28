@@ -175,6 +175,7 @@ function modelPage(model, family, siblings, {header, footer}, photos = [], pdf =
 ${MARKER}
 <title>${esc(model.name)} · ${esc(family.title)} · ASWM</title>
 <meta name="description" content="${esc(`${model.name}, ${family.title.toLowerCase()}: ${summary}.`)}">
+<meta name="robots" content="noindex">
 <link rel="icon" href="../assets/img/hansa.svg">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="stylesheet" href="../assets/dark.css" media="(prefers-color-scheme: dark)" id="dark">
