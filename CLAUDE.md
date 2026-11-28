@@ -17,7 +17,9 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 - Never imply UN, ICRC, IFRC, UNICEF, UNHCR or MSF approval.
 - No em dashes in site copy, docs or commit messages. Use commas, colons or full stops.
 - Write to `docs/writing-guide.md`: Indian (British) English, "quotation" not "quote", standard labels and units.
-- Keep the look: Georgia headings, system sans body, paper #f8f5ed, ink #25382e, rust #8f4028.
+- Keep the look (modern redesign, owner's request, 29 Nov 2026): system sans throughout, no web fonts; paper
+  #f6f5f1, ink #16181a, accent #a8391a; rounded cards, pill buttons. Spec sheets use the same palette. Dark palette in
+  `assets/dark.css` (light/dark switch in the header), motion in `assets/motion.css` (off under reduced motion).
 
 ## Engineering standards
 - Correctness first, then complexity. Above every function: `n = ... Time O(...), auxiliary space O(...). Trade-off: ...`
