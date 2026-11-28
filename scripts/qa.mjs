@@ -40,7 +40,8 @@ function loadPlaywright() {
 // n = 1 request. Time O(file size), auxiliary space O(file size). Trade-off: reads whole files; site files are tiny.
 function serve() {
   const server = createServer(async (req, res) => {
-    const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let path;
+    try { path = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
     const file = normalize(join(ROOT, path === '/' ? 'index.html' : path));
     if (!file.startsWith(ROOT + sep)) { res.writeHead(403).end(); return; }
     try {
@@ -131,9 +132,14 @@ async function worksWithoutJs({page, where, js, name}) {
   if (name === 'relief-institutional.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
 }
 
-// n = images on the page. Time O(n), auxiliary space O(broken). Lazy images not yet fetched are skipped.
+// n = images on the page. Time O(n) plus the image fetches, auxiliary space O(n) for the pending loads.
 async function imagesLoad({page, where}) {
-  const broken = await page.$$eval('img', imgs => imgs.filter(i => i.complete && i.naturalWidth === 0).map(i => i.currentSrc || i.src));
+  // Lazy images below the fold are not fetched yet: switch them to eager and wait, so a corrupt file still fails.
+  await page.evaluate(() => Promise.all([...document.images].map(i => {
+    i.loading = 'eager';
+    return i.complete ? null : new Promise(done => { i.addEventListener('load', done); i.addEventListener('error', done); });
+  })));
+  const broken = await page.$$eval('img', imgs => imgs.filter(i => i.naturalWidth === 0).map(i => i.currentSrc || i.src));
   if (broken.length) fail(where, `broken image(s): ${broken.join(', ')}`);
 }
 
@@ -228,18 +234,28 @@ async function enquiryErrorSummary({page, origin}) {
   if (await page.evaluate(() => document.activeElement?.id) !== 'f-name') fail(where, 'summary link does not focus its field');
   await page.fill('#f-name', 'Test Person');
   if (await page.textContent('#e-name')) fail(where, 'field message not cleared after a fix');
+  if (await page.$('#error-list a[href="#f-name"]')) fail(where, 'error summary still lists a fixed field');
   // Valid submit hides the summary. The script then opens a mailto: draft, which headless Chromium ignores.
   await page.fill('#f-email', 'buyer@example.org');
   await page.selectOption('#f-family', 'Relief blankets');
   await page.fill('#f-qty', '5,000');
   await page.evaluate(() => document.getElementById('rfq').requestSubmit());
   if (!(await page.evaluate(() => document.getElementById('errors').hidden))) fail(where, 'error summary still shown after a valid submit');
+  // The no-JS pattern must agree with parseQuantity, so a no-JS submit cannot carry a quantity JS would reject.
+  const patternCases = {'5000': true, '5,000': true, '5 000': true, '10,00,000': true, '1,000,000': true,
+    '1234,567': false, '1,234 567': false, '1.5': false, '0': false, '05000': false, '1,5': false, ['9'.repeat(30)]: false};
+  const patternResults = await page.evaluate(cases => {
+    const probe = document.createElement('input');
+    probe.pattern = document.getElementById('f-qty').pattern;
+    return Object.keys(cases).map(v => { probe.value = v; return [v, !probe.validity.patternMismatch]; });
+  }, patternCases);
+  for (const [v, ok] of patternResults) if (ok !== patternCases[v]) fail(where, `no-JS quantity pattern ${ok ? 'accepts' : 'rejects'} "${v}"`);
   // No-JS fallback keeps browser validation on every required field.
   const required = await page.$$eval('#rfq [required]', els => els.map(el => el.id));
   if (required.join() !== 'f-org,f-name,f-email,f-family,f-qty') fail(where, `required attributes: ${required.join()}`);
 }
 
-// n = focusable elements per page (capped at 60 Tab presses). Time O(pages x n), auxiliary space O(1).
+// n = focusable elements per page (capped at 150 Tab presses; hitting the cap fails). Time O(pages x n), auxiliary space O(1).
 // Skip link first, every stop visible with a focus indicator, and order follows the document.
 async function keyboardFocus({page, origin}) {
   await page.setViewportSize({width: 1440, height: 900});
@@ -247,7 +263,9 @@ async function keyboardFocus({page, origin}) {
     const where = `keyboard ${name}`;
     await page.goto(`${origin}/${name}`);
     await page.evaluate(() => { window.__prev = null; });
-    for (let i = 0; i < 60; i++) {
+    const CAP = 150;
+    for (let i = 0; i <= CAP; i++) {
+      if (i === CAP) { fail(where, `more than ${CAP} Tab stops; raise the cap`); break; }
       await page.keyboard.press('Tab');
       const r = await page.evaluate(() => {
         const el = document.activeElement;

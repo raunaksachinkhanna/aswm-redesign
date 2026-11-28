@@ -58,7 +58,10 @@ if(byId('calc')){
 const rfq=byId('rfq');
 if(rfq){
   const params=new URLSearchParams(location.search);
-  for(const key of ['family','product','qty','bale'])if(params.has(key))byId('f-'+key).value=params.get(key);
+  for(const key of ['family','product','qty','bale']){ // a select only takes a value it has, else it shows blank
+    const el=byId('f-'+key),v=params.get(key);
+    if(v!==null&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v)))el.value=v;
+  }
   rfq.noValidate=true; // our summary replaces browser pop-ups; without JS the browser still checks required fields
   const rules=[
     ['org','Enter your organisation or company name.',v=>v.trim()!==''],
@@ -75,7 +78,8 @@ if(rfq){
   // write, then builds the list in one replaceChildren call, so the browser lays out once. Typed values are kept.
   const validate=()=>{
     const problems=rules.filter(([key,,ok])=>!ok(byId('f-'+key).value,byId('f-'+key)));
-    for(const [key,message] of rules)mark(key,problems.some(p=>p[0]===key)?message:'');
+    const bad=new Set(problems.map(p=>p[0])); // Set keeps the loop O(n), not O(n^2)
+    for(const [key,message] of rules)mark(key,bad.has(key)?message:'');
     byId('error-list').replaceChildren(...problems.map(([key,message])=>{
       const li=document.createElement('li'),a=document.createElement('a');
       a.href='#f-'+key;a.textContent=message;li.append(a);return li;
@@ -90,7 +94,10 @@ if(rfq){
   });
   rfq.addEventListener('input',event=>{ // clear a field's message as soon as it is fixed
     const rule=rules.find(([key])=>'f-'+key===event.target.id);
-    if(rule&&byId('e-'+rule[0]).textContent&&rule[2](event.target.value,event.target))mark(rule[0],'');
+    if(!rule||!byId('e-'+rule[0]).textContent||!rule[2](event.target.value,event.target))return;
+    mark(rule[0],'');
+    byId('error-list').querySelector('a[href="#f-'+rule[0]+'"]')?.parentElement.remove(); // keep the summary current
+    if(!byId('error-list').children.length)byId('errors').hidden=true;
   });
   rfq.addEventListener('submit',event=>{
     event.preventDefault();
