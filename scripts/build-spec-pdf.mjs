@@ -15,7 +15,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const OUT = join(ROOT, 'assets/aswm-relief-blanket-specifications.pdf');
 const REQUIRED = ['150 × 200 cm', '1,300 g', '1,500 g', 'g/m² (calculated)', 'Mix grey brown', '50% wool, 50% other fibres',
-  'info@aswm.com', '+91 92160 14406', 'Independent portfolio concept'];
+  'info@aswm.com', '+91 92160 14406', 'Independent portfolio concept', 'Corporation Pvt. Ltd.'];
 
 const base = process.env.PW_DIR ? resolve(process.env.PW_DIR) : ROOT;
 const {chromium} = createRequire(join(base, 'noop.js'))('playwright');
