@@ -24,6 +24,7 @@ Status key:
 | Legal name: Amritsar Swadeshi Textile Corporation Pvt. Ltd. | Verified | Every page footer |
 | Wholly owned units: Amritsar Swadeshi Woollen Mills, ASWM Spinning Mills, Hansa Fabrics, Sommettex Fabrics, Swadeshi Udyog, Swadeshi Koreatex | Owner instruction (28 Nov 2026) | Names as given by the owner; not published on aswm.com. Shown in company facts |
 | Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
+| History text (company.html#history): roots in the Swadeshi Movement of the 1920s; the Khanna family acquired the mill at a public auction in 1957 | Owner instruction (28 Nov 2026) | Owner's own wording, used verbatim. Not on aswm.com |
 | Acrylic mink plant Swadeshi Koreatex, set up 1998 | Not on the site | profile.html. Owner (28 Nov 2026): it is no longer a plant and mink blankets are no longer offered, so the 1998 history entry was removed too |
 | Recycle stage (Inside the mill): "Regenerated wool and regenerated acrylic fibres go into our yarn and fabric blends, alongside virgin wool." | Owner instruction; wording Verified | Stage added at the owner's request (28 Nov 2026). Wording uses only yarn.html (regenerated wool and regenerated acrylic) and fabrics.html (blends of virgin and regenerated wools). Confirm whether ASWM regenerates fibre in-house before saying more |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
@@ -73,6 +74,8 @@ All model names, compositions, sizes, weights and colours on the product pages a
 | Wording choices | Site copy: "Grey Blanket" (source: "Grey Blankets"); 2K14 finish "Flat finish" (source also says "Light weight fabric", dropped as it reads oddly at 400 GSM; confirm); relief "Compression: Not specified" row is site copy, not a source field |
 
 ## Images
+
+**Product photographs:** every model page shows ASWM's own photograph from the product pop-ups on aswm.com (downloaded 28 Nov 2026, at the owner's request): 43 models plus extra colourways for Super Cheviot Throw and Sunshine Throws. They are about 400 × 320 px and dated, so replace them when new photographs exist. Originals are in the gitignored `/source-images/aswm-products/`.
 
 **Logo:** the Hansa swan mark in the header is Verified as ASWM's: aswm.com shows a "Hansa Regd." logo on every page (checked 28 Nov 2026). `assets/img/hansa.svg` was converted from ASWM's Illustrator file (`final logo.eps`, 2019) by reading its path data, recoloured to the site ink, with 1px rings so they stay visible at header size. Keep the EPS in `/source-images/` (gitignored).
 
