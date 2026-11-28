@@ -83,7 +83,7 @@ test('specPdf writes a valid, deterministic one-page PDF', () => {
   const start = Number(/startxref\n(\d+)/.exec(text)[1]);
   assert.equal(text.slice(start, start + 4), 'xref');
   for (const m of text.matchAll(/^(\d{10}) 00000 n $/gm)) assert.match(text.slice(Number(m[1])), /^\d+ 0 obj/);
-  assert.ok(a.length < 4096, `PDF is ${a.length} bytes`);
+  assert.ok(a.length < 8192, `PDF is ${a.length} bytes`);
 });
 
 test('specPdf edge cases: empty value, long word, long name, overflow', () => {
@@ -91,7 +91,7 @@ test('specPdf edge cases: empty value, long word, long name, overflow', () => {
   const empty = specPdf({name: 'X', label: 'Yarn', fields: [['Colour', '']]}, family, [['Yarn', 'X'], ['Colour', '']]);
   assert.match(pdfContent(empty), /\(Colour\) Tj/);
   const long = 'W'.repeat(200);
-  assert.ok(pdfContent(specPdf({name: long, label: 'Yarn', fields: []}, family, [['Yarn', long]])).includes('Tf 50 702 Td'));
+  assert.match(pdfContent(specPdf({name: long, label: 'Yarn', fields: []}, family, [['Yarn', long]])), /\/F3 \d+ Tf 48 690 Td/);
   const many = Array.from({length: 40}, (_, i) => [`Row ${i}`, 'value']);
   assert.throws(() => specPdf({name: 'Y', label: 'Yarn', fields: []}, family, many), /too long for one page/);
 });

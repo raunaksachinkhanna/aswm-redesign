@@ -16,17 +16,18 @@ const PHOTOS = 'assets/img/models';
 // Colourway names for extra photographs, from the file names on aswm.com.
 const COLOURWAYS = {'super-cheviot-throw-2': 'grey checks', 'sunshine-throws-2': 'red', 'sunshine-throws-3': 'lavender', 'sunshine-throws-4': 'maroon'};
 import {join, resolve} from 'node:path';
-import {deflateSync, inflateSync} from 'node:zlib';
+import {specSheet, pdfContent, pdfText} from './spec-pdf.mjs';
+export {pdfText, pdfContent};
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const FAMILIES = [
-  {page: 'blankets.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief', source: 'relief.html'},
-  {page: 'blankets.html', table: 't-army', title: 'Army, police and railway blankets', section: 'institutional', source: 'institutional.html'},
-  {page: 'blankets.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel', source: 'institutional.html'},
-  {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional', source: 'traditional.html'},
-  {page: 'blankets.html', table: 't-life', title: 'Lifestyle blankets and throws', section: 'lifestyle', source: 'lifestyle.html'},
-  {page: 'fabrics.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', source: 'fabrics.html', prefix: 'fabric-', enquiry: 'Woollen fabric'},
-  {page: 'yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', source: 'yarn.html', prefix: 'yarn-', enquiry: 'Woollen yarn'}
+  {page: 'blankets.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief'},
+  {page: 'blankets.html', table: 't-army', title: 'Army, police and railway blankets', section: 'institutional'},
+  {page: 'blankets.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel'},
+  {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional'},
+  {page: 'blankets.html', table: 't-life', title: 'Lifestyle blankets and throws', section: 'lifestyle'},
+  {page: 'fabrics.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', prefix: 'fabric-', enquiry: 'Woollen fabric'},
+  {page: 'yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', prefix: 'yarn-', enquiry: 'Woollen yarn'}
 ];
 
 // Every generated page carries this line; cleanup only ever removes files that have it.
@@ -130,87 +131,25 @@ export function specRows(model) {
   return rows;
 }
 
-// --- One-page specification sheet as a PDF, written directly (no dependencies, no embedded fonts). ---
-// PDF's built-in fonts (Helvetica, Times) with WinAnsi encoding cover every character the tables use (× ² ·).
-// n = characters on the page. Time O(n), auxiliary space O(n). Deterministic content (no dates); compressed bytes can
-// differ between zlib versions, so builds are compared with pdfContent, not byte for byte.
-const WINANSI = {'\u2019': 0x92, '\u2018': 0x91, '\u201c': 0x93, '\u201d': 0x94, '\u2013': 0x96};
-export function pdfText(str) {
-  let out = '';
-  for (const ch of str) {
-    const code = WINANSI[ch] ?? ch.codePointAt(0);
-    if (code > 0xff) throw new Error(`character ${ch} cannot be written in a PDF built-in font`);
-    out += ch === '(' || ch === ')' || ch === '\\' ? '\\' + ch : code < 32 || code > 126 ? '\\' + code.toString(8).padStart(3, '0') : ch;
-  }
-  return out;
+const ROOT_DIR = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const sheetNotes = rows => [
+  ...(rows.some(([, v]) => [].concat(v).some(x => x.includes('(calculated)'))) ? ['Area weight is calculated from the finished size and weight. It is not measured.'] : []),
+  ...(rows.some(([l]) => l === 'Weight per blanket') ? ['Weights are nominal net weights and exclude packaging.'] : []),
+  'All values are subject to confirmation on order.'];
+// One model's sheet: a single column. n = fields. Time O(n) plus the sheet, auxiliary space O(n).
+export function specPdf(model, family, rows, root = ROOT_DIR) {
+  return specSheet(root, {eyebrow: family.title, title: model.name, subtitle: 'Specification sheet', columns: [model.name],
+    rows: rows.map(([l, v]) => [l, [v]]), notes: sheetNotes(rows), quote: `Request a quotation for ${model.name}`});
 }
-// Greedy word wrap at 0.6 em per character (wider than average Helvetica, so capitals and digits fit too);
-// a word longer than a line is split. Always returns at least one line, so an empty value keeps its row.
-// n = characters. Time O(n), auxiliary space O(n). Trade-off: no font metrics, so lines break a little early.
-function wrap(text, size, width) {
-  const max = Math.max(1, Math.floor(width / (size * 0.6))), lines = [];
-  let line = '';
-  for (let word of text.split(' ')) {
-    while (word.length > max) { if (line) { lines.push(line); line = ''; } lines.push(word.slice(0, max)); word = word.slice(max); }
-    if (line && (line + ' ' + word).length > max) { lines.push(line); line = word; } else line = line ? line + ' ' + word : word;
-  }
-  return line || !lines.length ? [...lines, line] : lines;
-}
-// n = characters on the sheet. Time O(n), auxiliary space O(n). Trade-off: one page by design; a sheet that would
-// overflow it stops the build rather than printing a broken page.
-export function specPdf(model, family, rows) {
-  const INK = '0.145 0.220 0.180', RUST = '0.561 0.251 0.157', MUTED = '0.322 0.349 0.298', RULE = '0.776 0.776 0.714';
-  const ops = [];
-  const text = (font, size, x, y, str, colour = INK) => ops.push(`${colour} rg BT /${font} ${size} Tf ${x} ${y} Td (${pdfText(str)}) Tj ET`);
-  const line = (y, w = 0.6) => ops.push(`${RULE} RG ${w} w 50 ${y} m 545 ${y} l S`);
-  text('F3', 17, 50, 792, 'Amritsar Swadeshi Textile Corporation Pvt. Ltd.');
-  text('F1', 9, 50, 776, 'Amritsar, Punjab, India  \u00b7  info@aswm.com  \u00b7  +91 92160 14406  \u00b7  +91 82830 33162', MUTED);
-  line(764, 1);
-  text('F2', 10, 50, 736, family.title, RUST);
-  text('F3', Math.min(30, Math.floor(495 / (model.name.length * 0.55))), 50, 702, model.name); // long names shrink to fit
-  text('F2', 11, 50, 666, 'Specification');
-  let y = 650;
-  line(y + 2, 1);
-  for (const [label, value] of rows) {
-    const lines = wrap(value, 10.5, 320);
-    text('F2', 10.5, 50, y - 15, label);
-    lines.forEach((l, i) => text('F1', 10.5, 225, y - 15 - i * 14, l));
-    y -= 12 + lines.length * 14;
-    line(y);
-  }
-  if (y < 190) throw new Error(`${model.name}: the specification is too long for one page`);
-  y -= 26;
-  const notes = [];
-  if (rows.some(([, v]) => v.includes('(calculated)'))) notes.push('Area weight is calculated from the finished size and weight. It is not measured.');
-  notes.push(`Published specifications on aswm.com: aswm.com/${family.source}`, 'All values are subject to confirmation on order.');
-  for (const note of notes) for (const l of wrap(note, 9, 495)) { text('F1', 9, 50, y, l, MUTED); y -= 13; }
-  y -= 14;
-  for (const l of wrap(`Request a quotation for ${model.name}`, 11, 495)) { text('F2', 11, 50, y, l, RUST); y -= 15; }
-  text('F1', 10, 50, y - 1, 'Email info@aswm.com with the quantity, destination and any packing or marking needs.');
-  line(64);
-  text('F1', 8, 50, 50, 'Independent portfolio concept. Not affiliated with ASWM. Specifications as published by ASWM.', MUTED);
-  const stream = deflateSync(Buffer.from(ops.join('\n'), 'latin1'), {level: 9});
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R >> >> /Contents 4 0 R >>',
-    null,
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>',
-    `<< /Title (${pdfText(`${model.name} specification`)}) /Producer (scripts/build-model-pages.mjs) >>`
-  ];
-  const parts = [Buffer.from('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n', 'latin1')], offsets = [];
-  let length = parts[0].length;
-  objects.forEach((body, i) => {
-    const chunk = body === null
-      ? Buffer.concat([Buffer.from(`${i + 1} 0 obj\n<< /Length ${stream.length} /Filter /FlateDecode >>\nstream\n`), stream, Buffer.from('\nendstream\nendobj\n')])
-      : Buffer.from(`${i + 1} 0 obj\n${body}\nendobj\n`, 'latin1');
-    offsets.push(length); parts.push(chunk); length += chunk.length;
-  });
-  const xref = `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n${offsets.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}`;
-  parts.push(Buffer.from(`${xref}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info ${objects.length} 0 R >>\nstartxref\n${length}\n%%EOF\n`, 'latin1'));
-  return Buffer.concat(parts);
+// A family sheet with one column per model (the relief comparison). n = models x fields. Time O(n), space O(n).
+export function familyPdf(models, family, root = ROOT_DIR) {
+  const labels = [...new Set(models.flatMap(m => m.fields.map(([l]) => l)))];
+  const rows = labels.map(l => [l, models.map(m => m.fields.find(([x]) => x === l)?.[1] ?? '')]);
+  return specSheet(root, {eyebrow: family.title, title: `${family.title.replace(/s$/, '')} specifications`,
+    subtitle: models.map(m => m.name).join(' and '), columns: models.map(m => m.name), rows,
+    notes: ['Area weight is calculated from the nominal finished size (3 m²) and the published weight per blanket. It is not measured.',
+      'Weights are nominal net weights and exclude packaging.', 'All values are subject to confirmation on order.'],
+    quote: `Request a quotation for ${family.title.toLowerCase()}`});
 }
 
 function modelPage(model, family, siblings, {header, footer}, photos = [], pdf = null) {
@@ -254,8 +193,7 @@ ${gallery}<div>
 <table class="spec"><tbody>
 ${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
 </tbody></table>
-${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}<p class="note"><a href="https://aswm.com/${family.source}">Published specifications on aswm.com</a></p>
-${pdf ? `<p><a href="../${pdf.path}">Download specification (PDF, ${Math.max(1, Math.ceil(pdf.bytes / 1024))} KB)</a></p>\n` : ''}
+${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}${pdf ? `<p><a href="../${pdf.path}">Download specification (PDF, ${Math.max(1, Math.ceil(pdf.bytes / 1024))} KB)</a></p>\n` : ''}
 ${gallery ? '' : '</div>\n<div>\n'}<h2 id="enq-h">Request a quotation</h2>
 <p>Tell us the quantity, destination and any packing or marking needs. Ask us for samples, packing details and lead times.</p>
 <p><a class="btn" href="${enquiry}">Request a quotation for ${esc(model.name)}</a></p>
@@ -285,6 +223,7 @@ export function buildAll(root) {
     const table = tableHtml(html, family.table);
     const {models, linked} = parseTable(table, family);
     pages.set(family.page, html.replace(table, () => linked)); // a function, so $& or $' in a model name stays literal
+    if (family.table === 't-relief') out.set('assets/aswm-relief-blanket-specifications.pdf', familyPdf(models, family, root));
     const parts = chrome(html);
     for (const model of models) {
       if (!slugify(model.name)) throw new Error(`#${family.table}: model "${model.name}" has no letters or digits for a file name`);
@@ -292,7 +231,7 @@ export function buildAll(root) {
       if (slugs.has(path)) throw new Error(`two models share ${path}`);
       slugs.add(path);
       const slug = (family.prefix ?? '') + slugify(model.name);
-      const pdf = specPdf(model, family, specRows(model));
+      const pdf = specPdf(model, family, specRows(model), root);
       out.set(`assets/specs/${slug}.pdf`, pdf);
       out.set(path, modelPage(model, family, models, parts, photosFor(root, slug), {path: `assets/specs/${slug}.pdf`, bytes: pdf.length}));
     }
@@ -301,13 +240,6 @@ export function buildAll(root) {
   return out;
 }
 
-// A PDF's content with its stream decompressed and byte offsets removed, so two builds compare equal across zlib
-// versions. n = file size. Time O(n), auxiliary space O(n).
-export function pdfContent(buf) {
-  const s = buf.toString('latin1'), a = s.indexOf('stream\n') + 7, b = s.indexOf('\nendstream');
-  if (a < 7 || b < a) return s;
-  return s.slice(0, a).replace(/\/Length \d+/, '') + inflateSync(buf.subarray(a, b)).toString('latin1') + s.slice(b).replace(/xref[\s\S]*$/, '');
-}
 export const sameFile = (path, a, b) => path.endsWith('.pdf') ? pdfContent(a) === pdfContent(b) : a.equals(b);
 
 function main() {

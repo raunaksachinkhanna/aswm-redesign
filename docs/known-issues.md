@@ -13,7 +13,7 @@ Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` 
 5. Contact name is now required.
 6. The enquiry email subject no longer uses an em dash.
 7. Images are AVIF with WebP fallback, and every image has `width` and `height`.
-8. The specification PDF is built from `docs/spec-template.html` (`scripts/build-spec-pdf.mjs`), with the site's units and colour names. Packing, testing and commercial rows appear once ASWM confirms them.
+8. Every product has a one-page specification sheet in the relief format, written by `scripts/build-model-pages.mjs` from the product tables (`assets/specs/`, plus the relief comparison sheet). Packing, testing and commercial rows appear once ASWM confirms them.
 9. The homepage hero has the specification download, and a strip of three verified company facts follows it.
 
 ## Gaps against the brief
