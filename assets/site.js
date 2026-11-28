@@ -70,7 +70,7 @@ if(rfq){
     ['org','Enter your organisation or company name.',v=>v.trim()!==''],
     ['name','Enter the name of the person we should reply to.',v=>v.trim()!==''],
     ['email','Enter an email address like name@organisation.org.',(v,el)=>v.trim()!==''&&!el.validity.typeMismatch],
-    ['family','Choose a product family, or "Not sure yet".',v=>v!==''],
+    ['phone','Enter a phone or WhatsApp number with the country code.',v=>(v.match(/\d/g)||[]).length>=7&&/^\+?[\d\s()-]+$/.test(v.trim())],
     ['qty','Enter the quantity as a whole number of pieces, for example 5000.',v=>parseQuantity(v)!==null]
   ];
   const mark=(key,message)=>{
@@ -107,7 +107,8 @@ if(rfq){
     if(!validate())return;
     const fields=new FormData(rfq);
     const body=[...fields].filter(([,value])=>value.trim()).map(([key,value])=>key+': '+value).join('\n');
-    const subject='Bulk enquiry: '+(byId('f-product').value||byId('f-family').value);
+    const what=byId('f-product').value.trim()||byId('f-family').value; // family is optional, so the subject may have neither
+    const subject='Bulk enquiry'+(what?': '+what:'');
     location.href='mailto:info@aswm.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   });
 }

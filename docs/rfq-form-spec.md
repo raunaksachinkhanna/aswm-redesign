@@ -6,7 +6,7 @@ Location: `company.html#enquiry`. Linked from every page header ("Request quotat
 
 | Situation | What happens |
 |---|---|
-| Submitting | The script checks the five required fields. If any fail, the `#errors` summary appears and takes focus, with one link per problem that moves focus to the field, and a text message under each invalid field (`aria-invalid` set). Typed values are kept. When all pass, the script opens a `mailto:info@aswm.com` draft with one `Label: value` line per filled field. |
+| Submitting | The script checks the five required fields (organisation, contact name, email, phone, quantity). If any fail, the `#errors` summary appears and takes focus, with one link per problem that moves focus to the field, and a text message under each invalid field (`aria-invalid` set). Typed values are kept. When all pass, the script opens a `mailto:info@aswm.com` draft with one `Label: value` line per filled field. |
 | Reviewing | "Review enquiry text" opens a live preview of the email body, with a Copy enquiry button. |
 | JavaScript off | The browser checks required fields and the quantity pattern with its own messages. The form posts to `mailto:info@aswm.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
 | Arriving from a product link | `?family=`, `&product=`, `&qty=` and `&bale=` in the URL prefill those fields. The calculator builds these links from the buyer's quantity and bale choice. |
@@ -21,10 +21,10 @@ To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own ha
 | 1 | Organisation / company | Organisation | text | Yes | organization | Enter your organisation or company name. |
 | 2 | Contact name | Contact name | text | Yes | name | Enter the name of the person we should reply to. |
 | 3 | Email | Email | email | Yes | email | Enter an email address like name@organisation.org. |
-| 4 | Phone / WhatsApp | Phone | tel | No | tel | |
+| 4 | Phone / WhatsApp | Phone | tel | Yes | tel | Enter a phone or WhatsApp number with the country code. |
 | 5 | Country | Country | text | No | country-name | |
 | 6 | Delivery port or city | Delivery port or city | text | No | | |
-| 7 | Product family | Product family | select | Yes | | Choose a product family, or "Not sure yet". |
+| 7 | Product family | Product family | select | No | | |
 | 8 | Product code or specification | Product code or specification | text | No | | |
 | 9 | Quantity in pieces | Quantity (pieces) | text, numeric keypad | Yes | | Enter the quantity as a whole number of pieces, for example 5000. |
 | 10 | Required bale configuration | Bale configuration | text | No | | |

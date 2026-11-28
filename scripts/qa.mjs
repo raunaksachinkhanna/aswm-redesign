@@ -240,18 +240,18 @@ async function enquiryErrorSummary({page, origin}) {
     shown: !document.getElementById('errors').hidden,
     focused: document.activeElement?.id,
     links: [...document.querySelectorAll('#error-list a')].map(a => a.getAttribute('href')),
-    fieldMsgs: Object.fromEntries(['org', 'name', 'email', 'family', 'qty'].map(k => [k, document.getElementById('e-' + k).textContent])),
+    fieldMsgs: Object.fromEntries(['org', 'name', 'email', 'phone', 'qty'].map(k => [k, document.getElementById('e-' + k).textContent])),
     invalid: [...document.querySelectorAll('[aria-invalid=true]')].map(el => el.id),
     org: document.getElementById('f-org').value, qty: document.getElementById('f-qty').value,
     url: location.href
   }));
   if (!r.shown) fail(where, 'error summary not shown on an invalid submit');
   if (r.focused !== 'errors') fail(where, `error summary not focused (focus on ${r.focused})`);
-  const want = ['#f-name', '#f-email', '#f-family', '#f-qty'];
+  const want = ['#f-name', '#f-email', '#f-phone', '#f-qty'];
   if (r.links.join() !== want.join()) fail(where, `summary links ${r.links.join()} expected ${want.join()}`);
-  for (const k of ['name', 'email', 'family', 'qty']) if (!r.fieldMsgs[k]) fail(where, `no text message under ${k}`);
+  for (const k of ['name', 'email', 'phone', 'qty']) if (!r.fieldMsgs[k]) fail(where, `no text message under ${k}`);
   if (r.fieldMsgs.org) fail(where, 'valid organisation field shows an error');
-  if (r.invalid.join() !== 'f-name,f-email,f-family,f-qty') fail(where, `aria-invalid on ${r.invalid.join()}`);
+  if (r.invalid.join() !== 'f-name,f-email,f-phone,f-qty') fail(where, `aria-invalid on ${r.invalid.join()}`);
   if (r.org !== 'Test Org' || r.qty !== '1.5') fail(where, 'typed values were not kept');
   if (r.url.startsWith('mailto:')) fail(where, 'invalid form opened an email draft');
   if (r.links.length) await page.click('#error-list a');
@@ -261,7 +261,7 @@ async function enquiryErrorSummary({page, origin}) {
   if (await page.$('#error-list a[href="#f-name"]')) fail(where, 'error summary still lists a fixed field');
   // Valid submit hides the summary. The script then opens a mailto: draft, which headless Chromium ignores.
   await page.fill('#f-email', 'buyer@example.org');
-  await page.selectOption('#f-family', 'Relief blankets');
+  await page.fill('#f-phone', '+91 98 7654 3210');
   await page.fill('#f-qty', '5,000');
   await page.evaluate(() => document.getElementById('rfq').requestSubmit());
   if (!(await page.evaluate(() => document.getElementById('errors').hidden))) fail(where, 'error summary still shown after a valid submit');
@@ -276,7 +276,7 @@ async function enquiryErrorSummary({page, origin}) {
   for (const [v, ok] of patternResults) if (ok !== patternCases[v]) fail(where, `no-JS quantity pattern ${ok ? 'accepts' : 'rejects'} "${v}"`);
   // No-JS fallback keeps browser validation on every required field.
   const required = await page.$$eval('#rfq [required]', els => els.map(el => el.id));
-  if (required.join() !== 'f-org,f-name,f-email,f-family,f-qty') fail(where, `required attributes: ${required.join()}`);
+  if (required.join() !== 'f-org,f-name,f-email,f-phone,f-qty') fail(where, `required attributes: ${required.join()}`);
 }
 
 // n = focusable elements per page (capped at 150 Tab presses; hitting the cap fails). Time O(pages x n), auxiliary space O(1).
