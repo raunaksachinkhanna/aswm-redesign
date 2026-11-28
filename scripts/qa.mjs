@@ -84,7 +84,30 @@ async function stackedTablesFit({page, where, width}) {
   for (const b of bad) fail(where, b);
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit];
+// Known issue 2. n = characters in visible table headers and buttons. Time O(n), auxiliary space O(1) per word.
+// A word that wraps mid-word has more than one client rect.
+async function headersDoNotBreakWords({page, where}) {
+  const broken = await page.evaluate(() => {
+    const out = [];
+    for (const th of document.querySelectorAll('th, .btn, button')) {
+      if (th.getBoundingClientRect().width <= 1) continue; // visually hidden header
+      const walker = document.createTreeWalker(th, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        if (node.parentElement.closest('.sr')) continue;
+        for (const m of node.data.matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          if ([...range.getClientRects()].filter(r => r.width > 0).length > 1) out.push(m[0]);
+        }
+      }
+    }
+    return out;
+  });
+  if (broken.length) fail(where, `header or button words break mid-word: ${[...new Set(broken)].join(', ')}`);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 

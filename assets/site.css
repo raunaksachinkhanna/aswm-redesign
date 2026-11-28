@@ -6,3 +6,4 @@
 /* Wide right column on desktop; stacked product tables on phones (CSS only). */
 .split-wide{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
 @media(max-width:760px){.split-wide{grid-template-columns:minmax(0,1fr)}.table-wrap table.stack{min-width:0}.stack,.stack tbody,.stack tr,.stack th,.stack td,.stack caption{display:block}.stack caption{text-align:left}.stack thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.stack tr{padding:.7rem 0;border-bottom:1px solid var(--rule)}.stack th,.stack td{border:0;padding:.15rem 0}.stack tbody th{font:1.2rem Georgia,serif}.stack td[data-label]{display:grid;grid-template-columns:minmax(0,8rem) minmax(0,1fr);gap:.75rem}.stack td[data-label]::before{content:attr(data-label);font-weight:600}}
+@media(max-width:760px){.spec th,.spec .btn{overflow-wrap:normal}}
