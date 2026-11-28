@@ -2,7 +2,7 @@
 // Browser QA for the static site: every page at four widths, with and without JavaScript.
 // Playwright is NOT a repo dependency. Install it outside the repo and point PW_DIR at that folder:
 //   npm i --prefix "$TMPDIR/pw" playwright && npx --prefix "$TMPDIR/pw" playwright install chromium
-//   PW_DIR="$TMPDIR/pw" node scripts/qa.mjs
+//   PW_DIR="$TMPDIR/pw" node scripts/qa.mjs            (QA_BROWSER=webkit or firefox for Safari's or Firefox's engine)
 // Screenshots go to /screenshots (gitignored). Exit code 1 if any check fails, 2 if Playwright is missing.
 //
 // n = pages x widths x JS modes ((5 + model pages) x 4 x 2 page loads). Time O(n x per-page DOM work), dominated by
@@ -343,9 +343,11 @@ async function enquiryPrefill({page, origin}) {
 const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill];
 
 async function main() {
-  const {chromium} = loadPlaywright();
+  const engine = process.env.QA_BROWSER || 'chromium'; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
+  const pw = loadPlaywright();
+  if (!['chromium', 'webkit', 'firefox'].includes(engine)) throw new Error(`QA_BROWSER must be chromium, webkit or firefox, not ${engine}`);
   const {server, origin} = await serve();
-  const browser = await chromium.launch();
+  const browser = await pw[engine].launch();
   const ACTION_MS = 5000;
   await mkdir(SHOTS, {recursive: true});
   try {
@@ -363,7 +365,7 @@ async function main() {
           await page.goto(`${origin}/${name}`, {waitUntil: 'load'});
           for (const check of PAGE_CHECKS) await check({page, where, width, js, name});
           for (const e of errors) fail(where, `console or page error: ${e}`);
-          await page.screenshot({path: join(SHOTS, `${name.replace('.html', '').replace('/', '-')}-${width}${js ? '' : '-nojs'}.jpg`), fullPage: true, type: 'jpeg', quality: 60});
+          await page.screenshot({path: join(SHOTS, `${engine === 'chromium' ? '' : engine + '-'}${name.replace('.html', '').replace('/', '-')}-${width}${js ? '' : '-nojs'}.jpg`), fullPage: true, type: 'jpeg', quality: 60});
         }
       }
       await ctx.close();
@@ -385,7 +387,7 @@ async function main() {
     await browser.close();
     server.close();
   }
-  const report = ['## Browser QA', '', failures.length ? `**${failures.length} failure(s)**` : '**All checks passed**', '',
+  const report = [`## Browser QA (${engine})`, '', failures.length ? `**${failures.length} failure(s)**` : '**All checks passed**', '',
     ...failures.map(f => `- FAIL ${f}`), ...passes.map(p => `- pass: ${p}`), '', `Screenshots: ${SHOTS}`].join('\n');
   console.log(report);
   if (process.env.GITHUB_STEP_SUMMARY) await appendFile(process.env.GITHUB_STEP_SUMMARY, report + '\n');
