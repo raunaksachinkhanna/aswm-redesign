@@ -126,6 +126,7 @@ export const findAgencies = text => lineHits(text, line => line.match(AGENCIES)?
 
 // n = HTML length. Time O(n), auxiliary space O(refs). srcset is split into its URLs.
 export function extractRefs(html) {
+  html = html.replace(/<!--[\s\S]*?-->/g, c => c.replace(/[^\n]/g, ' ')); // links in comments are not live; keep line numbers
   const refs = [];
   let line = 1, counted = 0; // count newlines incrementally: re-slicing from 0 per match would be O(n x refs)
   for (const m of html.matchAll(/\b(href|src|srcset|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {

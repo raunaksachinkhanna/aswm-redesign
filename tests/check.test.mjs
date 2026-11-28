@@ -43,6 +43,7 @@ test('extractRefs reads href, src and every srcset URL', () => {
   assert.deepEqual(refs.map(r => [r.attr, r.url, r.line]), [
     ['href', 'a.html?x=1&y=2#f', 1], ['src', 'i.jpg', 2], ['srcset', 'i-480.webp', 2], ['srcset', 'i-908.webp', 2]]);
   assert.deepEqual(extractRefs(''), []);
+  assert.deepEqual(extractRefs('<!-- <a href="VIDEO-URL">x</a>\n -->\n<a href="b.html">'), [{attr: 'href', url: 'b.html', line: 3}]);
 });
 
 test('checkRef resolves files and #fragments', () => {
