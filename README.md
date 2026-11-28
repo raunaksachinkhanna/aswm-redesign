@@ -57,7 +57,15 @@ node scripts/check.mjs   # size budgets, links and #fragments, img sizes, banned
 node --test              # unit tests (calculator, check helpers)
 ```
 
-Browser QA needs Playwright, installed outside the repo (see the top of `scripts/qa.mjs`). `CLAUDE.md` holds the project rules. Claude Code agents live in `.claude/agents/` (reviewer, qa-tester, storage-auditor, claims-auditor, fixer). The weekly audit (`.github/workflows/weekly-audit.yml`) runs them every Monday and updates the pinned "Weekly site audit" issue. Run it any time from Actions > Weekly site audit > Run workflow.
+Browser QA needs Playwright, installed outside the repo (see the top of `scripts/qa.mjs`):
+
+```
+PW_DIR=/tmp/pw node scripts/qa.mjs                       # every page, 4 widths, JS on and off (Chromium)
+QA_BROWSER=webkit PW_DIR=/tmp/pw node scripts/qa.mjs     # the same in Safari's engine (or QA_BROWSER=firefox)
+PW_DIR=/tmp/pw node scripts/qa-devices.mjs               # iPhone, iPad, Android and Mac-size Safari, Chrome, Firefox
+```
+
+CI runs the Chromium suite on every pull request. `CLAUDE.md` holds the project rules. Claude Code agents live in `.claude/agents/` (reviewer, qa-tester, storage-auditor, claims-auditor, fixer). The weekly audit (`.github/workflows/weekly-audit.yml`) runs them every Monday and updates the pinned "Weekly site audit" issue. Run it any time from Actions > Weekly site audit > Run workflow.
 
 ## Licence
 

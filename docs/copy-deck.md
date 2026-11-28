@@ -23,6 +23,7 @@ Status key:
 |---|---|---|
 | Legal name: Amritsar Swadeshi Textile Corporation Pvt. Ltd. | Verified | Every page footer |
 | Railway use for the army and police models ("Army, police and railway blankets") | Owner instruction (28 Nov 2026) | Not on aswm.com, which lists army and police only |
+| Synthetic yarn (3 Nm, 70% acrylic) | Removed at the owner's request (28 Nov 2026): no longer made | Still listed on yarn.html on aswm.com |
 | Wholly owned units: Amritsar Swadeshi Woollen Mills, ASWM Spinning Mills, Hansa Fabrics, Sommettex Fabrics, Swadeshi Udyog, Swadeshi Koreatex | Owner instruction (28 Nov 2026) | Names as given by the owner; not published on aswm.com. Shown in company facts |
 | Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
 | History text (company.html#history): roots in the Swadeshi Movement of the 1920s; the Khanna family acquired the mill at a public auction in 1957 | Owner instruction (28 Nov 2026) | Owner's own wording, used verbatim. Not on aswm.com |
