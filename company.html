@@ -59,14 +59,14 @@
 <div class="errors" id="errors" tabindex="-1" hidden><h2>Please check these fields</h2><ul id="error-list"></ul></div>
 <form id="rfq" class="form" action="mailto:info@aswm.com?subject=Bulk%20enquiry%20from%20aswm.com" method="post" enctype="text/plain">
 <label for="f-org">Organisation / company <span class="req">required</span><input id="f-org" name="Organisation" autocomplete="organization" required aria-describedby="e-org"><span class="err" id="e-org"></span></label>
-<label for="f-name">Contact name <input id="f-name" name="Contact name" autocomplete="name" aria-describedby="e-name"><span class="err" id="e-name"></span></label>
+<label for="f-name">Contact name <span class="req">required</span><input id="f-name" name="Contact name" autocomplete="name" required aria-describedby="e-name"><span class="err" id="e-name"></span></label>
 <label for="f-email">Email <span class="req">required</span><input id="f-email" name="Email" type="email" autocomplete="email" required aria-describedby="e-email"><span class="err" id="e-email"></span></label>
 <label for="f-phone">Phone / WhatsApp<input id="f-phone" name="Phone" type="tel" autocomplete="tel"></label>
 <label for="f-country">Country<input id="f-country" name="Country" autocomplete="country-name"></label>
 <label for="f-port">Delivery port or city<input id="f-port" name="Delivery port or city"></label>
 <label for="f-family">Product family <span class="req">required</span><select id="f-family" name="Product family" required aria-describedby="e-family"><option value="">Choose one</option><option>Relief blankets</option><option>Institutional blankets</option><option>Traditional blankets</option><option>Lifestyle blankets and throws</option><option>Acrylic mink blankets</option><option>Woollen fabric</option><option>Woollen yarn</option><option>Not sure yet</option></select><span class="err" id="e-family"></span></label>
 <label for="f-product">Product code or specification<input id="f-product" name="Product code or specification" placeholder="e.g. Afghan, or your spec reference"></label>
-<label for="f-qty">Quantity in pieces <span class="req">required</span><input pattern="[1-9][0-9]*" title="Enter a positive whole number" id="f-qty" name="Quantity (pieces)" inputmode="numeric" required aria-describedby="e-qty"><span class="err" id="e-qty"></span></label>
+<label for="f-qty">Quantity in pieces <span class="req">required</span><input pattern="[1-9][0-9]{0,2}([, ]?[0-9]{3})*|[1-9][0-9]?(,[0-9]{2})*,[0-9]{3}" title="Enter a whole number of pieces, for example 5000 or 5,000" id="f-qty" name="Quantity (pieces)" inputmode="numeric" required aria-describedby="e-qty"><span class="err" id="e-qty"></span></label>
 <details class="wide optional"><summary>Packing, delivery and sample requests</summary><div class="fields"><label for="f-bale">Required bale configuration<input id="f-bale" name="Bale configuration" placeholder="e.g. 20 per bale"></label>
 <label for="f-date">Required delivery date<input id="f-date" name="Required delivery date" type="date"></label>
 <label for="f-inco">Incoterm<select id="f-inco" name="Incoterm"><option>Not sure</option><option>EXW</option><option>FCA</option><option>FOB</option><option>CFR</option><option>CIF</option><option>DAP</option><option>DDP</option></select></label>

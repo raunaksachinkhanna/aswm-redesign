@@ -59,11 +59,45 @@ const rfq=byId('rfq');
 if(rfq){
   const params=new URLSearchParams(location.search);
   for(const key of ['family','product','qty','bale'])if(params.has(key))byId('f-'+key).value=params.get(key);
+  rfq.noValidate=true; // our summary replaces browser pop-ups; without JS the browser still checks required fields
+  const rules=[
+    ['org','Enter your organisation or company name.',v=>v.trim()!==''],
+    ['name','Enter the name of the person we should reply to.',v=>v.trim()!==''],
+    ['email','Enter an email address like name@organisation.org.',(v,el)=>v.trim()!==''&&!el.validity.typeMismatch],
+    ['family','Choose a product family, or "Not sure yet".',v=>v!==''],
+    ['qty','Enter the quantity as a whole number of pieces, for example 5000.',v=>parseQuantity(v)!==null]
+  ];
+  const mark=(key,message)=>{
+    byId('e-'+key).textContent=message;
+    if(message)byId('f-'+key).setAttribute('aria-invalid','true');else byId('f-'+key).removeAttribute('aria-invalid');
+  };
+  // n = required fields (5). Time O(n), auxiliary space O(n) for the summary list. Reads every value before any
+  // write, then builds the list in one replaceChildren call, so the browser lays out once. Typed values are kept.
+  const validate=()=>{
+    const problems=rules.filter(([key,,ok])=>!ok(byId('f-'+key).value,byId('f-'+key)));
+    for(const [key,message] of rules)mark(key,problems.some(p=>p[0]===key)?message:'');
+    byId('error-list').replaceChildren(...problems.map(([key,message])=>{
+      const li=document.createElement('li'),a=document.createElement('a');
+      a.href='#f-'+key;a.textContent=message;li.append(a);return li;
+    }));
+    byId('errors').hidden=!problems.length;
+    if(problems.length)byId('errors').focus();
+    return !problems.length;
+  };
+  byId('error-list').addEventListener('click',event=>{
+    const link=event.target.closest('a');
+    if(link){event.preventDefault();byId(link.hash.slice(1)).focus();}
+  });
+  rfq.addEventListener('input',event=>{ // clear a field's message as soon as it is fixed
+    const rule=rules.find(([key])=>'f-'+key===event.target.id);
+    if(rule&&byId('e-'+rule[0]).textContent&&rule[2](event.target.value,event.target))mark(rule[0],'');
+  });
   rfq.addEventListener('submit',event=>{
     event.preventDefault();
+    if(!validate())return;
     const fields=new FormData(rfq);
     const body=[...fields].filter(([,value])=>value.trim()).map(([key,value])=>key+': '+value).join('\n');
-    const subject='Bulk enquiry — '+(byId('f-product').value||byId('f-family').value);
+    const subject='Bulk enquiry: '+(byId('f-product').value||byId('f-family').value);
     location.href='mailto:info@aswm.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   });
 }

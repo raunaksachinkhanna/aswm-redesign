@@ -139,12 +139,54 @@ async function calculatorEdgeCases({page, origin}) {
   if (r.err || !r.bales.includes('bales')) fail(where, `999,999,999 rejected: ${r.err}`);
 }
 
-const FLOW_CHECKS = [calculatorEdgeCases];
+// Known issues 4 and 5. n = required fields (5). Time O(n), auxiliary space O(n).
+async function enquiryErrorSummary({page, origin}) {
+  const where = 'enquiry form';
+  await page.goto(`${origin}/company.html#enquiry`);
+  await page.fill('#f-org', 'Test Org');
+  await page.fill('#f-email', 'not-an-email');
+  await page.fill('#f-qty', '1.5');
+  await page.click('#rfq button[type=submit]');
+  const r = await page.evaluate(() => ({
+    shown: !document.getElementById('errors').hidden,
+    focused: document.activeElement?.id,
+    links: [...document.querySelectorAll('#error-list a')].map(a => a.getAttribute('href')),
+    fieldMsgs: Object.fromEntries(['org', 'name', 'email', 'family', 'qty'].map(k => [k, document.getElementById('e-' + k).textContent])),
+    invalid: [...document.querySelectorAll('[aria-invalid=true]')].map(el => el.id),
+    org: document.getElementById('f-org').value, qty: document.getElementById('f-qty').value,
+    url: location.href
+  }));
+  if (!r.shown) fail(where, 'error summary not shown on an invalid submit');
+  if (r.focused !== 'errors') fail(where, `error summary not focused (focus on ${r.focused})`);
+  const want = ['#f-name', '#f-email', '#f-family', '#f-qty'];
+  if (r.links.join() !== want.join()) fail(where, `summary links ${r.links.join()} expected ${want.join()}`);
+  for (const k of ['name', 'email', 'family', 'qty']) if (!r.fieldMsgs[k]) fail(where, `no text message under ${k}`);
+  if (r.fieldMsgs.org) fail(where, 'valid organisation field shows an error');
+  if (r.invalid.join() !== 'f-name,f-email,f-family,f-qty') fail(where, `aria-invalid on ${r.invalid.join()}`);
+  if (r.org !== 'Test Org' || r.qty !== '1.5') fail(where, 'typed values were not kept');
+  if (r.url.startsWith('mailto:')) fail(where, 'invalid form opened an email draft');
+  if (r.links.length) await page.click('#error-list a');
+  if (await page.evaluate(() => document.activeElement?.id) !== 'f-name') fail(where, 'summary link does not focus its field');
+  await page.fill('#f-name', 'Test Person');
+  if (await page.textContent('#e-name')) fail(where, 'field message not cleared after a fix');
+  // Valid submit hides the summary. The script then opens a mailto: draft, which headless Chromium ignores.
+  await page.fill('#f-email', 'buyer@example.org');
+  await page.selectOption('#f-family', 'Relief blankets');
+  await page.fill('#f-qty', '5,000');
+  await page.evaluate(() => document.getElementById('rfq').requestSubmit());
+  if (!(await page.evaluate(() => document.getElementById('errors').hidden))) fail(where, 'error summary still shown after a valid submit');
+  // No-JS fallback keeps browser validation on every required field.
+  const required = await page.$$eval('#rfq [required]', els => els.map(el => el.id));
+  if (required.join() !== 'f-org,f-name,f-email,f-family,f-qty') fail(where, `required attributes: ${required.join()}`);
+}
+
+const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary];
 
 async function main() {
   const {chromium} = loadPlaywright();
   const {server, origin} = await serve();
   const browser = await chromium.launch();
+  const ACTION_MS = 5000;
   await mkdir(SHOTS, {recursive: true});
   try {
     for (const js of [true, false]) {
@@ -170,10 +212,11 @@ async function main() {
     for (const check of FLOW_CHECKS) {
       const ctx = await browser.newContext();
       const page = await ctx.newPage();
+      page.setDefaultTimeout(ACTION_MS);
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       const before = failures.length;
-      await check({page, origin});
+      try { await check({page, origin}); } catch (e) { fail(check.name, `stopped: ${e.message.split('\n')[0]}`); }
       for (const e of errors) fail(check.name, `page error: ${e}`);
       if (failures.length === before) passes.push(check.name);
       await ctx.close();

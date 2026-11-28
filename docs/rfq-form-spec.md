@@ -6,9 +6,9 @@ Location: `company.html#enquiry`. Linked from every page header ("Request quotat
 
 | Situation | What happens |
 |---|---|
-| Submitting | The browser checks required fields and the quantity pattern (`[1-9][0-9]*`) with its own messages. Then the script opens a `mailto:info@aswm.com` draft with one `Label: value` line per filled field. |
+| Submitting | The script checks the five required fields. If any fail, the `#errors` summary appears and takes focus, with one link per problem that moves focus to the field, and a text message under each invalid field (`aria-invalid` set). Typed values are kept. When all pass, the script opens a `mailto:info@aswm.com` draft with one `Label: value` line per filled field. |
 | Reviewing | "Review enquiry text" opens a live preview of the email body, with a Copy enquiry button. |
-| JavaScript off | The form posts to `mailto:info@aswm.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
+| JavaScript off | The browser checks required fields and the quantity pattern with its own messages. The form posts to `mailto:info@aswm.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
 | Arriving from a product link | `?family=`, `&product=`, `&qty=` and `&bale=` in the URL prefill those fields. The calculator builds these links from the buyer's quantity and bale choice. |
 | Sending | Nothing is sent by the website. The buyer reviews and sends from their own email app. |
 
@@ -19,7 +19,7 @@ To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own ha
 | # | Label | Name (email line) | Type | Required | Autocomplete | Validation message |
 |---|---|---|---|---|---|---|
 | 1 | Organisation / company | Organisation | text | Yes | organization | Enter your organisation or company name. |
-| 2 | Contact name | Contact name | text | Yes (brief); currently optional, see known issues | name | |
+| 2 | Contact name | Contact name | text | Yes | name | Enter the name of the person we should reply to. |
 | 3 | Email | Email | email | Yes | email | Enter an email address like name@organisation.org. |
 | 4 | Phone / WhatsApp | Phone | tel | No | tel | |
 | 5 | Country | Country | text | No | country-name | |
@@ -40,7 +40,7 @@ Quantity accepts commas and spaces as separators (`5,000` is fine). Decimals, ne
 
 ## Accessibility
 
-Visible labels on every field; autocomplete on contact fields; keyboard order follows the visual order; visible focus. Validation messages currently come from the browser (see `known-issues.md`).
+Visible labels on every field; autocomplete on contact fields; keyboard order follows the visual order; visible focus. With JavaScript, validation messages appear in text in a focused error summary and under each field; without it, the browser shows its own.
 
 ## Privacy statement (on page)
 

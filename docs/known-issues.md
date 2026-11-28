@@ -2,13 +2,16 @@
 
 From a review on 28 Nov 2026 (Chrome, at 1440, 720, 390 and 320 px wide, with and without JavaScript). No script errors and no broken internal links were found.
 
-## Bugs
+## Fixed
 
-1. **Product tables overflow on phones.** On `relief-institutional.html` and `blankets.html`, the model tables are about 590 px wide at a 390 px viewport, so the whole page scrolls sideways. Restore the mobile rule that turns each table row into a stacked card (`.stack` with `td[data-label]::before`).
-2. **"Composition" breaks mid-word on phones** in the homepage Afghan spec table. Stop word-breaking in row headers or give the label column more width.
-3. **The calculator rejects "5,000".** Allow commas and spaces as thousands separators before validating.
-4. **Form errors are browser pop-ups only.** `#errors` exists in `company.html` but is never used. Show a linked error summary and per-field messages in text.
-5. **Contact name is not required**, though the brief lists it as mandatory.
+Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` or `tests/calc.test.mjs`:
+
+1. Product tables overflowed on phones. `.stack` tables now stack into cards below 760 px (CSS only).
+2. "Composition" and the relief quotation buttons broke mid-word on phones.
+3. The calculator rejected "5,000". Commas and spaces are accepted as thousands separators.
+4. Form errors were browser pop-ups only. The `#errors` summary and per-field messages are now used.
+5. Contact name is now required.
+6. The enquiry email subject no longer uses an em dash.
 
 ## Gaps against the brief
 
@@ -17,5 +20,4 @@ From a review on 28 Nov 2026 (Chrome, at 1440, 720, 390 and 320 px wide, with an
 - No AVIF images. Product-family card photos have no `width`, `height` or `srcset`, so the layout can shift as they load.
 - The PDF shows composition, size, weight, area weight and colour only. `docs/spec-template.html` is a fuller template with packing, testing and commercial rows.
 - The PDF writes "150 x 200 cm", "g/m2" and "Mixed grey-brown"; the site uses "150 × 200 cm", "g/m²" and "Mix grey brown".
-- The enquiry email subject uses an em dash.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.
