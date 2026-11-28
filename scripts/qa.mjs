@@ -25,6 +25,10 @@ const SHOTS = join(ROOT, 'screenshots');
 const TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp',
   '.avif': 'image/avif', '.jpg': 'image/jpeg', '.png': 'image/png', '.pdf': 'application/pdf', '.svg': 'image/svg+xml'};
 
+// Safari (WebKit) skips links on Tab by default; Option+Tab reaches every stop, as Safari keyboard users do.
+const ENGINE = process.env.QA_BROWSER || 'chromium';
+const TAB = ENGINE === 'webkit' ? 'Alt+Tab' : 'Tab';
+
 const failures = [];
 const passes = [];
 const fail = (where, msg) => failures.push(`${where}: ${msg}`);
@@ -144,12 +148,14 @@ async function worksWithoutJs({page, where, js, name}) {
 }
 
 // n = images on the page. Time O(n) plus the image fetches, auxiliary space O(n) for the pending loads.
-async function imagesLoad({page, where}) {
+async function imagesLoad({page, where, js}) {
   // Lazy images below the fold are not fetched yet: switch them to eager and wait, so a corrupt file still fails.
-  await page.evaluate(() => Promise.all([...document.images].map(i => {
+  // Without JavaScript, browsers load lazy images straight away, and Firefox never settles promises in the page,
+  // so the wait only runs with JavaScript on.
+  if (js) await page.evaluate(() => Promise.all([...document.images].map(i => {
     i.loading = 'eager';
-    return i.complete ? null : new Promise(done => { i.addEventListener('load', done); i.addEventListener('error', done); });
-  })));
+    return i.complete ? null : new Promise(done => { i.addEventListener('load', done); i.addEventListener('error', done); setTimeout(done, 5000); });
+  }))); // capped at 5 s per image, so an image whose load event never fires cannot stall the run
   const broken = await page.$$eval('img', imgs => imgs.filter(i => i.naturalWidth === 0).map(i => i.currentSrc || i.src));
   if (broken.length) fail(where, `broken image(s): ${broken.join(', ')}`);
 }
@@ -290,7 +296,7 @@ async function keyboardFocus({page, origin}) {
     const CAP = 150;
     for (let i = 0; i <= CAP; i++) {
       if (i === CAP) { fail(where, `more than ${CAP} Tab stops; raise the cap`); break; }
-      await page.keyboard.press('Tab');
+      await page.keyboard.press(TAB);
       const r = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body) return {done: true};
@@ -319,7 +325,7 @@ async function mobileMenu({page, origin}) {
   await page.click('.nav-toggle');
   if (!(await navShown())) fail('mobile menu', 'Menu button does not open the nav');
   if (await page.getAttribute('.nav-toggle', 'aria-expanded') !== 'true') fail('mobile menu', 'aria-expanded not set to true');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(TAB);
   if (!await page.evaluate(() => document.activeElement.closest('nav') !== null)) fail('mobile menu', 'Tab from the Menu button does not reach a nav link');
   await page.keyboard.press('Escape');
   if (await navShown()) fail('mobile menu', 'Escape does not hide the nav');
@@ -343,7 +349,7 @@ async function enquiryPrefill({page, origin}) {
 const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill];
 
 async function main() {
-  const engine = process.env.QA_BROWSER || 'chromium'; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
+  const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
   const pw = loadPlaywright();
   if (!['chromium', 'webkit', 'firefox'].includes(engine)) throw new Error(`QA_BROWSER must be chromium, webkit or firefox, not ${engine}`);
   const {server, origin} = await serve();

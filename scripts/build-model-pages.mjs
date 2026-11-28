@@ -10,6 +10,11 @@
 // models), auxiliary space O(n + output size). Trade-off: regex parsing of our own regular, hand-written tables keeps
 // this dependency-free; it is not a general HTML parser, so the parser fails loudly on a table it cannot read.
 import {readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync} from 'node:fs';
+// Product photographs (from ASWM's own product pages) live in assets/img/models/<slug>.webp, with extra colourways
+// as <slug>-2.webp, <slug>-3.webp and so on. A model page shows them when the files exist.
+const PHOTOS = 'assets/img/models';
+// Colourway names for extra photographs, from the file names on aswm.com.
+const COLOURWAYS = {'super-cheviot-throw-2': 'grey checks', 'sunshine-throws-2': 'red', 'sunshine-throws-3': 'lavender', 'sunshine-throws-4': 'maroon'};
 import {join, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
@@ -31,6 +36,30 @@ const ENT = {amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' '};
 export const text = html => html.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|nbsp);/g, (m, e) => ENT[e]).replace(/\s+/g, ' ').trim();
 export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export const slugify = s => s.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// Width and height of a WebP file, from its header. n = 1 file. Time O(1) (reads 30 bytes), auxiliary space O(1).
+// Handles lossy (VP8), lossless (VP8L) and extended (VP8X) WebP; returns null for anything else.
+export function webpSize(buf) {
+  if (buf.length < 30 || buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') return null;
+  const kind = buf.toString('ascii', 12, 16);
+  if (kind === 'VP8 ') return {width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff};
+  if (kind === 'VP8L') { const b = buf.readUInt32LE(21); return {width: (b & 0x3fff) + 1, height: ((b >> 14) & 0x3fff) + 1}; }
+  if (kind === 'VP8X') return {width: buf.readUIntLE(24, 3) + 1, height: buf.readUIntLE(27, 3) + 1};
+  return null;
+}
+
+// Photographs for one model, in order. n = files in the photo folder. Time O(n), auxiliary space O(photos).
+function photosFor(root, slug) {
+  const dir = join(root, PHOTOS);
+  if (!existsSync(dir)) return [];
+  const files = readdirSync(dir).filter(f => f === `${slug}.webp` || new RegExp(`^${slug}-\\d+\\.webp$`).test(f))
+    .sort((a, b) => (Number(/-(\d+)\.webp$/.exec(a)?.[1]) || 1) - (Number(/-(\d+)\.webp$/.exec(b)?.[1]) || 1));
+  return files.map(f => {
+    const size = webpSize(readFileSync(join(dir, f)));
+    if (!size) throw new Error(`${PHOTOS}/${f} is not a readable WebP file`);
+    return {file: f, key: f.replace('.webp', ''), ...size};
+  });
+}
 
 // Area weight from one size and one weight, as the relief table does: weight / (width x length).
 // n = 1. Time O(1), space O(1). Returns null unless both values are single, plain figures (no "or", no ranges).
@@ -89,7 +118,7 @@ function chrome(html) {
   return {header: up(/<header class="site-head">[\s\S]*?<\/header>/.exec(html)[0]), footer: up(/<footer class="site-foot">[\s\S]*?<\/footer>/.exec(html)[0])};
 }
 
-function modelPage(model, family, siblings, {header, footer}) {
+function modelPage(model, family, siblings, {header, footer}, photos = []) {
   const rows = [[model.label, model.name], ...model.fields];
   const size = model.fields.find(([l]) => l === 'Finished size')?.[1];
   const weight = model.fields.find(([l]) => l === 'Weight per blanket')?.[1];
@@ -102,6 +131,12 @@ function modelPage(model, family, siblings, {header, footer}) {
   const href = model.enquiry ?? esc(`company.html?${new URLSearchParams({family: family.enquiry, product: model.name}).toString().replace(/\+/g, '%20')}#enquiry`);
   const enquiry = /^(?:[a-z]+:|#|\/)/.test(href) ? href : '../' + href; // relative links move one folder up
   const others = siblings.filter(s => s !== model);
+  const colour = model.fields.find(([l]) => l === 'Colour')?.[1];
+  const alt = p => COLOURWAYS[p.key] ? `${model.name}, ${COLOURWAYS[p.key]}`
+    : family.table === 't-fabric' ? `Fabric quality ${model.name}` : family.table === 't-yarn' ? `${model.name} yarn`
+    : colour ? `${model.name}, ${colour.charAt(0).toLowerCase() + colour.slice(1)}` : model.name;
+  const img = (p, eager) => `<img src="../${PHOTOS}/${p.file}" width="${p.width}" height="${p.height}" alt="${esc(alt(p))}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+  const gallery = photos.length ? `<figure class="model-photo">${img(photos[0], true)}${photos.length > 1 ? `<div class="model-more">${photos.slice(1).map(p => img(p, false)).join('')}</div>` : ''}</figure>\n` : '';
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -122,16 +157,14 @@ ${header}
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../${family.page}#${family.section}">${esc(family.title)}</a></nav>
 <h1>${esc(model.name)}</h1>
 </section>
-<section class="section split" aria-labelledby="spec-h">
-<div>
+<section class="section split${gallery ? ' model' : ''}" aria-labelledby="spec-h">
+${gallery}<div>
 <h2 id="spec-h">Specifications</h2>
 <table class="spec"><tbody>
 ${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
 </tbody></table>
 ${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}<p class="note"><a href="https://aswm.com/${family.source}">Published specifications on aswm.com</a></p>
-</div>
-<div>
-<h2 id="enq-h">Request a quotation</h2>
+${gallery ? '' : '</div>\n<div>\n'}<h2 id="enq-h">Request a quotation</h2>
 <p>Tell us the quantity, destination and any packing or marking needs. Ask us for samples, packing details and lead times.</p>
 <p><a class="btn" href="${enquiry}">Request a quotation for ${esc(model.name)}</a></p>
 </div>
@@ -166,7 +199,7 @@ export function buildAll(root) {
       const path = `models/${(family.prefix ?? '') + slugify(model.name)}.html`;
       if (slugs.has(path)) throw new Error(`two models share ${path}`);
       slugs.add(path);
-      out.set(path, modelPage(model, family, models, parts));
+      out.set(path, modelPage(model, family, models, parts, photosFor(root, (family.prefix ?? '') + slugify(model.name))));
     }
   }
   for (const [path, html] of pages) out.set(path, html);

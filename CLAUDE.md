@@ -31,7 +31,8 @@ product tables by `node scripts/build-model-pages.mjs`: edit the tables, then re
 - Budgets (enforced by `scripts/check.mjs`): working tree under 1.5 MB; image 120 KB; hero 80 KB;
   HTML 25 KB; CSS 10 KB; JS 10 KB; PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
-  gitignored `/source-images/`.
+  gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
+  aswm.com), because AVIF copies would break the 1.5 MB budget.
 - Never commit screenshots, reports, node_modules or unneeded lockfiles. Screenshots are CI artifacts (7 days).
   Reports go to the job summary or the single pinned "Weekly site audit" issue.
 - Zero runtime dependencies. Tests use `node --test`. Playwright is installed only in CI or a temp folder.
