@@ -73,9 +73,10 @@ export const findAgencies = text => lineHits(text, line => line.match(AGENCIES)?
 // n = HTML length. Time O(n), auxiliary space O(refs). srcset is split into its URLs.
 export function extractRefs(html) {
   const refs = [];
+  let line = 1, counted = 0; // count newlines incrementally: re-slicing from 0 per match would be O(n x refs)
   for (const m of html.matchAll(/\b(href|src|srcset|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi)) {
     const value = (m[2] ?? m[3]).trim();
-    const line = html.slice(0, m.index).split('\n').length;
+    for (; counted < m.index; counted++) if (html.charCodeAt(counted) === 10) line++;
     const urls = m[1].toLowerCase() === 'srcset' ? value.split(',').map(s => s.trim().split(/\s+/)[0]).filter(Boolean) : [value];
     for (const url of urls) refs.push({attr: m[1].toLowerCase(), url: url.replaceAll('&amp;', '&'), line});
   }
