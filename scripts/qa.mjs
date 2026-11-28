@@ -137,7 +137,7 @@ async function worksWithoutJs({page, where, js, name}) {
       return {pdf: shown(pdf) && /\(PDF, \d+ KB\)/.test(pdf.textContent), facts: [...document.querySelectorAll('dl.facts > div')].filter(shown).length};
     });
     if (!home.pdf) fail(where, 'no visible specification download (with its size) in the hero');
-    if (home.facts < 3 || home.facts > 4) fail(where, `facts strip has ${home.facts} visible items, expected 3 or 4`);
+    if (home.facts < 2 || home.facts > 4) fail(where, `facts strip has ${home.facts} visible items, expected 2 to 4`);
   }
 }
 
