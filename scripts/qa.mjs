@@ -299,7 +299,7 @@ async function keyboardFocus({page, origin}) {
       await page.keyboard.press(TAB);
       const r = await page.evaluate(() => {
         const el = document.activeElement;
-        if (!el || el === document.body) return {done: true};
+        if (!el || el === document.body || el === window.__prev) return {done: true}; // Firefox leaves focus on the last stop when Tab exits the page
         const cs = getComputedStyle(el), rect = el.getBoundingClientRect();
         const label = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + (el.textContent || el.value || '').trim().slice(0, 30) + '"';
         const backwards = window.__prev && !(window.__prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -316,21 +316,14 @@ async function keyboardFocus({page, origin}) {
   }
 }
 
-// n = 1 page. Time O(1), auxiliary space O(1). The compact menu on phones opens and reports its state.
+// n = 1 page. Time O(1), auxiliary space O(1). On phones the four nav links show straight away, with no Menu button.
 async function mobileMenu({page, origin}) {
-  await page.setViewportSize({width: 390, height: 800});
+  await page.setViewportSize({width: 320, height: 700});
   await page.goto(`${origin}/index.html`);
-  const navShown = () => page.evaluate(() => document.querySelector('.site-head nav').getClientRects().length > 0);
-  if (await navShown()) fail('mobile menu', 'nav is open before the Menu button is pressed');
-  await page.click('.nav-toggle');
-  if (!(await navShown())) fail('mobile menu', 'Menu button does not open the nav');
-  if (await page.getAttribute('.nav-toggle', 'aria-expanded') !== 'true') fail('mobile menu', 'aria-expanded not set to true');
-  await page.keyboard.press(TAB);
-  if (!await page.evaluate(() => document.activeElement.closest('nav') !== null)) fail('mobile menu', 'Tab from the Menu button does not reach a nav link');
-  await page.keyboard.press('Escape');
-  if (await navShown()) fail('mobile menu', 'Escape does not hide the nav');
-  if (await page.getAttribute('.nav-toggle', 'aria-expanded') !== 'false') fail('mobile menu', 'aria-expanded not false after Escape');
-  if (!await page.evaluate(() => document.activeElement === document.querySelector('.nav-toggle'))) fail('mobile menu', 'focus does not return to the Menu button after Escape');
+  const r = await page.evaluate(() => ({toggle: !!document.querySelector('.nav-toggle'),
+    shown: [...document.querySelectorAll('.site-head nav a')].filter(a => a.getClientRects().length > 0).length}));
+  if (r.toggle) fail('mobile menu', 'a Menu button is still added');
+  if (r.shown !== 4) fail('mobile menu', `${r.shown} of 4 nav links visible on a 320 px phone`);
 }
 
 // n = 4 parameters. Time O(1), auxiliary space O(1).

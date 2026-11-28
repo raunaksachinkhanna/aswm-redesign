@@ -68,13 +68,10 @@ async function main() {
         if (r.broken.length) fail(where, `broken image(s): ${r.broken.join(', ')}`);
         for (const e of errors.filter(e => !/youtube|ERR_FAILED|NS_ERROR/i.test(e))) fail(where, `error: ${e}`);
       }
-      // Touch: the compact menu opens with a tap on phones; the video swaps in its player.
+      // Touch: every nav link is visible without a tap; the video swaps in its player.
       await page.goto(`${origin}/company.html`);
-      const toggle = await page.$('.nav-toggle');
-      if (toggle && await toggle.isVisible()) {
-        await (profile.hasTouch ? toggle.tap() : toggle.click());
-        if (!(await page.evaluate(() => document.querySelector('.site-head nav').getClientRects().length > 0))) fail(name, 'Menu does not open the nav');
-      }
+      const navLinks = await page.evaluate(() => [...document.querySelectorAll('.site-head nav a')].filter(a => a.getClientRects().length > 0).length);
+      if (navLinks !== 4) fail(name, `${navLinks} of 4 nav links visible`);
       await page.$eval('.video-link', a => a.scrollIntoView());
       await (profile.hasTouch ? page.tap('.video-link') : page.click('.video-link'));
       if (!(await page.$('.video iframe[src*="youtube-nocookie.com/embed/"]'))) fail(name, 'video thumbnail does not open the player');
