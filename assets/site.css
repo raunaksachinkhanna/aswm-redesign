@@ -155,3 +155,5 @@ th,td{padding:.42rem}
 .brand img{height:44px}
 }
 @media(prefers-color-scheme:dark){:root{--paper:#161d19;--surface:#1e2721;--tint:#1e2721;--ink:#f2ede1;--muted:#c3c9c1;--rust:#e08a63;--action:#e08a63;--on:#1b120d;--err:#ff9a87;--rule:#3a463e;--line:#3a463e;--focus:#8cc0ea;--foot:#0f1411;--link:#e8a07f;--head:#26302a;--cell:#3a463e;--card:#3a463e;--field:#76807a;--field-bg:#1e2721;--code:#26302a}.brand img{filter:brightness(0) invert(.93)}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}@supports(animation-timeline:view()){.families>a,.stages li,.trust>div{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}
+@keyframes rise{from{opacity:.35;translate:0 1.5rem}to{opacity:1;translate:0}}

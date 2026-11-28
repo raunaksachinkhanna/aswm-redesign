@@ -30,7 +30,7 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 
 ## Storage rules
 - Budgets (enforced by `scripts/check.mjs`): working tree under 1.5 MB; image 120 KB; hero 80 KB;
-  HTML 25 KB; CSS 10 KB; JS 10 KB; PDF 100 KB.
+  HTML 25 KB; CSS 12 KB (raised from 10 KB by the owner, for dark mode and motion); JS 10 KB; PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
   gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
   aswm.com), because AVIF copies would break the 1.5 MB budget.

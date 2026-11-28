@@ -374,7 +374,30 @@ async function darkMode({page, origin}) {
   }
 }
 
-const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode];
+// Motion (#16). n = animated elements. Time O(n), auxiliary space O(1). Motion never hides content: anything fully in
+// view is fully opaque, scrolling to the end leaves nothing faded, and reduced motion turns every animation off.
+async function motionSafe({page, origin}) {
+  const faded = () => page.evaluate(() => [...document.querySelectorAll('.families>a,.stages li,.trust>div')].filter(el => {
+    const r = el.getBoundingClientRect();
+    return r.top >= 0 && r.bottom <= innerHeight && parseFloat(getComputedStyle(el).opacity) < 0.99;
+  }).length);
+  await page.setViewportSize({width: 1280, height: 900});
+  for (const name of ['index.html', 'company.html']) {
+    await page.goto(`${origin}/${name}`);
+    if (await faded()) fail('motion', `${name}: content in view is still faded after load`);
+    for (let y = 0; y < 8000; y += 400) {
+      await page.evaluate(top => scrollTo(0, top), y);
+      await page.waitForTimeout(30);
+      if (await faded()) { fail('motion', `${name}: content in view is faded at scroll ${y}px`); break; }
+    }
+  }
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`${origin}/index.html`);
+  const names = await page.$$eval('.families>a,.trust>div', els => [...new Set(els.map(el => getComputedStyle(el).animationName))]);
+  if (names.join() !== 'none') fail('motion', `reduced motion still animates (${names.join()})`);
+}
+
+const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, motionSafe];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
