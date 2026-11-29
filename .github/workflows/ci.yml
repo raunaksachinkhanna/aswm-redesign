@@ -1,0 +1,54 @@
+name: CI
+
+# Pushes to main and every pull request (so branch pushes do not run twice). No Claude, no tokens.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Budgets, links, copy rules
+        run: node scripts/check.mjs
+      - name: Unit tests
+        run: node --test
+
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      - name: Install Playwright outside the repo
+        run: |
+          npm i --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser QA (4 widths, JS on and off)
+        run: node scripts/qa.mjs
+        env:
+          PW_DIR: ${{ runner.temp }}/pw
+      # Screenshots are never committed. Download them from the run's Artifacts section.
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: ignore

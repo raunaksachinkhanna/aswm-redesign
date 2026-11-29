@@ -1,0 +1,48 @@
+name: Deploy to GitHub Pages
+
+# Needs Settings > Pages > Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+      # Same checks as ci.yml: nothing deploys unless they pass.
+      - run: node scripts/check.mjs
+      - run: node --test
+      - id: pages
+        uses: actions/configure-pages@v6
+      # 404.html is served for missing pages at any depth, so its links become root-relative (#26).
+      - name: Stage only the site files
+        run: |
+          mkdir _site
+          cp ./*.html _site/
+          cp -R assets models _site/
+          node scripts/pages-404.mjs _site/404.html "${{ steps.pages.outputs.base_path }}/"
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5

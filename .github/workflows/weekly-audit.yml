@@ -1,0 +1,114 @@
+name: Weekly site audit
+
+# Runs the qa-tester, storage-auditor, claims-auditor and reviewer agents (.claude/agents/) and posts ONE
+# combined report to the pinned "Weekly site audit" issue and the job summary. The audit only reports:
+# Claude gets no Edit or Write tools, no GitHub write access, and Bash only for the exact commands listed in
+# --allowedTools (no node -e, xargs or shells), because claims-auditor reads untrusted text from aswm.com.
+# A plain shell step posts the report.
+#
+# Note: GitHub runs scheduled workflows only from the default branch, and in public repositories disables
+# them after 60 days without repository activity. Re-enable it from the Actions tab if that happens.
+on:
+  schedule:
+    - cron: "30 3 * * 1" # Monday 03:30 UTC = 09:00 IST
+  workflow_dispatch: # Actions tab > Weekly site audit > Run workflow
+
+concurrency:
+  group: weekly-audit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      # Fetch one week of history only, so the reviewer can see what changed without a full clone.
+      - name: List code changed in the last 7 days
+        id: changed
+        run: |
+          git fetch --quiet --shallow-since="8 days ago" origin "$GITHUB_REF_NAME" || true
+          files=$(git log --since="7 days ago" --name-only --format= -- '*.html' '*.css' '*.js' '*.mjs' \
+            | sort -u | while read -r f; do [ -f "$f" ] && printf '%s ' "$f"; done)
+          echo "files=${files:-none}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install Playwright outside the repo
+        run: |
+          npm i --prefix "$RUNNER_TEMP/pw" --no-save --no-audit --no-fund playwright@1
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Run the agents
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        env:
+          PW_DIR: ${{ runner.temp }}/pw
+        with:
+          # Auth: set ONE repository secret.
+          #   CLAUDE_CODE_OAUTH_TOKEN: uses your Claude subscription. Create it with `claude setup-token`.
+          #   ANTHROPIC_API_KEY: bills an Anthropic API key. Used only when the OAuth token is not set.
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN == '' && secrets.ANTHROPIC_API_KEY || '' }}
+          prompt: |
+            Weekly audit of this repository. Read CLAUDE.md first. Do not edit any file.
+            Playwright is already installed; PW_DIR is set, so do not install it again.
+
+            Run these subagents, then combine their reports:
+            1. qa-tester: run node scripts/qa.mjs, node scripts/check.mjs and node --test.
+            2. storage-auditor.
+            3. claims-auditor: compare the site with aswm.com.
+            4. reviewer, on code changed in the last 7 days: ${{ steps.changed.outputs.files }}
+               If that says "none", skip the reviewer and say so.
+
+            Return ONE markdown report in the `report` field:
+            - A single list of findings ranked by impact across all agents (broken for buyers, then wrong or
+              unsupported claims, then accessibility, then budgets, then code quality). Each finding: impact,
+              the agent that found it, file:line, what is wrong, the smallest fix.
+            - Then one line per agent: what it ran and whether it passed.
+            Keep it under 400 lines. Do not claim checks that did not run.
+          claude_args: |
+            --max-turns 30
+            --allowedTools "Agent,Task,Read,Grep,Glob,Bash(node scripts/check.mjs),Bash(node scripts/qa.mjs),Bash(node --test),Bash(git count-objects -vH),Bash(du -sh .git),Bash(shasum -a 256 assets/img/*),WebFetch(domain:aswm.com),WebFetch(domain:www.aswm.com)"
+            --json-schema '{"type":"object","properties":{"report":{"type":"string"}},"required":["report"]}'
+
+      - name: Post the report to the pinned issue and the job summary
+        if: always() && steps.claude.outputs.structured_output != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STRUCTURED: ${{ steps.claude.outputs.structured_output }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="$RUNNER_TEMP/audit.md"
+          {
+            echo "Last run: $(date -u +%Y-%m-%d) ([workflow run]($RUN_URL), screenshots in its Artifacts for 7 days)"
+            echo
+            printf '%s\n' "$STRUCTURED" | jq -r '.report'
+          } > "$body"
+          cat "$body" >> "$GITHUB_STEP_SUMMARY"
+          num=$(gh issue list --state open --limit 100 --json number,title \
+            --jq '[.[] | select(.title == "Weekly site audit")][0].number // empty')
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --body-file "$body"
+          else
+            url=$(gh issue create --title "Weekly site audit" --body-file "$body")
+            gh issue pin "$url" || echo "Could not pin the issue; pin it by hand once."
+          fi
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: audit-screenshots
+          path: screenshots/
+          retention-days: 7
+          if-no-files-found: ignore

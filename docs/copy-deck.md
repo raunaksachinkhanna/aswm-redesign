@@ -22,9 +22,15 @@ Status key:
 | Claim | Status | Source or note |
 |---|---|---|
 | Legal name: Amritsar Swadeshi Textile Corporation Pvt. Ltd. | Verified | Every page footer |
+| Railway use for the army and police models ("Army, police and railway blankets") | Owner instruction (28 Nov 2026) | Not on aswm.com, which lists army and police only |
+| Synthetic yarn (3 Nm, 70% acrylic) | Removed at the owner's request (28 Nov 2026): no longer made | Still listed on yarn.html on aswm.com |
+| Wholly owned units: Amritsar Swadeshi Woollen Mills, ASWM Spinning Mills, Hansa Fabrics, Sommettex Fabrics, Swadeshi Udyog, Swadeshi Koreatex | Owner instruction (28 Nov 2026) | Names as given by the owner; not published on aswm.com. Shown in company facts |
 | Founded 1957 in Amritsar as a blanket manufacturing unit | Verified | profile.html |
-| Acrylic mink plant Swadeshi Koreatex, set up 1998 | Verified | profile.html |
+| History text (company.html#history): roots in the Swadeshi Movement of the 1920s; the Khanna family acquired the mill at a public auction in 1957 | Owner instruction (28 Nov 2026) | Owner's own wording, used verbatim. Not on aswm.com |
+| Acrylic mink plant Swadeshi Koreatex, set up 1998 | Not on the site | profile.html. Owner (28 Nov 2026): it is no longer a plant and mink blankets are no longer offered, so the 1998 history entry was removed too |
+| Recycle stage (Inside the mill): "Regenerated wool and regenerated acrylic fibres go into our yarn and fabric blends, alongside virgin wool." | Owner instruction; wording Verified | Stage added at the owner's request (28 Nov 2026). Wording uses only yarn.html (regenerated wool and regenerated acrylic) and fabrics.html (blends of virgin and regenerated wools). Confirm whether ASWM regenerates fibre in-house before saying more |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
+| Spinning units: Amritsar and Sonepat only | Owner instruction (28 Nov 2026) | infrastructure.html also lists Permanallur; the owner asked for it to be removed from the site (homepage strip and company.html#mill) |
 | Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
 | Finishing: milling, scouring, raising, brushing, shearing, pressing; mink line polishing, inspection, satin binding | Verified | infrastructure.html |
 | Registered address | Client confirmation required | contact.html: VPO Nag Kalan, Majitha Road, Amritsar 143601. Footer of every other page: Ram Tirath Road, Amritsar 143001. Which is registered, which is the factory? |
@@ -63,9 +69,17 @@ All model names, compositions, sizes, weights and colours on the product pages a
 | Relief GSM: approx. 433 and 500 g/m² | Calculated (weight ÷ 3 m² nominal size) |
 | Order calculator weights and bale counts | Calculated estimates, labelled as such; bale size is the buyer's input, not a packing spec |
 | Product codes, tolerances, construction, packing, bale data, marking, tests, MOQ, lead time, Incoterm, port, sample policy | Client confirmation required |
+| Acrylic mink blankets | Removed from the site at the owner's request (28 Nov 2026), with the design code list. Rows below are kept for reference |
 | Mink composition percentage and weights | Client confirmation required |
-| Mink design photographs | Client confirmation required (pages mink5 and mink6 could not be read) |
+| Mink design photographs | Client confirmation required. mink5.html and mink6.html load (checked 28 Nov 2026) but list only names (Senator06 to Senator16, Ocelot Dots, New Port, Cow Hide, Bridget) with no size, so they are not on the site |
+| Scarlet weight by size | Client confirmation required. institutional.html lists "1800 / 2000 gms or 1200 gms" and two sizes without pairing them; the site shows the weights unpaired |
+| Wording choices | Site copy: "Grey Blanket" (source: "Grey Blankets"); 2K14 finish "Flat finish" (source also says "Light weight fabric", dropped as it reads oddly at 400 GSM; confirm); relief "Compression: Not specified" row is site copy, not a source field |
 
 ## Images
+
+**Product photographs:** every model page shows ASWM's own photograph from the product pop-ups on aswm.com (downloaded 28 Nov 2026, at the owner's request): 43 models plus extra colourways for Super Cheviot Throw and Sunshine Throws. They are about 400 × 320 px and dated; at the owner's request they are enlarged to 440 px with a lanczos3 resize and a light unsharp mask (crisper edges, no detail invented). Replace them when new photographs exist. Originals are in the gitignored `/source-images/aswm-products/`. The six yarn photos are reframed so each cone is centred and fills 85% of the frame height (crop and scale only; nothing retouched), at the owner's request.
+
+**Logo:** the Hansa swan mark in the header is Verified as ASWM's: aswm.com shows a "Hansa Regd." logo on every page (checked 28 Nov 2026). `assets/img/hansa.svg` was converted from ASWM's Illustrator file (`final logo.eps`, 2019) by reading its path data, recoloured to the site ink, with 1px rings so they stay visible at header size. Keep the EPS in `/source-images/` (gitignored).
+
 
 The four photographs (loom, relief stack, institutional blankets, yarn cones) are illustrative images from the design concept, not photographs of ASWM. The hero caption says so. Replace them with ASWM's own photographs before launch.

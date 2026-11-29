@@ -1,0 +1,103 @@
+// Tests for scripts/build-model-pages.mjs. Run: node --test
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync, readdirSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER, pdfText, specPdf, specRows, sameFile, pdfContent} from '../scripts/build-model-pages.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+
+test('model pages and table links are up to date with the product tables', () => {
+  const files = buildAll(ROOT);
+  for (const [path, content] of files) assert.ok(sameFile(path, readFileSync(ROOT + path), Buffer.isBuffer(content) ? content : Buffer.from(content)), `${path} is stale: run node scripts/build-model-pages.mjs`);
+  const pages = readdirSync(ROOT + 'models').filter(f => f.endsWith('.html')).map(f => 'models/' + f);
+  for (const p of pages) assert.ok(files.has(p), `${p} is no longer in a product table`);
+});
+
+test('every family yields models and every model page links back and to a quotation', () => {
+  const files = buildAll(ROOT);
+  const models = [...files.keys()].filter(p => p.startsWith('models/'));
+  assert.ok(models.length >= 40);
+  for (const p of models) {
+    const html = files.get(p);
+    assert.match(html, /<a class="btn" href="\.\.\/company\.html\?[^"]*#enquiry">Request a quotation for /, p);
+    assert.match(html, /<nav class="crumbs" aria-label="Breadcrumb"><a href="\.\.\/[a-z-]+\.html#[a-z]+">/, p);
+  }
+});
+
+test('slugify', () => {
+  assert.equal(slugify('Classic / Himgiri / Ashoka Picnic Rug'), 'classic-himgiri-ashoka-picnic-rug');
+  assert.equal(slugify('MK1 (Olive)'), 'mk1-olive');
+  assert.equal(slugify('2K304'), '2k304');
+  assert.equal(slugify('A & B'), 'a-and-b');
+  assert.equal(slugify(''), '');
+});
+
+test('areaWeight only for one size and one weight', () => {
+  assert.equal(areaWeight('150 × 200 cm', '1,300 g'), 'approx. 433 g/m² (calculated)');
+  assert.equal(areaWeight('150 × 228 cm', '2,800 g'), 'approx. 819 g/m² (calculated)');
+  assert.equal(areaWeight('150 × 228 cm', '2,300 g or 2,400 g'), null);
+  assert.equal(areaWeight('150 × 228 cm or 150 × 200 cm', '1,200 g'), null);
+  assert.equal(areaWeight('0 × 200 cm', '1,300 g'), null);
+  assert.equal(areaWeight('', ''), null);
+});
+
+test('parseTable reads row and column tables and fails loudly on a bad one', () => {
+  const rows = '<table id="t"><thead><tr><th scope="col">Model</th><th scope="col">Weight per blanket</th></tr></thead><tbody>' +
+    '<tr><th scope="row">A &amp; B</th><td data-label="Weight per blanket">1,000 g</td><td><a href="company.html?product=A#enquiry">Request a quotation</a></td></tr></tbody></table>';
+  const r = parseTable(rows, {table: 't'});
+  assert.deepEqual(r.models, [{name: 'A & B', label: 'Model', fields: [['Weight per blanket', '1,000 g']], enquiry: 'company.html?product=A#enquiry'}]);
+  assert.match(r.linked, /<th scope="row"><a href="models\/a-and-b\.html">A &amp; B<\/a><\/th>/);
+  const cols = '<table id="c"><thead><tr><th scope="col">Specification</th><th scope="col">X</th><th scope="col">Y</th></tr></thead><tbody>' +
+    '<tr><th scope="row">Colour</th><td colspan="2">Grey</td></tr><tr><th scope="row">Weight per blanket</th><td>1 g</td><td>2 g</td></tr></tbody></table>';
+  const c = parseTable(cols, {table: 'c', layout: 'columns'});
+  assert.deepEqual(c.models.map(m => [m.name, m.fields]), [['X', [['Colour', 'Grey'], ['Weight per blanket', '1 g']]], ['Y', [['Colour', 'Grey'], ['Weight per blanket', '2 g']]]]);
+  assert.throws(() => parseTable(cols.replace('<td>2 g</td>', ''), {table: 'c', layout: 'columns'}), /has 1 cells for 2 models/);
+  assert.throws(() => parseTable('<table id="e"><tbody></tbody></table>', {table: 'e'}), /no models found/);
+  assert.equal(FAMILIES.length, 7);
+  const dollar = parseTable(rows.replace('A &amp; B', () => 'Rug $&amp; Co'), {table: 't'});
+  assert.match(dollar.linked, />Rug \$&amp; Co<\/a>/); // linked text is literal; buildAll inserts it with a replacer function
+});
+
+test('every generated page carries the generator marker', () => {
+  for (const [p, html] of buildAll(ROOT)) if (p.startsWith('models/')) assert.ok(html.includes(MARKER), p);
+});
+
+test('pdfText escapes and encodes for PDF built-in fonts', () => {
+  assert.equal(pdfText('150 × 200 cm'), '150 \\327 200 cm');
+  assert.equal(pdfText('500 g/m²'), '500 g/m\\262');
+  assert.equal(pdfText('MK1 (Olive)'), 'MK1 \\(Olive\\)');
+  assert.equal(pdfText('a\\b'), 'a\\\\b');
+  assert.throws(() => pdfText('\u2603'), /cannot be written/);
+});
+
+test('specPdf writes a valid, deterministic one-page PDF', () => {
+  const model = {name: 'Test', label: 'Model', fields: [['Composition', '50% wool, 50% other fibres'], ['Finished size', '150 × 200 cm'], ['Weight per blanket', '1,500 g'], ['Colour', 'Grey']]};
+  const family = {title: 'Relief blankets', source: 'relief.html'};
+  const rows = specRows(model);
+  assert.deepEqual(rows.find(([l]) => l === 'Area weight'), ['Area weight', 'approx. 500 g/m² (calculated)']);
+  const a = specPdf(model, family, rows), b = specPdf(model, family, rows);
+  assert.ok(a.equals(b));
+  const text = a.toString('latin1');
+  assert.ok(text.startsWith('%PDF-1.4') && text.trimEnd().endsWith('%%EOF'));
+  const start = Number(/startxref\n(\d+)/.exec(text)[1]);
+  assert.equal(text.slice(start, start + 4), 'xref');
+  for (const m of text.matchAll(/^(\d{10}) 00000 n $/gm)) assert.match(text.slice(Number(m[1])), /^\d+ 0 obj/);
+  assert.ok(a.length < 8192, `PDF is ${a.length} bytes`);
+});
+
+test('specPdf edge cases: empty value, long word, long name, overflow', () => {
+  const family = {title: 'Woollen yarn', source: 'yarn.html'};
+  const empty = specPdf({name: 'X', label: 'Yarn', fields: [['Colour', '']]}, family, [['Yarn', 'X'], ['Colour', '']]);
+  assert.match(pdfContent(empty), /\(Colour\) Tj/);
+  const long = 'W'.repeat(200);
+  assert.match(pdfContent(specPdf({name: long, label: 'Yarn', fields: []}, family, [['Yarn', long]])), /\/F3 \d+ Tf 48 690 Td/);
+  const many = Array.from({length: 40}, (_, i) => [`Row ${i}`, 'value']);
+  assert.throws(() => specPdf({name: 'Y', label: 'Yarn', fields: []}, family, many), /too long for one page/);
+});
+
+test('pdfContent ignores compression differences', () => {
+  const pdf = specPdf({name: 'Z', label: 'Yarn', fields: []}, {title: 'T', source: 's.html'}, [['Yarn', 'Z']]);
+  assert.ok(sameFile('a.pdf', pdf, pdf));
+  assert.ok(!sameFile('a.pdf', pdf, specPdf({name: 'Q', label: 'Yarn', fields: []}, {title: 'T', source: 's.html'}, [['Yarn', 'Q']])));
+});

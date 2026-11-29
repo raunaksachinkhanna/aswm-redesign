@@ -1,0 +1,52 @@
+# aswm-redesign
+
+Unofficial concept redesign of aswm.com (Amritsar Swadeshi Textile Corporation Pvt. Ltd., Amritsar, est. 1957:
+blankets, woollen fabric and yarn). Portfolio piece, not affiliated with ASWM. Audience: institutional,
+humanitarian, government, NGO and export buyers ordering in bulk. Goal: qualified bulk enquiries. Design: minimal.
+
+Static site, no build step: `index.html`, `blankets.html`, `blankets.html`, `fabrics.html`,
+`company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. `models/*.html` are generated from the
+product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet each in `assets/specs/`: edit the tables,
+  then rebuild; never edit model pages or spec sheets by hand. Docs in `docs/` (claims register:
+`docs/copy-deck.md`). Tooling: `scripts/check.mjs`, `scripts/qa.mjs`, `tests/`. Agents: `.claude/agents/`.
+
+## Content rules (never break)
+- Never invent company facts, certifications, capacities, clients, export markets, test results, MOQs, lead
+  times or specs. Use only aswm.com or what `docs/copy-deck.md` marks Verified (or Calculated, labelled as such).
+- No superlatives: largest, premier, finest, world-class, export quality, meets international standards.
+- Never imply UN, ICRC, IFRC, UNICEF, UNHCR or MSF approval.
+- No em dashes in site copy, docs or commit messages. Use commas, colons or full stops.
+- Write to `docs/writing-guide.md`: Indian (British) English, "quotation" not "quote", standard labels and units.
+- Keep the look ("Warp & Weft", owner's request, 29 Nov 2026): system serif headings (Iowan, Palatino, Georgia) and
+  system sans body, no web fonts; raw-wool cream #f2ebdf, indigo ink #1a2142, madder #a3271c; woven background,
+  dashed "stitch" outlines, arch hero, product rail. Spec sheets use the same palette. Dark palette in
+  `assets/dark.css` (light/dark switch in the header), motion in `assets/motion.css` (off under reduced motion).
+
+## Engineering standards
+- Correctness first, then complexity. Above every function: `n = ... Time O(...), auxiliary space O(...). Trade-off: ...`
+- List inputs, constraints and edge cases first: empty, one, duplicates, maximum size, invalid, overflow
+  (quantity x 1,500 g must stay a safe integer).
+- Watch hidden costs: DOM queries or layout reads inside loops, string building in loops, copies, sorts.
+- Simple and clear beats clever. Measure before optimising. Do not mutate inputs. Iterate, don't recurse deeply.
+- Test small, boundary and large inputs. Pure logic lives in `assets/site.js` behind `typeof module` exports.
+- Progressive enhancement: navigation, product data and the form must work without JavaScript.
+
+## Storage rules
+- Budgets (enforced by `scripts/check.mjs`): working tree under 1.5 MB; image 120 KB; hero 80 KB;
+  HTML 25 KB; CSS 12 KB (raised from 10 KB by the owner, for dark mode and motion); JS 10 KB; PDF 100 KB.
+- Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
+  gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
+  aswm.com), because AVIF copies would break the 1.5 MB budget.
+  Encode AVIF with sharp or avifenc, never macOS `sips`: Firefox cannot decode `sips` AVIF files.
+- Never commit screenshots, reports, node_modules or unneeded lockfiles. Screenshots are CI artifacts (7 days).
+  Reports go to the job summary or the single pinned "Weekly site audit" issue.
+- Zero runtime dependencies. Tests use `node --test`. Playwright is installed only in CI or a temp folder.
+- Never rewrite git history or force push.
+
+## Checks
+```
+node scripts/check.mjs          # budgets, links, fragments, img sizes, banned words, em dashes
+node --test                     # unit tests in tests/
+PW_DIR=/tmp/pw node scripts/qa.mjs   # browser QA; install Playwright in /tmp/pw first (see file header)
+```
+Run all three before opening a pull request. Work on a branch; never push to main.
