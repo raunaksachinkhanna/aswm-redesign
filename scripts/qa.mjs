@@ -123,10 +123,9 @@ async function worksWithoutJs({page, where, js, name}) {
     const form = document.getElementById('rfq');
     return {
       navHidden: [...document.querySelectorAll('.site-head nav a')].filter(a => !shown(a)).length,
-      tables: [...document.querySelectorAll('main table')].filter(t => !t.closest('#calc')).length,
-      hiddenTables: [...document.querySelectorAll('main table')].filter(t => !t.closest('#calc') && !shown(t)).length,
+      tables: document.querySelectorAll('main table').length,
+      hiddenTables: [...document.querySelectorAll('main table')].filter(t => !shown(t)).length,
       form: form && {shown: shown(form), action: form.getAttribute('action'), submit: shown(form.querySelector('[type=submit]'))},
-      nojsNote: shown(document.getElementById('nojs')),
       preview: shown(document.getElementById('preview'))
     };
   });
@@ -135,7 +134,6 @@ async function worksWithoutJs({page, where, js, name}) {
   if (r.hiddenTables) fail(where, `${r.hiddenTables} table(s) hidden without JS`);
   if (name === 'company.html' && !(r.form?.shown && r.form.submit && r.form.action?.startsWith('mailto:'))) fail(where, 'enquiry form not usable without JS');
   if (name === 'company.html' && r.preview) fail(where, 'enquiry preview and Copy button shown without JS');
-  if (name === 'blankets.html' && !r.nojsNote) fail(where, 'calculator no-JS note not shown');
   if (name === 'index.html') { // #7: specification download in the hero and a verified facts strip, without JS
     const home = await page.evaluate(() => {
       const shown = el => !!el && el.getClientRects().length > 0;
@@ -200,39 +198,6 @@ async function noForcedCapitals({page, where}) {
 const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast, noForcedCapitals];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
-
-// Known issue 3. n = cases (fixed, 6). Time O(n), auxiliary space O(1).
-async function calculatorEdgeCases({page, origin}) {
-  const where = 'calculator';
-  await page.goto(`${origin}/blankets.html#calculator`);
-  const run = async (qty, bale = '20') => {
-    await page.fill('#c-bale', bale);
-    await page.fill('#c-qty', qty);
-    return page.evaluate(() => ({bales: document.getElementById('o-b').textContent, err: document.getElementById('c-err').textContent,
-      left: !document.getElementById('c-left').hidden, quote: document.getElementById('o-aq').getAttribute('href')}));
-  };
-  let r = await run('5,000');
-  if (!r.bales.startsWith('250 bales') || r.err) fail(where, `"5,000" at 20 per bale gave "${r.bales}" ${r.err}`);
-  if (!r.quote.includes('qty=5000')) fail(where, `quote link does not carry the quantity: ${r.quote}`);
-  r = await run(' 5 000 ');
-  if (!r.bales.startsWith('250 bales')) fail(where, `" 5 000 " gave "${r.bales}"`);
-  for (const bad of ['1.5', '-5', '0', 'abc']) {
-    r = await run(bad);
-    if (!r.err || r.bales !== '–') fail(where, `"${bad}" was not rejected (${r.bales})`);
-  }
-  r = await run('100', '30');
-  if (!r.left || !r.bales.startsWith('4 bales')) fail(where, `100 at 30 per bale, separate bale: "${r.bales}"`);
-  await page.check('input[name="left"][value="merge"]');
-  r = await page.evaluate(() => document.getElementById('o-b').textContent);
-  if (!r.startsWith('3 bales') || !r.includes('40')) fail(where, `100 at 30 per bale, merged: "${r}"`);
-  // #6: international grouping in every output, including the bale text carried to the enquiry form.
-  await page.check('input[name="left"][value="extra"]');
-  r = await run('100000', '30');
-  const out = await page.evaluate(() => ['o-cw', 'o-aw', 'o-b', 'o-cb', 'o-diff'].map(id => document.getElementById(id).textContent).join(' | '));
-  if (!out.includes('130,000 kg') || /\d,\d\d,\d{3}/.test(out + decodeURIComponent(r.quote))) fail(where, `lakh grouping or wrong total: ${out}`);
-  r = await run('999999999');
-  if (r.err || !r.bales.includes('bales')) fail(where, `999,999,999 rejected: ${r.err}`);
-}
 
 // Known issues 4 and 5. n = required fields (5). Time O(n), auxiliary space O(n).
 async function enquiryErrorSummary({page, origin}) {
@@ -397,7 +362,7 @@ async function motionSafe({page, origin}) {
   if (names.join() !== 'none') fail('motion', `reduced motion still animates (${names.join()})`);
 }
 
-const FLOW_CHECKS = [calculatorEdgeCases, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, motionSafe];
+const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, motionSafe];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

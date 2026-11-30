@@ -9,7 +9,7 @@ const A4 = {w: 595, h: 842}, M = 48, RIGHT = A4.w - M, WIDTH = RIGHT - M;
 // The site's tokens: indigo #1a2142, madder #a3271c, muted #575c70, rule #c4b8a2, tint #e8dfcf.
 const INK = '0.102 0.129 0.259', RUST = '0.639 0.153 0.110', MUTED = '0.341 0.361 0.439', RULE = '0.769 0.722 0.635',
   TINT = '0.910 0.875 0.812', WHITE = '1 1 1', SOFT = '0.86 0.82 0.75';
-const CONTACTS = 'info@aswm.com  ·  +91 92160 14406  ·  +91 82830 33162';
+const CONTACTS = 'info@hansablankets.com  ·  +91 92160 14406  ·  +91 82830 33162';
 const COMPANY = 'Amritsar Swadeshi Textile Corporation Pvt. Ltd.';
 
 // Helvetica advance widths (1/1000 em) for ASCII 32 to 126, from the standard AFM, plus the non-ASCII characters used.
@@ -115,7 +115,7 @@ export function specSheet(root, {eyebrow, title, subtitle, columns, rows, notes,
   text('F2', 11, 101, 788, 'Amritsar Swadeshi Textile');
   text('F2', 11, 101, 773, 'Corporation Pvt. Ltd.');
   right(9, 788, 'Amritsar, Punjab, India', MUTED);
-  right(9, 775, 'info@aswm.com', MUTED);
+  right(9, 775, 'info@hansablankets.com', MUTED);
   rule(750, INK, 1.2);
 
   // Eyebrow, title, subtitle.

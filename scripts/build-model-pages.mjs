@@ -21,7 +21,7 @@ export {pdfText, pdfContent};
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 export const FAMILIES = [
-  {page: 'blankets.html', table: 't-relief', layout: 'columns', title: 'Relief blankets', section: 'relief'},
+  {page: 'blankets.html', table: 't-relief', title: 'Relief blankets', section: 'relief'},
   {page: 'blankets.html', table: 't-army', title: 'Army, police and railway blankets', section: 'institutional'},
   {page: 'blankets.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel'},
   {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional'},
@@ -143,8 +143,9 @@ export function specPdf(model, family, rows, root = ROOT_DIR) {
 }
 // A family sheet with one column per model (the relief comparison). n = models x fields. Time O(n), space O(n).
 export function familyPdf(models, family, root = ROOT_DIR) {
-  const labels = [...new Set(models.flatMap(m => m.fields.map(([l]) => l)))];
-  const rows = labels.map(l => [l, models.map(m => m.fields.find(([x]) => x === l)?.[1] ?? '')]);
+  const specs = models.map(m => specRows(m).slice(1)); // fields plus calculated area weight, without the name row
+  const labels = [...new Set(specs.flat().map(([l]) => l))];
+  const rows = labels.map(l => [l, specs.map(s => s.find(([x]) => x === l)?.[1] ?? '')]);
   return specSheet(root, {eyebrow: family.title, title: `${family.title.replace(/s$/, '')} specifications`,
     subtitle: models.map(m => m.name).join(' and '), columns: models.map(m => m.name), rows,
     notes: ['Area weight is calculated from the nominal finished size (3 m²) and the published weight per blanket. It is not measured.',

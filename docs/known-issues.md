@@ -4,7 +4,7 @@ From a review on 28 Nov 2026 (Chrome, at 1440, 720, 390 and 320 px wide, with an
 
 ## Fixed
 
-Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` or `tests/calc.test.mjs`:
+Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` or `tests/quantity.test.mjs`:
 
 1. Product tables overflowed on phones. `.stack` tables now stack into cards below 760 px (CSS only).
 2. "Composition" and the relief quotation buttons broke mid-word on phones.
