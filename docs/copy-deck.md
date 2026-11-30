@@ -31,6 +31,7 @@ Status key:
 | Recycle stage (Inside the mill): "Regenerated wool and regenerated acrylic fibres go into our yarn and fabric blends, alongside virgin wool." | Owner instruction; wording Verified | Stage added at the owner's request (28 Nov 2026). Wording uses only yarn.html (regenerated wool and regenerated acrylic) and fabrics.html (blends of virgin and regenerated wools). Confirm whether ASWM regenerates fibre in-house before saying more |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
 | Spinning units: Amritsar and Sonepat only | Owner instruction (28 Nov 2026) | infrastructure.html also lists Permanallur; the owner asked for it to be removed from the site (homepage strip and company.html#mill) |
+| Enquiry email: info@hansablankets.com (form, footers, spec sheets) | Owner instruction (30 Nov 2026) | Replaces info@aswm.com, the address on aswm.com |
 | Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
 | Finishing: milling, scouring, raising, brushing, shearing, pressing; mink line polishing, inspection, satin binding | Verified | infrastructure.html |
 | Registered address | Client confirmation required | contact.html: VPO Nag Kalan, Majitha Road, Amritsar 143601. Footer of every other page: Ram Tirath Road, Amritsar 143001. Which is registered, which is the factory? |

@@ -5,11 +5,11 @@ import {rootRelative} from '../scripts/pages-404.mjs';
 
 test('rootRelative prefixes relative site URLs only', () => {
   const html = '<a href="#main"></a><link href="assets/site.css"><script src="assets/theme.js"></script>' +
-    '<a href="company.html#enquiry"></a><a href="mailto:info@aswm.com"></a><a href="tel:+919216014406"></a>' +
+    '<a href="company.html#enquiry"></a><a href="mailto:info@hansablankets.com"></a><a href="tel:+919216014406"></a>' +
     '<a href="https://example.com/x"></a><a href="/already/root.html"></a><a href=""></a>';
   assert.equal(rootRelative(html, '/aswm-redesign/'),
     '<a href="#main"></a><link href="/aswm-redesign/assets/site.css"><script src="/aswm-redesign/assets/theme.js"></script>' +
-    '<a href="/aswm-redesign/company.html#enquiry"></a><a href="mailto:info@aswm.com"></a><a href="tel:+919216014406"></a>' +
+    '<a href="/aswm-redesign/company.html#enquiry"></a><a href="mailto:info@hansablankets.com"></a><a href="tel:+919216014406"></a>' +
     '<a href="https://example.com/x"></a><a href="/already/root.html"></a><a href=""></a>');
 });
 

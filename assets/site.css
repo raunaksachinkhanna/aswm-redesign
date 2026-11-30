@@ -58,7 +58,7 @@ figcaption{margin-top:.7rem;font-style:italic;font-family:var(--se);font-size:1r
 .hero img{display:block;width:100%;height:auto;aspect-ratio:.95;object-fit:cover}
 .facts-strip{padding:0 0 3rem;border-bottom:1px solid var(--ru);overflow:hidden}
 .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:1rem;margin:0}
-.trust>div,.families>a,.calc,.stack tr{background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-8px}
+.trust>div,.families>a,.stack tr{background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-8px}
 .trust>div{padding:1.6rem 1.8rem}
 .trust dt{font-size:.9rem;font-weight:500}
 .trust dd{margin:.5rem 0 0}
@@ -83,10 +83,8 @@ th{font-weight:500}
 .spec tbody th{width:42%}
 .table-wrap{overflow:auto}
 .table-wrap table{min-width:36rem}
-.table-wrap .relief-spec{min-width:0}
 .table-wrap tbody tr:hover{background:var(--tn)}
 td .btn{padding:.7rem 1rem}
-.calc{padding:clamp(1.4rem,3vw,3rem);margin:2.4rem 0 2rem}
 .result{font:400 1.5rem var(--se)}
 .form,.fields{gap:1.1rem 1.4rem;max-width:56rem}
 .fields{margin:1rem 0 1.4rem}
@@ -157,8 +155,7 @@ th,td{padding:.5rem .6rem}
 .spec{overflow-wrap:anywhere}
 .spec th,.spec .btn{overflow-wrap:normal}
 .table-wrap{overscroll-behavior-inline:contain}
-.table-wrap table.stack,.calc .table-wrap table{min-width:0}
-.calc .btn,.relief-spec .btn{padding:.6rem .9rem;font-size:.85rem}
+.table-wrap table.stack{min-width:0}
 .stack,.stack tbody,.stack tr,.stack th,.stack td,.stack caption{display:block}
 .stack{border:0}
 .stack thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}

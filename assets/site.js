@@ -12,52 +12,9 @@ function parseQuantity(str,gramsPerPiece=1500){
   const n=Number(digits);
   return Number.isSafeInteger(n)&&Number.isSafeInteger(n*gramsPerPiece)?n:null;
 }
-// n = 1 (two integers). Time O(1), auxiliary space O(1): at most two [count, piecesPerBale] groups.
-// Trade-off: groups, not one entry per bale, so 999,999,999 pieces costs the same as 10.
-function packBales(quantity,perBale,mode='extra'){
-  if(!Number.isSafeInteger(quantity)||quantity<0)throw new RangeError('quantity must be a whole number, 0 or more');
-  if(!Number.isSafeInteger(perBale)||perBale<1)throw new RangeError('perBale must be a whole number, 1 or more');
-  if(mode!=='extra'&&mode!=='merge')throw new RangeError('mode must be "extra" or "merge"');
-  if(quantity===0)return [];
-  const full=Math.floor(quantity/perBale),rest=quantity%perBale;
-  if(full===0)return [[1,quantity]];
-  if(rest===0)return [[full,perBale]];
-  if(mode==='extra')return [[full,perBale],[1,rest]];
-  return full===1?[[1,perBale+rest]]:[[full-1,perBale],[1,perBale+rest]];
-}
-// n = digits in the number. Time O(n), auxiliary space O(n). International grouping (100,000, never 1,00,000), as the
-// writing guide requires for international buyers. Trade-off: fixed locale, not the visitor's, so every buyer sees one format.
-const formatNumber=n=>n.toLocaleString('en-GB',{maximumFractionDigits:1});
-if(typeof module!=='undefined')module.exports={parseQuantity,packBales,formatNumber};
+if(typeof module!=='undefined')module.exports={parseQuantity};
 if(typeof document!=='undefined'){
 const byId=id=>document.getElementById(id);
-const fmt=formatNumber;
-function renderCalculator(){
-  const q=parseQuantity(byId('c-qty').value),b=parseQuantity(byId('c-bale').value);
-  const valid=Boolean(q&&b);
-  const choices=valid&&q>b&&q%b!==0;
-  byId('c-left').hidden=!choices;
-  const mode=choices?document.querySelector('[name="left"]:checked').value:'extra';
-  const groups=valid?packBales(q,b,mode):[];
-  byId('c-extra').textContent='Use a separate partial bale';
-  byId('c-merge').textContent='Add the remainder to the last full bale';
-  byId('c-err').textContent=!valid&&(byId('c-qty').value||!b)?'Enter whole numbers above zero for quantity and bale size, for example 5,000.':'';
-  const arrangement=groups.map(([count,pieces])=>fmt(count)+' × '+fmt(pieces)+' pieces').join(' + ');
-  byId('o-b').textContent=valid?fmt(groups.reduce((sum,[count])=>sum+count,0))+' bales ('+arrangement+')':'–';
-  for(const [code,model,grams] of [['c','Calamity',1300],['a','Afghan',1500]]){
-    byId('o-'+code+'w').textContent=valid?fmt(q*grams/1000)+' kg':'–';
-    byId('o-'+code+'b').textContent=valid?groups.map(([count,size])=>fmt(count)+' × '+fmt(size*grams/1000)+' kg').join(' + '):'–';
-    const params=new URLSearchParams({family:'Relief blankets',product:model});
-    if(valid){params.set('qty',q);params.set('bale',arrangement)}
-    const link=byId('o-'+code+'q');link.href='company.html?'+params+'#enquiry';link.hidden=!valid;
-  }
-  byId('o-diff').textContent=valid?'Afghan adds '+fmt(q*200/1000)+' kg of net blanket weight.':'';
-}
-if(byId('calc')){
-  byId('calc').hidden=false;byId('nojs').hidden=true;
-  byId('calc').addEventListener('input',renderCalculator);
-  byId('calc').addEventListener('submit',e=>e.preventDefault());renderCalculator();
-}
 const rfq=byId('rfq');
 if(rfq){
   const params=new URLSearchParams(location.search);
@@ -109,7 +66,7 @@ if(rfq){
     const body=[...fields].filter(([,value])=>value.trim()).map(([key,value])=>key+': '+value).join('\n');
     const what=byId('f-product').value.trim()||byId('f-family').value; // family is optional, so the subject may have neither
     const subject='Bulk enquiry'+(what?': '+what:'');
-    location.href='mailto:info@aswm.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    location.href='mailto:info@hansablankets.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
   });
 }
 

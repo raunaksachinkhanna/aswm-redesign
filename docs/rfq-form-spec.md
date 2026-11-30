@@ -1,15 +1,15 @@
 # RFQ form specification
 
-Location: `company.html#enquiry`. Linked from every page header ("Request quotation or samples"), every product row ("Enquire"), and the relief order calculator.
+Location: `company.html#enquiry`. Linked from every page header ("Request quotation or samples"), every product row ("Enquire").
 
 ## Behaviour
 
 | Situation | What happens |
 |---|---|
-| Submitting | The script checks the five required fields (organisation, contact name, email, phone, quantity). If any fail, the `#errors` summary appears and takes focus, with one link per problem that moves focus to the field, and a text message under each invalid field (`aria-invalid` set). Typed values are kept. When all pass, the script opens a `mailto:info@aswm.com` draft with one `Label: value` line per filled field. |
+| Submitting | The script checks the five required fields (organisation, contact name, email, phone, quantity). If any fail, the `#errors` summary appears and takes focus, with one link per problem that moves focus to the field, and a text message under each invalid field (`aria-invalid` set). Typed values are kept. When all pass, the script opens a `mailto:info@hansablankets.com` draft with one `Label: value` line per filled field. |
 | Reviewing | "Review enquiry text" opens a live preview of the email body, with a Copy enquiry button. |
-| JavaScript off | The browser checks required fields and the quantity pattern with its own messages. The form posts to `mailto:info@aswm.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
-| Arriving from a product link | `?family=`, `&product=`, `&qty=` and `&bale=` in the URL prefill those fields. The calculator builds these links from the buyer's quantity and bale choice. |
+| JavaScript off | The browser checks required fields and the quantity pattern with its own messages. The form posts to `mailto:info@hansablankets.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
+| Arriving from a product link | `?family=`, `&product=`, `&qty=` and `&bale=` in the URL prefill those fields. |
 | Sending | Nothing is sent by the website. The buyer reviews and sends from their own email app. |
 
 To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own handler), change the form `action` and `method` and remove the `mailto` block in `assets/site.js`. Keep the field names.

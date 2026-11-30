@@ -54,7 +54,7 @@ test('checkRef resolves files and #fragments', () => {
   assert.equal(checkRef('index.html', '#main', files, ids), null);
   assert.equal(checkRef('index.html', '#top', files, ids), null);
   assert.equal(checkRef('docs/x.html', '../assets/a.css', files, ids), null);
-  assert.equal(checkRef('index.html', 'mailto:info@aswm.com', files, ids), null);
+  assert.equal(checkRef('index.html', 'mailto:info@hansablankets.com', files, ids), null);
   assert.equal(checkRef('index.html', 'https://aswm.com/x', files, ids), null);
   assert.match(checkRef('index.html', 'company.html#nope', files, ids), /missing #nope/);
   assert.match(checkRef('index.html', '#nope', files, ids), /missing #nope in index.html/);

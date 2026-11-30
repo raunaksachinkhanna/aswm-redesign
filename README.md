@@ -10,7 +10,7 @@ Unofficial concept redesign of the Amritsar Swadeshi Woollen Mills website ([asw
 | File | Page |
 |---|---|
 | `index.html` | Home: product families, a relief spec example, enquiry route |
-| `blankets.html` | Relief blankets (Calamity vs Afghan + order calculator), army/police and hotel/hospital blankets |
+| `blankets.html` | Relief, army/police and hotel/hospital blankets |
 | `blankets.html` | Traditional and lifestyle blankets |
 | `fabrics.html` | Woollen fabric and yarn |
 | `company.html` | History, inside the mill, company facts, enquiry form, contact |
@@ -28,8 +28,7 @@ Works on GitHub Pages or any static host as-is.
 
 ## How it works
 
-- The relief page estimates net blanket weight and bale groupings, with a choice for leftover pieces (separate smaller bale, or added to the last bale).
-- "Enquire" links and the calculator carry the model, quantity and packing into the enquiry form.
+- "Enquire" links carry the family and model into the enquiry form.
 - "Open email draft" opens the visitor's own email app. Nothing is sent or stored by the site, and it does not place an order.
 - Navigation, product information and the form work without JavaScript.
 
@@ -54,7 +53,7 @@ Screenshots are not committed. Every CI run renders every page at 1440, 720, 390
 
 ```
 node scripts/check.mjs   # size budgets, links and #fragments, img sizes, banned words, em dashes
-node --test              # unit tests (calculator, check helpers)
+node --test              # unit tests (quantity parser, check helpers, model pages)
 ```
 
 Browser QA needs Playwright, installed outside the repo (see the top of `scripts/qa.mjs`):
