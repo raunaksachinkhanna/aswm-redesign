@@ -32,11 +32,11 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 - Progressive enhancement: navigation, product data and the form must work without JavaScript.
 
 ## Storage rules
-- Budgets (enforced by `scripts/check.mjs`): working tree under 1.5 MB; image 120 KB; hero 80 KB;
+- Budgets (enforced by `scripts/check.mjs`): working tree under 1.6 MB (raised from 1.5 MB by the owner, 1 Dec 2026, for the founder's citation); image 120 KB; hero 80 KB;
   HTML 25 KB; CSS 12 KB (raised from 10 KB by the owner, for dark mode and motion); JS 10 KB; PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
   gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
-  aswm.com), because AVIF copies would break the 1.5 MB budget.
+  aswm.com), because AVIF copies would break the working tree budget.
   Encode AVIF with sharp or avifenc, never macOS `sips`: Firefox cannot decode `sips` AVIF files.
 - Never commit screenshots, reports, node_modules or unneeded lockfiles. Screenshots are CI artifacts (7 days).
   Reports go to the job summary or the single pinned "Weekly site audit" issue.
