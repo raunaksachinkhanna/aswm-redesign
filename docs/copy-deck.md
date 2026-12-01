@@ -83,4 +83,4 @@ All model names, compositions, sizes, weights and colours on the product pages a
 **Logo:** the Hansa swan mark in the header is Verified as ASWM's: aswm.com shows a "Hansa Regd." logo on every page (checked 28 Nov 2026). `assets/img/hansa.svg` was converted from ASWM's Illustrator file (`final logo.eps`, 2019) by reading its path data, recoloured to the site ink, with 1px rings so they stay visible at header size. Keep the EPS in `/source-images/` (gitignored).
 
 
-The four photographs (loom, relief stack, institutional blankets, yarn cones) are illustrative images from the design concept, not photographs of ASWM. The hero caption says so. Replace them with ASWM's own photographs before launch.
+The four photographs (loom, relief stack, institutional blankets, yarn cones) are illustrative images from the design concept, not photographs of ASWM. At the owner's request (30 Nov 2026) the home page no longer carries an "illustrative" note under the product families. Replace them with ASWM's own photographs before launch.
