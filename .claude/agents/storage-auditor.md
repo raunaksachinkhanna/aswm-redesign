@@ -30,4 +30,4 @@ Do not suggest rewriting git history; if history is the main cost, explain the t
 
 End with a short report:
 - Findings ranked by bytes saved. Each: file:line (or path), current size, budget, proposed action, expected saving.
-- Totals: working tree, .git, and headroom against the 1.5 MB budget.
+- Totals: working tree, .git, and headroom against the 1.6 MB budget.
