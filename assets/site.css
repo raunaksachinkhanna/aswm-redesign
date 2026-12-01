@@ -80,7 +80,7 @@ table{border-collapse:collapse;width:100%;font-size:.96rem;border-top:2px solid 
 th,td{padding:.85rem 1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--ru)}
 thead th{font-size:.84rem;font-weight:600;border-bottom-color:var(--ink)}
 th{font-weight:500}
-.spec tbody th{width:42%}
+.spec tbody th{width:42%}.spec.years th{width:9rem}
 .table-wrap{overflow:auto}
 .table-wrap table{min-width:36rem}
 .table-wrap tbody tr:hover{background:var(--tn)}
