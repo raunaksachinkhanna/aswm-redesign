@@ -157,6 +157,8 @@ function modelPage(model, family, siblings, {header, footer}, photos = [], pdf =
   const rows = specRows(model);
   const calculated = rows.some(([, v]) => v.includes('(calculated)'));
   const summary = model.fields.map(([, v]) => v).join(', ');
+  // The first three published fields (composition, size or width, weight) as one line under the name.
+  const keys = model.fields.filter(([l]) => l !== 'Colour').slice(0, 3).map(([, v]) => v).join(' · ');
   // Use the table's own quotation link; tables without one (fabric, yarn) get a link prefilled with family and product.
   if (!model.enquiry && !family.enquiry) throw new Error(`#${family.table}: "${model.name}" has no quotation link and the family has no enquiry name`);
   const href = model.enquiry ?? esc(`company.html?${new URLSearchParams({family: family.enquiry, product: model.name}).toString().replace(/\+/g, '%20')}#enquiry`);
@@ -189,18 +191,23 @@ ${MARKER}
 ${header}
 <main id="main">
 <div class="wrap">
-<section class="page-head">
+<section class="page-head${gallery ? ' split' : ''}">
+<div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../${family.page}#${family.section}">${esc(family.title)}</a></nav>
 <h1>${esc(model.name)}</h1>
-</section>
-<section class="section split${gallery ? ' model' : ''}" aria-labelledby="spec-h">
-${gallery}<div>
+<p class="keys">${esc(keys)}</p>
+<div class="actions"><a class="btn" href="${enquiry}">Request a quotation<span class="sr"> for ${esc(model.name)}</span></a>${pdf ? `<a href="../${pdf.path}">Download specification (PDF, ${Math.max(1, Math.ceil(pdf.bytes / 1024))} KB)</a>` : ''}</div>
+</div>
+${gallery}</section>
+<section class="section split" aria-labelledby="spec-h">
+<div>
 <h2 id="spec-h">Specifications</h2>
 <table class="spec"><tbody>
 ${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
 </tbody></table>
-${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}${pdf ? `<p><a href="../${pdf.path}">Download specification (PDF, ${Math.max(1, Math.ceil(pdf.bytes / 1024))} KB)</a></p>\n` : ''}
-${gallery ? '' : '</div>\n<div>\n'}<h2 id="enq-h">Request a quotation</h2>
+${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}</div>
+<div>
+<h2 id="enq-h">Request a quotation</h2>
 <p>Tell us the quantity, destination and any packing or marking needs. Ask us for samples, packing details and lead times.</p>
 <p><a class="btn" href="${enquiry}">Request a quotation for ${esc(model.name)}</a></p>
 </div>
