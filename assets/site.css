@@ -133,6 +133,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .video-link:hover .play{scale:1.1}
 .crumbs{font-size:.92rem;margin-bottom:.8rem}
 .model-photo img{display:block;width:100%;max-width:440px;height:auto;background:var(--sf);outline:1px solid var(--ru);outline-offset:8px}
+.estimate{max-width:26rem;margin:0 0 1.2rem}.estimate output{display:block;min-height:1lh;margin-top:.5rem;font-weight:500}
 .model-more{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:.6rem;margin-top:1.4rem;max-width:440px}
 .siblings{display:flex;flex-wrap:wrap;gap:.6rem;list-style:none;padding:0;margin:0 0 1.6rem}
 .siblings a{display:block;padding:.55rem 1rem;text-decoration:none;background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-5px;transition:background-color .2s,color .2s}
@@ -151,7 +152,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .page-head .btn{background:var(--bi);color:var(--bd);outline-color:#1a214266}
 .page-head .btn:hover{background:var(--md);color:#fff}
 .page-head figure{margin:0;justify-self:end;width:100%;max-width:440px}
-.page-head .model-photo img{display:block;width:100%;height:auto;outline:1px dashed var(--bm);outline-offset:-9px}
+.page-head .model-photo img{outline:1px dashed var(--bm);outline-offset:-9px}
 .keys{font:italic 400 clamp(1.2rem,1.8vw,1.5rem)/1.4 var(--se);color:var(--bm);max-width:48ch}
 /* Home: the specification example as a sheet, the closing quotation band in madder */
 .sheet{background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-9px;padding:1.6rem 1.8rem 1.2rem;box-shadow:0 30px 50px -40px #1a214266}

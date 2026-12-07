@@ -35,6 +35,7 @@ Status key:
 | Acrylic mink plant Swadeshi Koreatex, set up 1998 | Not on the site | profile.html. Owner (28 Nov 2026): it is no longer a plant and mink blankets are no longer offered, so the 1998 history entry was removed too |
 | Recycle stage (Inside the mill): "Regenerated wool and regenerated acrylic fibres go into our yarn and fabric blends, alongside virgin wool." | Owner instruction; wording Verified | Stage added at the owner's request (28 Nov 2026). Wording uses only yarn.html (regenerated wool and regenerated acrylic) and fabrics.html (blends of virgin and regenerated wools). Confirm whether ASWM regenerates fibre in-house before saying more |
 | Spinning units at Amritsar, Sonepat, Permanallur; dyeing, blending, carding, ring spinning | Verified | infrastructure.html |
+| Home facts strip: "Integrated unit: Every process on one campus, Majitha Road" | Owner instruction (1 Dec 2026) | Same source as the Majitha Road row above |
 | Spinning units: Amritsar and Sonepat only | Owner instruction (28 Nov 2026) | infrastructure.html also lists Permanallur; the owner asked for it to be removed from the site (homepage strip and company.html#mill) |
 | Enquiry email: info@hansablankets.com (form, footers, spec sheets) | Owner instruction (30 Nov 2026) | Replaces info@aswm.com, the address on aswm.com |
 | Somet dobby and jacquard rapier looms; Cimmco and Textima dobby powerlooms; warping at all units | Verified | infrastructure.html |
@@ -74,6 +75,7 @@ All model names, compositions, sizes, weights and colours on the product pages a
 |---|---|
 | Relief GSM: approx. 433 and 500 g/m² | Calculated (weight ÷ 3 m² nominal size) |
 | Order calculator weights and bale counts | Calculated estimates, labelled as such; bale size is the buyer's input, not a packing spec |
+| Net order weight on blanket model pages ("Net weight approx. 7,500 kg (calculated from 1,500 g per blanket, before packing)") | Calculated: quantity x published weight per blanket. Not shown for models with two published weights |
 | Product codes, tolerances, construction, packing, bale data, marking, tests, MOQ, lead time, Incoterm, port, sample policy | Client confirmation required |
 | Acrylic mink blankets | Removed from the site at the owner's request (28 Nov 2026), with the design code list. Rows below are kept for reference |
 | Mink composition percentage and weights | Client confirmation required |

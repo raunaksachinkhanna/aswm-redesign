@@ -12,7 +12,14 @@ function parseQuantity(str,gramsPerPiece=1500){
   const n=Number(digits);
   return Number.isSafeInteger(n)&&Number.isSafeInteger(n*gramsPerPiece)?n:null;
 }
-if(typeof module!=='undefined')module.exports={parseQuantity};
+// n = quantity length, as parseQuantity. Time O(n), auxiliary space O(n). Net weight in kg from the published weight
+// per piece, before packing. Trade-off: rejects a missing or non-integer gram weight rather than guessing one.
+function netWeightKg(qty,grams){
+  if(!Number.isSafeInteger(grams)||grams<1)return null;
+  const n=parseQuantity(qty,grams);
+  return n===null?null:n*grams/1000;
+}
+if(typeof module!=='undefined')module.exports={parseQuantity,netWeightKg};
 if(typeof document!=='undefined'){
 const byId=id=>document.getElementById(id);
 const rfq=byId('rfq');
@@ -88,6 +95,26 @@ if(rfq){
   const refresh=()=>{byId('summary').textContent=draft();byId('copy-state').textContent=''};
   rfq.addEventListener('input',refresh);refresh();byId('preview').hidden=false;
   byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft());byId('copy-state').textContent=' Copied.'}catch{const range=document.createRange();range.selectNodeContents(byId('summary'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);byId('copy-state').textContent=' Text selected. Use your device’s copy command.'}};
+}
+// n = spec rows (under 10) once, then quantity length per keystroke. Time O(rows) on load, O(n) per input, auxiliary
+// space O(n). Blanket model pages: estimates net order weight from the "Weight per blanket" row and carries the
+// quantity into the quotation link. Rows with two weights ("2,300 g or 2,400 g") get no estimate rather than a guess.
+// Without JavaScript the page is unchanged.
+const quote=document.querySelector('.model a.btn[href*="#enquiry"]');
+const row=[...document.querySelectorAll('.model .spec th')].find(th=>th.textContent==='Weight per blanket');
+const per=/^(\d{1,3}(?:,\d{3})*) g$/.exec(row?row.nextElementSibling.textContent.trim():'');
+if(quote&&per){
+  const grams=Number(per[1].replace(/,/g,'')),base=quote.href,box=document.createElement('div');
+  box.className='estimate';
+  box.innerHTML='<label for="est">Estimate order weight: quantity in pieces<input id="est" inputmode="numeric" autocomplete="off" placeholder="for example 5,000"></label><output for="est" aria-live="polite"></output>';
+  const out=box.querySelector('output');
+  box.querySelector('input').addEventListener('input',event=>{
+    const v=event.target.value.trim(),kg=netWeightKg(v,grams),url=new URL(base);
+    if(kg!==null)url.searchParams.set('qty',String(parseQuantity(v,grams)));
+    quote.href=url.href;
+    out.textContent=kg!==null?'Net weight approx. '+kg.toLocaleString('en-GB',{maximumFractionDigits:1})+' kg (calculated from '+per[1]+' g per blanket, before packing).':v?'Enter a whole number of pieces, for example 5000.':'';
+  });
+  quote.parentElement.before(box);
 }
 // n = 1 click. Time O(1), auxiliary space O(1). Light and dark switch. The dark palette is assets/dark.css, linked for
 // prefers-color-scheme: dark; choosing sets that link's media to all or not all and remembers it (a snippet in each

@@ -29,7 +29,12 @@ Added on the `portfolio-polish` branch (7 Dec 2026):
 15. Blanket, fabric and yarn tables show each model's photograph as a swatch beside its name, written by `scripts/build-model-pages.mjs`. The swatches reuse the 440 px product photos (lazy-loaded) rather than committed thumbnails, which would cost about 50 KB of the working tree budget.
 16. A case study page (`case-study.html`), linked from every footer.
 
+Added on the `order-weight-estimate` branch (7 Dec 2026):
+
+17. The home page promised a net weight calculator that the site did not have. Blanket model pages now estimate net order weight and pass the quantity to the enquiry form (JavaScript only; without it the page is unchanged).
+
 ## Gaps against the brief
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.
+- `docs/rfq-form-spec.md` says every page header links to the form. The headers do not; adding the link to every page needs about 3.5 KB of the working tree budget.

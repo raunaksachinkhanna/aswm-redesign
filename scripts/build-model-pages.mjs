@@ -204,7 +204,7 @@ ${header}
 <div class="actions"><a class="btn" href="${enquiry}">Request a quotation<span class="sr"> for ${esc(model.name)}</span></a>${pdf ? `<a href="../${pdf.path}">Download specification (PDF, ${Math.max(1, Math.ceil(pdf.bytes / 1024))} KB)</a>` : ''}</div>
 </div>
 ${gallery}</section>
-<section class="section split" aria-labelledby="spec-h">
+<section class="section split model" aria-labelledby="spec-h">
 <div>
 <h2 id="spec-h">Specifications</h2>
 <table class="spec"><tbody>
