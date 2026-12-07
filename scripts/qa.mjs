@@ -17,7 +17,7 @@ import {extname, join, normalize, resolve, sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const PAGES = ['index.html', 'blankets.html', 'fabrics.html', 'yarn.html', 'company.html',
+const PAGES = ['index.html', 'blankets.html', 'fabrics.html', 'yarn.html', 'company.html', 'case-study.html',
   ...readdirSync(join(ROOT, 'models')).filter(f => f.endsWith('.html')).sort().map(f => 'models/' + f)];
 const WIDTHS = [1440, 720, 390, 320];
 const MOBILE = 760; // matches the CSS breakpoint

@@ -4,7 +4,7 @@ Unofficial concept redesign of aswm.com (Amritsar Swadeshi Textile Corporation P
 blankets, woollen fabric and yarn). Portfolio piece, not affiliated with ASWM. Audience: institutional,
 humanitarian, government, NGO and export buyers ordering in bulk. Goal: qualified bulk enquiries. Design: minimal.
 
-Static site, no build step: `index.html`, `blankets.html`, `blankets.html`, `fabrics.html`,
+Static site, no build step: `index.html`, `blankets.html`, `fabrics.html`, `yarn.html`,
 `company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. `models/*.html` are generated from the
 product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet each in `assets/specs/`: edit the tables,
   then rebuild; never edit model pages or spec sheets by hand. Docs in `docs/` (claims register:
@@ -19,7 +19,8 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 - Write to `docs/writing-guide.md`: Indian (British) English, "quotation" not "quote", standard labels and units.
 - Keep the look ("Warp & Weft", owner's request, 29 Nov 2026): system serif headings (Iowan, Palatino, Georgia) and
   system sans body, no web fonts; raw-wool cream #f2ebdf, indigo ink #1a2142, madder #a3271c; woven background,
-  dashed "stitch" outlines, arch hero, product rail. Spec sheets use the same palette. Dark palette in
+  dashed "stitch" outlines, arch hero, product rail, selvedge stripe (madder, cream, madder) on coloured bands,
+  indigo page heads, a madder quotation band, and ASWM product photos as square swatches. Spec sheets use the same palette. Dark palette in
   `assets/dark.css` (light/dark switch in the header), motion in `assets/motion.css` (off under reduced motion).
 
 ## Engineering standards
@@ -33,10 +34,11 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 
 ## Storage rules
 - Budgets (enforced by `scripts/check.mjs`): working tree under 1.6 MB (raised from 1.5 MB by the owner, 1 Dec 2026, for the founder's citation); image 120 KB; hero 80 KB;
-  HTML 25 KB; CSS 12 KB (raised from 10 KB by the owner, for dark mode and motion); JS 10 KB; PDF 100 KB.
+  HTML 25 KB; CSS 16 KB (raised from 10 KB by the owner for dark mode and motion, then from 12 KB for the selvedge redesign, 7 Dec 2026); JS 10 KB; PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
   gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
-  aswm.com), because AVIF copies would break the working tree budget.
+  aswm.com), because AVIF copies would break the working tree budget. Never commit an AVIF larger than its WebP:
+  browsers prefer AVIF, so a larger one costs visitors bytes (the founder's citation is WebP only for this reason).
   Encode AVIF with sharp or avifenc, never macOS `sips`: Firefox cannot decode `sips` AVIF files.
 - Never commit screenshots, reports, node_modules or unneeded lockfiles. Screenshots are CI artifacts (7 days).
   Reports go to the job summary or the single pinned "Weekly site audit" issue.
