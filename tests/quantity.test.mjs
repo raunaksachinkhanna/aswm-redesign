@@ -33,3 +33,19 @@ test('parseQuantity keeps quantity x 1,500 g a safe integer', () => {
   assert.equal(parseQuantity('9'.repeat(10000)), null); // long input is rejected before the regex runs
   assert.equal(parseQuantity('10', 1e15), null); // custom unit weight that overflows
 });
+
+const {netWeightKg} = createRequire(import.meta.url)('../assets/site.js');
+
+test('netWeightKg converts pieces and grams per piece to kg', () => {
+  assert.equal(netWeightKg('1', 1500), 1.5);
+  assert.equal(netWeightKg('5,000', 1500), 7500);
+  assert.equal(netWeightKg('10,00,000', 2300), 2300000);
+  const max = Math.floor(Number.MAX_SAFE_INTEGER / 1500);
+  assert.equal(netWeightKg(String(max), 1500), max * 1.5);
+});
+
+test('netWeightKg rejects bad quantities, bad weights and overflow', () => {
+  for (const [qty, g] of [['', 1500], ['1.5', 1500], ['0', 1500], ['5000', 0], ['5000', -1], ['5000', 1.5], ['5000', NaN], ['5000', undefined], [String(Number.MAX_SAFE_INTEGER), 1500]]) {
+    assert.equal(netWeightKg(qty, g), null, `expected ${qty} x ${g} to be rejected`);
+  }
+});

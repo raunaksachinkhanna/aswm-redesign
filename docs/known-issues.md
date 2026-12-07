@@ -16,7 +16,10 @@ Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` 
 8. Every product has a one-page specification sheet in the relief format, written by `scripts/build-model-pages.mjs` from the product tables (`assets/specs/`, plus the relief comparison sheet). Packing, testing and commercial rows appear once ASWM confirms them.
 9. The homepage hero has the specification download, and a strip of three verified company facts follows it.
 
+10. The home page promised a net weight calculator that the site did not have. Blanket model pages now estimate net order weight and pass the quantity to the enquiry form (JavaScript only; without it the page is unchanged).
+
 ## Gaps against the brief
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.
+- `docs/rfq-form-spec.md` says every page header links to the form. The headers do not; adding the link to every page needs about 3.5 KB of the working tree budget.
