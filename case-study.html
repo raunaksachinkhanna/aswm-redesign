@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case study: redesigning aswm.com · ASWM concept</title>
+<meta name="description" content="How and why aswm.com was redesigned for bulk buyers: specifications first, claims that can be checked, and a quotation route that carries the model.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/hansa.svg">
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/dark.css" media="(prefers-color-scheme: dark)" id="dark">
+<script src="assets/theme.js"></script>
+<link rel="stylesheet" href="assets/motion.css" media="(prefers-reduced-motion: no-preference)">
+
+<script src="assets/site.js" defer></script></head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head"><div class="wrap">
+<a class="brand" href="index.html"><img src="assets/img/hansa.svg" alt="Hansa" width="49" height="64"><span>Amritsar Swadeshi <span class="accent">Textile Corporation</span></span></a>
+<nav class="nav" aria-label="Main"><a href="blankets.html">Blankets</a><a href="fabrics.html">Fabrics</a><a href="yarn.html">Yarn</a><a href="company.html">Company &amp; contact</a></nav>
+</div></header>
+<main id="main">
+<div class="wrap">
+<section class="page-head split">
+<div>
+<p class="kicker">Case study</p>
+<h1>Redesigning aswm.com</h1>
+<p class="lede">An unofficial concept redesign for an Amritsar blanket, fabric and yarn mill founded in 1957. Built for procurement buyers who order in bulk.</p>
+<div class="actions"><a class="btn" href="index.html">View the redesigned site</a><a href="https://github.com/raunaksachinkhanna/aswm-redesign">Source code on GitHub</a></div>
+</div>
+<table class="spec"><caption class="sr">Project summary</caption><tbody>
+<tr><th scope="row">Type</th><td>Portfolio concept, not affiliated with ASWM</td></tr>
+<tr><th scope="row">Scope</th><td>Audit, content, design and code</td></tr>
+<tr><th scope="row">Readers</th><td>Institutional, humanitarian, government, NGO and export buyers</td></tr>
+<tr><th scope="row">Goal</th><td>Qualified bulk enquiries: quotations, samples, specifications</td></tr>
+<tr><th scope="row">Built with</th><td>HTML, CSS and a little JavaScript. No framework, no build step</td></tr>
+</tbody></table>
+</section>
+
+<section class="section split split-wide" aria-labelledby="problem">
+<div class="section-head"><h2 id="problem">The problem</h2></div>
+<div>
+<p class="lede">The old site had about 20 pages built with layout tables. Products were split across a page per family, and the only route to a price was the contact page.</p>
+<p>Enquiries went through one long contact form. Several pages were written for search engines rather than buyers, the quality policy was generic and the ISO page was empty.</p>
+<p>Many claims could not be checked: size and ranking claims, undated export awards, a staff count and named military and aid-agency customers. Procurement teams check claims like these, and an unproven one costs trust.</p>
+</div>
+</section>
+
+<section class="section split split-wide" aria-labelledby="changes">
+<div class="section-head"><h2 id="changes">What I changed</h2></div>
+<div>
+<h3>Specifications first</h3>
+<p>Every model now sits in a table with the same columns: composition, size, weight and colour. Each model also gets its own page and a one-page PDF specification sheet. Both are generated from the same table, so they cannot disagree.</p>
+<h3>A quotation route that knows the product</h3>
+<p>Every "Request a quotation" link carries the family and model into the enquiry form. The form opens an email draft in the buyer's own email app, so the site stores nothing.</p>
+<h3>Only claims that can be checked</h3>
+<p>I kept a claims register: every fact on the site traces to aswm.com or to the owner, and calculated figures are labelled "(calculated)". Ten claims from the old site were removed, each with the reason recorded.</p>
+<h3>A look taken from the product</h3>
+<p>The palette comes from the mill's own materials: raw-wool cream, indigo and madder red. A selvedge stripe, like the border of a blanket, marks the coloured bands. ASWM's own product photographs appear as swatches, so colour comes from real blankets, fabric and yarn.</p>
+</div>
+</section>
+
+<section class="section split split-wide" aria-labelledby="numbers">
+<div class="section-head"><h2 id="numbers">Before and after</h2></div>
+<div class="table-wrap"><table class="spec"><caption class="sr">The old and new site compared</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Old site</th><th scope="col">Redesign</th></tr></thead><tbody>
+<tr><th scope="row">Pages</th><td>About 20, some written for search engines</td><td>5 pages and 42 generated model pages</td></tr>
+<tr><th scope="row">Asking for a price</th><td>One long contact form</td><td>Quotation link on every model, prefilled</td></tr>
+<tr><th scope="row">Certificates</th><td>An empty ISO page</td><td>Shown only once current ones are supplied</td></tr>
+<tr><th scope="row">Unsupported claims</th><td>Ten</td><td>None; each fact has a recorded source</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="section split split-wide" aria-labelledby="engineering">
+<div class="section-head"><h2 id="engineering">How it is built</h2></div>
+<div>
+<p>The site is plain HTML and CSS with no runtime dependencies. Every page works without JavaScript, follows the reader's light or dark setting, and stops moving under reduced motion.</p>
+<p>Size budgets are enforced on every change: 25 KB per page, 16 KB of CSS, 10 KB of JavaScript and 1.6 MB for the whole repository. One script checks the budgets, links, image sizes, banned words and punctuation. Unit tests cover the quantity parser, the checks and the model page generator.</p>
+<p>A browser test opens every page at four widths, with and without JavaScript, and checks for sideways scrolling, low contrast and keyboard order. It runs on every pull request.</p>
+</div>
+</section>
+
+<section class="section split split-wide" aria-labelledby="next">
+<div class="section-head"><h2 id="next">Still open</h2></div>
+<div>
+<p>Some details need ASWM before a real launch: current certificates, packing and bale sizes, minimum order quantities and lead times. The site leaves them out rather than guess. The illustrative family photographs should also be replaced with the mill's own.</p>
+<p><a href="https://github.com/raunaksachinkhanna/aswm-redesign/issues">Open issues on GitHub</a></p>
+</div>
+</section>
+</div>
+</main>
+<footer class="site-foot"><p class="wrap concept"><a href="case-study.html">Independent portfolio concept: read the case study</a></p><div class="wrap">
+<div><b>Amritsar Swadeshi Textile Corporation Pvt. Ltd.</b><br>Amritsar, Punjab, India</div>
+<div><a href="mailto:info@hansablankets.com">info@hansablankets.com</a><br><a href="tel:+919216014406">+91 92160 14406</a> · <a href="tel:+918283033162">+91 82830 33162</a></div>
+<div><a href="company.html#enquiry">Request a quotation</a><br><a href="assets/aswm-relief-blanket-specifications.pdf">Download relief blanket specification (PDF, 6 KB)</a></div>
+</div></footer>
+</body>
+</html>

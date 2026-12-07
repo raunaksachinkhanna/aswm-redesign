@@ -54,6 +54,13 @@ test('parseTable reads row and column tables and fails loudly on a bad one', () 
   assert.deepEqual(c.models.map(m => [m.name, m.fields]), [['X', [['Colour', 'Grey'], ['Weight per blanket', '1 g']]], ['Y', [['Colour', 'Grey'], ['Weight per blanket', '2 g']]]]);
   assert.throws(() => parseTable(cols.replace('<td>2 g</td>', ''), {table: 'c', layout: 'columns'}), /has 1 cells for 2 models/);
   assert.throws(() => parseTable('<table id="e"><tbody></tbody></table>', {table: 'e'}), /no models found/);
+  // Swatches: a photo goes inside the link, decorative; no photo, no image; reparsing keeps the name and one image.
+  const photo = slug => slug === 'a-and-b' ? {file: 'a-and-b.webp', width: 440, height: 352} : null;
+  const sw = parseTable(rows, {table: 't'}, photo);
+  assert.match(sw.linked, /<a href="models\/a-and-b\.html"><img src="assets\/img\/models\/a-and-b\.webp" width="440" height="352" alt="" loading="lazy" decoding="async">A &amp; B<\/a>/);
+  const again = parseTable(sw.linked, {table: 't'}, photo);
+  assert.equal(again.models[0].name, sw.models[0].name);
+  assert.equal((again.linked.match(/<img /g) ?? []).length, (sw.linked.match(/<img /g) ?? []).length);
   assert.equal(FAMILIES.length, 7);
   const dollar = parseTable(rows.replace('A &amp; B', () => 'Rug $&amp; Co'), {table: 't'});
   assert.match(dollar.linked, />Rug \$&amp; Co<\/a>/); // linked text is literal; buildAll inserts it with a replacer function

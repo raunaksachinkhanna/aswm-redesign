@@ -89,3 +89,5 @@ All model names, compositions, sizes, weights and colours on the product pages a
 
 
 The four photographs (loom, relief stack, institutional blankets, yarn cones) are illustrative images from the design concept, not photographs of ASWM. At the owner's request (30 Nov 2026) the home page no longer carries an "illustrative" note under the product families. Replace them with ASWM's own photographs before launch.
+
+**Case study page:** `case-study.html` is written in the designer's voice about the redesign, not as ASWM copy. Its statements about the old site come only from `docs/content-migration.md` and the "Removed from the old site" table above. It names no removed claim word for word, so banned words stay off the site.

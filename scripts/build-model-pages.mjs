@@ -80,7 +80,10 @@ function tableHtml(html, id) {
 
 // n = cells in the table. Time O(n), auxiliary space O(n).
 // Returns [{name, fields: [[label, value]], enquiry: href}] and the table with each model name linked.
-export function parseTable(table, family) {
+// photo(slug) returns the model's first photograph ({file, width, height}) or null. In row tables the link starts with
+// that photo as a swatch, decorative (alt=""), lazy-loaded; the name stays the link text. Trade-off: the swatch reuses
+// the 440 px product photo instead of a committed thumbnail, which costs visitors bytes on scroll but no repo budget.
+export function parseTable(table, family, photo = () => null) {
   const models = [];
   const headers = [...(/<thead>([\s\S]*?)<\/thead>/.exec(table)?.[1] ?? '').matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(m => text(m[1]));
   const label = family.layout === 'columns' ? 'Model' : headers[0];
@@ -107,7 +110,9 @@ export function parseTable(table, family) {
       const fields = [...rest.matchAll(/<td data-label="([^"]+)">([\s\S]*?)<\/td>/g)].map(m => [m[1], text(m[2])]);
       const enquiry = /<td>[\s\S]*?href="([^"]+)"/.exec(rest)?.[1] ?? null;
       models.push({name, label, fields, enquiry});
-      return `<tr><th scope="row">${link(name)}</th>${rest}</tr>`;
+      const p = photo((family.prefix ?? '') + slugify(name));
+      const swatch = p ? `<img src="${PHOTOS}/${p.file}" width="${p.width}" height="${p.height}" alt="" loading="lazy" decoding="async">` : '';
+      return `<tr><th scope="row">${link(name).replace('">', '">' + swatch)}</th>${rest}</tr>`;
     });
   }
   if (!models.length) throw new Error(`#${family.table}: no models found`);
@@ -234,7 +239,7 @@ export function buildAll(root) {
     if (!pages.has(family.page)) pages.set(family.page, readFileSync(join(root, family.page), 'utf8'));
     const html = pages.get(family.page);
     const table = tableHtml(html, family.table);
-    const {models, linked} = parseTable(table, family);
+    const {models, linked} = parseTable(table, family, slug => photosFor(root, slug)[0] ?? null);
     pages.set(family.page, html.replace(table, () => linked)); // a function, so $& or $' in a model name stays literal
     if (family.table === 't-relief') out.set('assets/aswm-relief-blanket-specifications.pdf', familyPdf(models, family, root));
     const parts = chrome(html);
