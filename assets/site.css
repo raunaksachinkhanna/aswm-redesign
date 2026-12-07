@@ -33,7 +33,7 @@ p{text-wrap:pretty}
 .btn,#copy{display:inline-flex;background:var(--ink);color:var(--on);padding:.95rem 1.5rem;border:0;font:600 .95rem/1.3 inherit;text-decoration:none;cursor:pointer;outline:1px dashed color-mix(in srgb,var(--on) 55%,#0000);outline-offset:-5px;transition:background-color .2s,transform .2s var(--e)}
 .btn:hover,#copy:hover{background:var(--ac);color:#fff}
 .btn:active{transform:scale(.97)}
-.kicker,.go,.req,.result{color:var(--ac)}
+.kicker,.go,.req{color:var(--ac)}
 .kicker,.go{font-size:.9rem;font-weight:600;letter-spacing:.02em}
 .kicker::before{content:"";display:inline-block;width:2.2rem;height:1px;margin-right:.7rem;vertical-align:middle;background:currentColor}
 .go::after{content:" →"}
@@ -56,7 +56,11 @@ figcaption{margin-top:.7rem;font-style:italic;font-family:var(--se);font-size:1r
 .hero figure,.video,.model-photo{margin:0}
 .hero picture{display:block;overflow:hidden;border-radius:50% 50% 0 0/38% 38% 0 0;padding-bottom:9px;background:linear-gradient(0deg,var(--sv),#0000 9px)}
 .hero img{display:block;width:100%;height:auto;aspect-ratio:.95;object-fit:cover}
-.facts-strip{padding:0 0 3rem;border-bottom:1px solid var(--ru);overflow:hidden}
+.facts-strip{overflow:hidden;padding:3rem 0;color:var(--bi);background:var(--bd);border:0;border-image:linear-gradient(0deg,var(--sv),var(--bd) 9px) fill 0//0 100vmax}
+.facts-strip .trust>div{background:none;border:0;outline:0;padding:.4rem 0 .4rem 1.4rem;border-left:1px dashed var(--bm)}
+.facts-strip dd{font-size:clamp(1.5rem,2.4vw,2.1rem)}
+.facts-strip .small{margin:1.6rem 0 0}
+.facts-strip a::after{content:" →"}
 .trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:1rem;margin:0}
 .trust>div,.families>a,.stack tr{background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-8px}
 .trust>div{padding:1.6rem 1.8rem}
@@ -76,9 +80,6 @@ figcaption{margin-top:.7rem;font-style:italic;font-family:var(--se);font-size:1r
 .families h3{font-size:clamp(1.5rem,2vw,1.9rem);margin-bottom:.4rem}
 .families p{margin-block:0 1rem}
 .families .go{margin-top:auto}
-.families a.full{background:var(--bd);color:var(--bi);justify-content:end;padding-top:2rem;outline-color:var(--br)}
-.families a.full p,.families a.full .go{color:var(--bi)}
-.families a.full h3{font-size:clamp(1.9rem,2.6vw,2.6rem);font-style:italic}
 table{border-collapse:collapse;width:100%;font-size:.96rem;border-top:2px solid var(--ink)}
 th,td{padding:.85rem 1rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--ru)}
 thead th{font-size:.84rem;font-weight:600;border-bottom-color:var(--ink)}
@@ -87,8 +88,9 @@ th{font-weight:500}
 .table-wrap{overflow:auto}
 .table-wrap table{min-width:36rem}
 .table-wrap tbody tr:hover{background:var(--tn)}
+.stack tbody th a{display:flex;align-items:center;gap:.8rem}
+.stack th img{flex:none;width:56px;height:56px;object-fit:cover;outline:1px solid var(--ru);outline-offset:2px}
 td .btn{padding:.7rem 1rem}
-.result{font:400 1.5rem var(--se)}
 .form,.fields{gap:1.1rem 1.4rem;max-width:56rem}
 .fields{margin:1rem 0 1.4rem}
 .form label,.fields label{font-weight:500;font-size:.95rem}
@@ -142,15 +144,14 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 /* Coloured page heads: full-bleed indigo, a selvedge stripe along the foot, photo on the right */
 .page-head{position:relative;color:var(--bi);background:var(--bd);border:0;padding-bottom:clamp(4rem,8vw,7rem);border-image:linear-gradient(0deg,var(--sv),var(--bd) 9px) fill 0//0 100vmax}
 .page-head.split{align-items:end}
-.page-head .kicker,.page-head .crumbs a{color:var(--bm)}
-.page-head .lede{color:var(--bm)}
-.page-head a{color:var(--bi);text-decoration-color:var(--br)}
+.page-head .kicker,.page-head .crumbs a,.page-head .lede,.page-head tbody th,.facts-strip dt{color:var(--bm)}
+.page-head td{color:var(--bi)}.page-head table{border-color:var(--bm)}.page-head th,.page-head td{border-color:var(--br)}
+.page-head a,.facts-strip a{color:var(--bi);text-decoration-color:var(--br)}
 .page-head a:hover{text-decoration-color:var(--bi)}
 .page-head .btn{background:var(--bi);color:var(--bd);outline-color:#1a214266}
 .page-head .btn:hover{background:var(--md);color:#fff}
 .page-head figure{margin:0;justify-self:end;width:100%;max-width:440px}
-.page-head picture img,.page-head .model-photo img{display:block;width:100%;height:auto;outline:1px dashed var(--bm);outline-offset:-9px}
-.page-head figcaption{color:var(--bm)}
+.page-head .model-photo img{display:block;width:100%;height:auto;outline:1px dashed var(--bm);outline-offset:-9px}
 .keys{font:italic 400 clamp(1.2rem,1.8vw,1.5rem)/1.4 var(--se);color:var(--bm);max-width:48ch}
 /* Home: the specification example as a sheet, the closing quotation band in madder */
 .sheet{background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-9px;padding:1.6rem 1.8rem 1.2rem;box-shadow:0 30px 50px -40px #1a214266}
@@ -161,7 +162,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .cta .btn{background:#fbf2e8;color:#7c1d15;outline-color:#7c1d1566}
 .cta .btn:hover{background:var(--bd);color:#fff}
 /* Blanket tables share one column grid, so the five tables line up */
-@media(min-width:761px){.cols{table-layout:fixed}.cols tr>:nth-child(1){width:15%}.cols tr>:nth-child(2){width:23%}.cols tr>:nth-child(3),.cols tr>:nth-child(4){width:15%}.cols tr>:nth-child(5){width:18%}.cols tr>:nth-child(6){width:14%;text-align:right}}
+@media(min-width:761px){.cols{table-layout:fixed}.cols tr>*{vertical-align:middle}.cols tr>:nth-child(-n+2){width:20%}.cols tr>:nth-child(3),.cols tr>:nth-child(4){width:13%}.cols tr>:nth-child(5){width:18%}.cols tr>:nth-child(6){width:16%;text-align:right}}
 @media(max-width:1000px){.stages{--c:2}.site-head .nav{gap:1.2rem}.families{grid-auto-columns:minmax(270px,44%)}}
 @media(max-width:760px){
 html{scroll-padding-top:1rem}

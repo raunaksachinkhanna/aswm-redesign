@@ -24,6 +24,11 @@ Fixed on the `selvedge-redesign` branch (7 Dec 2026):
 13. The home product rail left an empty gap on wide screens. The cards now fill the row.
 14. The founder's citation AVIF (64 KB) was larger than its WebP (38 KB), and browsers download the AVIF. It is now WebP only.
 
+Added on the `portfolio-polish` branch (7 Dec 2026):
+
+15. Blanket, fabric and yarn tables show each model's photograph as a swatch beside its name, written by `scripts/build-model-pages.mjs`. The swatches reuse the 440 px product photos (lazy-loaded) rather than committed thumbnails, which would cost about 50 KB of the working tree budget.
+16. A case study page (`case-study.html`), linked from every footer.
+
 ## Gaps against the brief
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
