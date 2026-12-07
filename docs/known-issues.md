@@ -16,6 +16,14 @@ Fixed on the `agents-and-storage` branch, each with a check in `scripts/qa.mjs` 
 8. Every product has a one-page specification sheet in the relief format, written by `scripts/build-model-pages.mjs` from the product tables (`assets/specs/`, plus the relief comparison sheet). Packing, testing and commercial rows appear once ASWM confirms them.
 9. The homepage hero has the specification download, and a strip of three verified company facts follows it.
 
+Fixed on the `selvedge-redesign` branch (7 Dec 2026):
+
+10. The five blanket tables sized their columns separately, so they did not line up, and sizes and "Request a quotation" broke mid-value. They now share one column grid (`.cols`).
+11. Hotel and hospital blankets sat inside the army section with an inline-styled heading. Every blanket family is now its own section with the same heading rule.
+12. Model pages upscaled 440 px photos to 560 px and left a large empty head. The photo now sits in the page head at its own size, with the key specifications and the quotation button above the fold.
+13. The home product rail left an empty gap on wide screens. The cards now fill the row.
+14. The founder's citation AVIF (64 KB) was larger than its WebP (38 KB), and browsers download the AVIF. It is now WebP only.
+
 ## Gaps against the brief
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.

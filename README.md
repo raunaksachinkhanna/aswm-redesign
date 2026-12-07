@@ -10,9 +10,9 @@ Unofficial concept redesign of the Amritsar Swadeshi Woollen Mills website ([asw
 | File | Page |
 |---|---|
 | `index.html` | Home: product families, a relief spec example, enquiry route |
-| `blankets.html` | Relief, army/police and hotel/hospital blankets |
-| `blankets.html` | Traditional and lifestyle blankets |
-| `fabrics.html` | Woollen fabric and yarn |
+| `blankets.html` | Relief, army/police/railway, hotel/hospital, traditional and lifestyle blankets |
+| `yarn.html` | Woollen and blended yarn |
+| `fabrics.html` | Woollen fabric |
 | `company.html` | History, inside the mill, company facts, enquiry form, contact |
 | `models/*.html` | One page per model (specifications, quotation link, related models), generated from the product tables by `node scripts/build-model-pages.mjs` |
 

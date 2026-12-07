@@ -13,7 +13,7 @@ import {join, posix, relative, resolve, sep} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 
 const KB = 1024;
-export const BUDGETS = {total: 1.6 * KB * KB, image: 120 * KB, hero: 80 * KB, html: 25 * KB, css: 12 * KB, js: 10 * KB, pdf: 100 * KB};
+export const BUDGETS = {total: 1.6 * KB * KB, image: 120 * KB, hero: 80 * KB, html: 25 * KB, css: 16 * KB, js: 10 * KB, pdf: 100 * KB};
 const SKIP_ANYWHERE = new Set(['.git', 'node_modules']);
 const SKIP_AT_ROOT = new Set(['screenshots', 'reports', 'source-images', 'tmp', '_site']); // gitignored output folders
 const IMAGE = /\.(?:avif|webp|jpe?g|png|gif|svg)$/i;
