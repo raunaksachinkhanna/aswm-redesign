@@ -30,6 +30,8 @@ test('findBanned flags superlatives, and allows quoted text only when asked', ()
   assert.equal(findBanned('Watch Why Recycled Wool Is More Eco-Friendly').length, 0); // owner-approved heading only
   assert.equal(findBanned('Our blankets are eco-friendly').length, 1);
   assert.equal(findBanned('Why recycled wool is more eco-friendly, and sustainable').length, 1);
+  assert.equal(findBanned('Abwhy recycled wool is more eco-friendly').length, 1); // exempt only as whole words
+  assert.equal(findBanned('why recycled wool is more eco-friendly. Also eco-friendly').length, 1); // one exemption, not two
   assert.deepEqual(findBanned(''), []);
 });
 

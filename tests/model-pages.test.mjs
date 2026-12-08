@@ -3,7 +3,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
-import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER, pdfText, specPdf, specRows, sameFile, pdfContent} from '../scripts/build-model-pages.mjs';
+import {buildAll, slugify, areaWeight, parseTable, FAMILIES, MARKER, pdfText, specPdf, specRows, sameFile, pdfContent, familyPdf, listNames} from '../scripts/build-model-pages.mjs';
+import {weightRange, wrap} from '../scripts/spec-pdf.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
@@ -107,4 +108,51 @@ test('pdfContent ignores compression differences', () => {
   const pdf = specPdf({name: 'Z', label: 'Yarn', fields: []}, {title: 'T', source: 's.html'}, [['Yarn', 'Z']]);
   assert.ok(sameFile('a.pdf', pdf, pdf));
   assert.ok(!sameFile('a.pdf', pdf, specPdf({name: 'Q', label: 'Yarn', fields: []}, {title: 'T', source: 's.html'}, [['Yarn', 'Q']])));
+});
+
+// Family sheets (the relief comparison): any number of model columns since 8 Dec 2026.
+const relief = {title: 'Relief blankets', source: 'blankets.html'};
+const blanket = (name, weight) => ({name, label: 'Model', fields: [['Finished size', '150 × 200 cm'], ['Weight per blanket', weight]]});
+
+test('weightRange: range, equal weights, and values that are not grams', () => {
+  assert.equal(weightRange(['1,300 g', '2,000 g', '1,500 g']), '1,300 g to 2,000 g');
+  assert.equal(weightRange(['1,300 g', '1,300 g', '1,300 g', '1,300 g']), '1,300 g'); // not "1,300 g to 1,300 g"
+  assert.equal(weightRange(['1,300 g', 'To be confirmed', '', '2,000 g']), '1,300 g to 2,000 g');
+  assert.equal(weightRange(['950 g', '12000 g']), '950 g to 12,000 g');
+  assert.equal(weightRange(['1,300 g']), null); // one weight is not a range
+  assert.equal(weightRange([]), null);
+  assert.equal(weightRange(['1,30 g', '1.3 kg', '2,000g', ' 1,300 g']), null); // malformed or other units are ignored
+});
+
+test('listNames joins names in plain English', () => {
+  assert.equal(listNames([]), '');
+  assert.equal(listNames(['Calamity']), 'Calamity');
+  assert.equal(listNames(['Calamity', 'Afghan']), 'Calamity and Afghan');
+  assert.equal(listNames(['Calamity', 'Afghan', 'Galaxy', 'Rocky']), 'Calamity, Afghan, Galaxy and Rocky');
+});
+
+test('familyPdf: a weight tile per model only when all fit, otherwise one range tile', () => {
+  const two = pdfContent(familyPdf([blanket('A', '1,300 g'), blanket('B', '1,500 g')], relief)); // size tile + 2 weights
+  assert.match(two, /\(Finished size\) Tj/);
+  for (const n of ['A', 'B']) assert.match(two, new RegExp(`\\(${n}, weight per blanket\\) Tj`));
+  // Three models with a shared size: size + 3 weights would need 4 slots, so the range replaces the per-model tiles
+  // (before the fix, C's weight was silently dropped).
+  const three = pdfContent(familyPdf([blanket('A', '1,300 g'), blanket('B', '1,500 g'), blanket('C', '2,000 g')], relief));
+  assert.match(three, /\(1,300 g to 2,000 g\) Tj/);
+  assert.doesNotMatch(three, /, weight per blanket\) Tj/);
+  const four = pdfContent(familyPdf([blanket('A', '1,300 g'), blanket('B', '1,500 g'), blanket('C', '2,000 g'), blanket('D', '1,300 g')], relief));
+  assert.match(four, /\(A, B, C and D\) Tj/);
+  assert.match(four, /\(1,300 g to 2,000 g\) Tj/);
+  assert.doesNotMatch(four, /, weight per blanket\) Tj/);
+  for (const n of ['A', 'B', 'C', 'D']) assert.match(four, new RegExp(`\\(${n}\\) Tj`)); // every column has a header
+});
+
+test('familyPdf wraps a long model name inside its column instead of running into the next', () => {
+  const long = 'Classic Himgiri Ashoka Picnic Rug';
+  const pdf = pdfContent(familyPdf([blanket(long, '1,300 g'), blanket('B', '1,500 g'), blanket('C', '1,500 g'), blanket('D', '1,500 g')], relief));
+  const colW = (595 - 2 * 48 - 165) / 4 - 10; // A4 width, margins, label column: the same sums as specSheet
+  const lines = wrap(long, 9.5, colW, true);
+  assert.ok(lines.length > 1, 'the test name must be too long for one line');
+  assert.doesNotMatch(pdf, new RegExp(`\\(${long}\\) Tj`));
+  for (const l of lines) assert.match(pdf, new RegExp(`\\(${l}\\) Tj`));
 });

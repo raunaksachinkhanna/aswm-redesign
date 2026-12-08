@@ -85,7 +85,7 @@ for(const link of document.querySelectorAll('.video-link[data-video]')){
     event.preventDefault();
     const frame=document.createElement('iframe');
     frame.src='https://www.youtube-nocookie.com/embed/'+encodeURIComponent(link.dataset.video)+'?autoplay=1&rel=0';
-    frame.title=(link.closest('figure')?.querySelector('h3')?.textContent||'Video')+' (video)';
+    frame.title=(link.closest('figure')?.querySelector('h3')?.textContent.replace(/\s+/g,' ').trim()||'Video')+' (video)';
     frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
     frame.allowFullscreen=true;
     link.replaceWith(frame);frame.focus();

@@ -304,20 +304,28 @@ async function enquiryPrefill({page, origin}) {
   if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
 }
 
-// n = 1 video. Time O(1), auxiliary space O(1). The thumbnail shows and links to YouTube; a click swaps in the
-// no-cookie player. YouTube requests are blocked so the check never depends on the network.
+// n = videos on the company page. Time O(n), auxiliary space O(n). Every thumbnail shows and links to YouTube; clicking
+// each one swaps in the no-cookie player, named after its own heading so the frame titles are distinct.
+// YouTube requests are blocked so the check never depends on the network.
 async function videoThumbnail({page, origin}) {
   await page.route(/youtube/, route => route.abort());
   await page.goto(`${origin}/company.html#mill`);
-  const before = await page.evaluate(() => {
-    const a = document.querySelector('.video-link'), img = a?.querySelector('img');
-    return {href: a?.getAttribute('href'), shown: !!img && img.getClientRects().length > 0, name: a?.textContent.trim()};
+  const links = await page.evaluate(() => [...document.querySelectorAll('.video-link')].map(a => {
+    const img = a.querySelector('img');
+    return {href: a.getAttribute('href'), shown: !!img && img.getClientRects().length > 0, name: a.textContent.trim()};
+  }));
+  if (!links.length) fail('video', 'no video thumbnails on company.html');
+  links.forEach((v, i) => {
+    if (!v.href?.startsWith('https://www.youtube.com/watch?v=')) fail('video', `thumbnail ${i + 1} links to ${v.href}`);
+    if (!v.shown || !v.name) fail('video', `thumbnail ${i + 1} or its accessible name is missing`);
   });
-  if (!before.href?.startsWith('https://www.youtube.com/watch?v=')) fail('video', `thumbnail link is ${before.href}`);
-  if (!before.shown || !before.name) fail('video', 'thumbnail or its accessible name is missing');
-  await page.click('.video-link');
-  const src = await page.evaluate(() => document.querySelector('.video iframe')?.getAttribute('src'));
-  if (!src?.startsWith('https://www.youtube-nocookie.com/embed/')) fail('video', `click did not load the no-cookie player (${src})`);
+  // Each click replaces that link with a player, so the first remaining .video-link is always the next one.
+  for (let i = 0; i < links.length; i++) await page.click('.video-link');
+  const frames = await page.evaluate(() => [...document.querySelectorAll('.video iframe')].map(f => ({src: f.getAttribute('src'), title: f.title})));
+  if (frames.length !== links.length) fail('video', `${links.length} thumbnails but ${frames.length} players after clicking`);
+  for (const f of frames) if (!f.src?.startsWith('https://www.youtube-nocookie.com/embed/')) fail('video', `click did not load the no-cookie player (${f.src})`);
+  const titles = frames.map(f => f.title);
+  if (titles.some(t => !t || t === 'Video (video)') || new Set(titles).size !== titles.length) fail('video', `player titles must name each video: ${JSON.stringify(titles)}`);
 }
 
 // Dark theme (#15). n = sample pages x 2 widths. Time O(n x elements), auxiliary space O(failures).
