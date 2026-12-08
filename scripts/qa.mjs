@@ -347,6 +347,20 @@ async function darkMode({page, origin}) {
   }
 }
 
+// n = 1 page. Time O(1), auxiliary space O(1). With no saved choice, the theme button follows a device switch while
+// the page is open: it reports the theme on screen, and one press changes the theme.
+async function themeFollowsDevice({page, origin}) {
+  await page.emulateMedia({colorScheme: 'light'});
+  await page.goto(`${origin}/index.html`);
+  await page.emulateMedia({colorScheme: 'dark'});
+  // Wait for the state rather than reading at once: the media change event and the view transition are asynchronous.
+  const settles = (pressed, dark) => page.waitForFunction(([p, d]) => document.querySelector('.theme')?.getAttribute('aria-pressed') === p
+    && matchMedia(document.getElementById('dark').media).matches === d, [pressed, dark], {timeout: 2000}).then(() => true, () => false);
+  if (!await settles('true', true)) fail('theme', 'after a device switch to dark the button does not report dark');
+  await page.click('.theme');
+  if (!await settles('false', false)) fail('theme', 'one press after a device switch did not change the theme to light');
+}
+
 // Motion (#16). n = animated elements. Time O(n), auxiliary space O(1). Motion never hides content: anything fully in
 // view is fully opaque, scrolling to the end leaves nothing faded, and reduced motion turns every animation off.
 async function motionSafe({page, origin}) {
@@ -370,7 +384,7 @@ async function motionSafe({page, origin}) {
   if (names.join() !== 'none') fail('motion', `reduced motion still animates (${names.join()})`);
 }
 
-const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, motionSafe];
+const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

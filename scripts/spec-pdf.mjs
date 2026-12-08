@@ -96,10 +96,12 @@ function tilesFor(columns, rows) {
     const out = [];
     if (shared('Finished size')) out.push(['Finished size', shared('Finished size')]);
     const w = value('Weight per blanket');
-    // One weight tile per model when they all fit in the three slots beside any shared size tile; otherwise one tile
-    // shows the range, so no model's weight is silently dropped.
-    const fits = out.length + columns.length <= 3, range = w && !fits ? weightRange(w) : null;
-    if (w && fits) columns.forEach((c, i) => out.push([`${c}, weight per blanket`, w[i]]));
+    // One weight tile per model with a published weight, when they all fit in the three slots beside any shared size
+    // tile; otherwise one tile shows the range, so no model's weight is silently dropped. A model without a weight gets
+    // no tile, never an empty one.
+    const weighed = w ? columns.map((c, i) => [c, w[i]]).filter(([, x]) => x) : [];
+    const fits = out.length + weighed.length <= 3, range = !fits ? weightRange(w) : null;
+    if (fits) weighed.forEach(([c, x]) => out.push([`${c}, weight per blanket`, x]));
     else if (range) out.push(['Weight per blanket', range]);
     return out.slice(0, 3);
   }

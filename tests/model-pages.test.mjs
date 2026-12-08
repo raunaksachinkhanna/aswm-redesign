@@ -147,6 +147,12 @@ test('familyPdf: a weight tile per model only when all fit, otherwise one range 
   for (const n of ['A', 'B', 'C', 'D']) assert.match(four, new RegExp(`\\(${n}\\) Tj`)); // every column has a header
 });
 
+test('familyPdf: a model without a weight gets no weight tile, never an empty one', () => {
+  const pdf = pdfContent(familyPdf([blanket('A', '1,300 g'), blanket('B', '')], relief));
+  assert.match(pdf, /\(A, weight per blanket\) Tj/);
+  assert.doesNotMatch(pdf, /\(B, weight per blanket\) Tj/);
+});
+
 test('familyPdf wraps a long model name inside its column instead of running into the next', () => {
   const long = 'Classic Himgiri Ashoka Picnic Rug';
   const pdf = pdfContent(familyPdf([blanket(long, '1,300 g'), blanket('B', '1,500 g'), blanket('C', '1,500 g'), blanket('D', '1,500 g')], relief));

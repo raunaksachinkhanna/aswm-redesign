@@ -27,6 +27,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # The agents need one auth secret (see "Run the agents"). Without it the action failed only after Playwright was
+      # installed, with a generic validation error; this fails at once and says what to add.
+      - name: Check that an auth secret is set
+        env:
+          OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$OAUTH_TOKEN" ] && [ -z "$API_KEY" ]; then
+            msg="Add the repository secret CLAUDE_CODE_OAUTH_TOKEN (create it with: claude setup-token) or ANTHROPIC_API_KEY in Settings > Secrets and variables > Actions."
+            echo "::error title=Weekly audit has no auth secret::$msg"
+            echo "**Weekly audit did not run:** $msg" >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         with:
           fetch-depth: 1

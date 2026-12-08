@@ -113,7 +113,8 @@ export const visibleText = html => html
 // n = JS length. Time O(n), auxiliary space O(n). Keeps only the text inside '...' string literals (the copy), so
 // operators such as ! and words such as color in code are not checked. Assumes site.js keeps copy in single quotes
 // with no template literals (tests/check.test.mjs asserts this). Exact code strings below are not copy.
-const CODE_STRINGS = new Set(['SELECT', 'submit', 'input', 'click', 'keydown', 'Escape', 'expanded', 'extra', 'merge', 'button', 'true', 'false']);
+const CODE_STRINGS = new Set(['SELECT', 'submit', 'input', 'click', 'keydown', 'Escape', 'expanded', 'extra', 'merge', 'button', 'true', 'false',
+  '(prefers-color-scheme: dark)']); // a CSS media query (the CSS spelling of colour), not copy
 export const jsStrings = js => js.split('\n').map(line => [...line.matchAll(/'((?:[^'\\]|\\.)*)'/g)].map(m => m[1])
   .filter(v => !CODE_STRINGS.has(v)).join(' ')).join('\n');
 
