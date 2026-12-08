@@ -35,7 +35,7 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 ## Storage rules
 - Budgets (enforced by `scripts/check.mjs`): working tree under 1.8 MB (1.5 MB, then 1.6 MB on 1 Dec 2026
   for the founder's citation, then 1.8 MB on 8 Dec 2026 for the full-resolution citation, second video and Galaxy photos); image 120 KB; hero 80 KB;
-  HTML 25 KB; CSS 16 KB (raised from 10 KB by the owner for dark mode and motion, then from 12 KB for the selvedge redesign, 7 Dec 2026); JS 10 KB; PDF 100 KB.
+  HTML 25 KB; CSS 17 KB (raised from 10 KB by the owner for dark mode and motion, then from 12 KB for the selvedge redesign, 7 Dec 2026, then from 16 KB on 8 Dec 2026 for focus styles and moving inline styles into CSS); JS 11 KB (raised from 10 KB on 8 Dec 2026 for the unit switch and delivery date check); PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
   gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
   aswm.com), because AVIF copies would break the working tree budget. Never commit an AVIF larger than its WebP:
@@ -48,7 +48,7 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 
 ## Checks
 ```
-node scripts/check.mjs          # budgets, links, fragments, img sizes, banned words, em dashes
+node scripts/check.mjs          # budgets, links, fragments, img sizes, banned words, em dashes, inline styles
 node --test                     # unit tests in tests/
 PW_DIR=/tmp/pw node scripts/qa.mjs   # browser QA; install Playwright in /tmp/pw first (see file header)
 ```

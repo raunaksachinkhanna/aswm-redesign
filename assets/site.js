@@ -19,7 +19,12 @@ function netWeightKg(qty,grams){
   const n=parseQuantity(qty,grams);
   return n===null?null:n*grams/1000;
 }
-if(typeof module!=='undefined')module.exports={parseQuantity,netWeightKg};
+// n = 1 date. Time O(1), auxiliary space O(1). The visitor's local calendar date as YYYY-MM-DD, the format a date
+// input's min and value use. Trade-off: toISOString alone gives the UTC date, a day out near midnight in India.
+const localDate=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+// n = 1 family. Time O(1), auxiliary space O(1). The unit a family is quoted in, or '' to leave the unit alone.
+const unitFor=f=>f==='Woollen fabric'?'metres':f==='Woollen yarn'?'kg':f&&f!=='Not sure yet'?'pieces':'';
+if(typeof module!=='undefined')module.exports={parseQuantity,netWeightKg,localDate,unitFor};
 if(typeof document!=='undefined'){
 const byId=id=>document.getElementById(id);
 const rfq=byId('rfq');
@@ -30,19 +35,22 @@ if(rfq){
     if(v!==null&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v)))el.value=v;
   }
   if(byId('f-bale').value)byId('f-bale').closest('details').open=true; // show a prefilled field
+  byId('f-date').min=localDate(new Date());
+  byId('f-family').addEventListener('change',e=>{const u=unitFor(e.target.value);if(u)byId('f-unit').value=u});
   rfq.noValidate=true; // our summary replaces browser pop-ups; without JS the browser still checks required fields
   const rules=[
     ['org','Enter your organisation or company name.',v=>v.trim()!==''],
     ['name','Enter the name of the person we should reply to.',v=>v.trim()!==''],
     ['email','Enter an email address like name@organisation.org.',(v,el)=>v.trim()!==''&&!el.validity.typeMismatch],
     ['phone','Enter a phone or WhatsApp number with the country code.',v=>(v.match(/\d/g)||[]).length>=7&&/^\+?[\d\s()-]+$/.test(v.trim())],
-    ['qty','Enter the quantity as a whole number, for example 5000.',v=>parseQuantity(v)!==null]
+    ['qty','Enter the quantity as a whole number, for example 5000.',v=>parseQuantity(v)!==null],
+    ['date','Choose a delivery date from today onwards.',(v,el)=>!v||v>=el.min]
   ];
   const mark=(key,message)=>{
     byId('e-'+key).textContent=message;
     if(message)byId('f-'+key).setAttribute('aria-invalid','true');else byId('f-'+key).removeAttribute('aria-invalid');
   };
-  // n = required fields (5). Time O(n), auxiliary space O(n) for the summary list. Reads every value before any
+  // n = checked fields (6). Time O(n), auxiliary space O(n) for the summary list. Reads every value before any
   // write, then builds the list in one replaceChildren call, so the browser lays out once. Typed values are kept.
   const validate=()=>{
     const problems=rules.filter(([key,,ok])=>!ok(byId('f-'+key).value,byId('f-'+key)));
@@ -52,6 +60,7 @@ if(rfq){
       const li=document.createElement('li'),a=document.createElement('a');
       a.href='#f-'+key;a.textContent=message;li.append(a);return li;
     }));
+    if(bad.has('date'))byId('f-date').closest('details').open=true; // the summary link must reach a visible field
     byId('errors').hidden=!problems.length;
     if(problems.length)byId('errors').focus();
     return !problems.length;

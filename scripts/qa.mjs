@@ -458,6 +458,43 @@ async function focusNotUnderHeader({page, origin}) {
 
 // WCAG 2.2.2. n = 1 page. Time O(1), auxiliary space O(1). The ticker moves for more than 5 s, so with motion on a
 // checkbox pauses it (no JavaScript needed); with reduced motion nothing moves and the checkbox is hidden.
+// The form picks the unit for a family chosen by hand, refuses a past delivery date with a reachable message,
+// and accepts today. Card hover effects also show on keyboard focus.
+async function formExtras({page, origin}) {
+  const where = 'enquiry form extras';
+  await page.goto(`${origin}/company.html#enquiry`);
+  await page.selectOption('#f-unit', 'kg');
+  await page.selectOption('#f-family', 'Woollen fabric');
+  if (await page.inputValue('#f-unit') !== 'metres') fail(where, 'choosing Woollen fabric does not set the unit to metres');
+  await page.selectOption('#f-family', 'Not sure yet');
+  if (await page.inputValue('#f-unit') !== 'metres') fail(where, 'choosing Not sure yet changed the unit');
+  await page.selectOption('#f-family', 'Relief blankets');
+  if (await page.inputValue('#f-unit') !== 'pieces') fail(where, 'choosing a blanket family does not set the unit to pieces');
+  const today = await page.evaluate(() => {const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);});
+  if (await page.getAttribute('#f-date', 'min') !== today) fail(where, `delivery date min is not today (${today})`);
+  for (const [id, v] of [['#f-org', 'Org'], ['#f-name', 'A Name'], ['#f-email', 'a@b.org'], ['#f-phone', '+91 98765 43210'], ['#f-qty', '500']]) await page.fill(id, v);
+  await page.$eval('#f-date', el => { el.value = '2020-01-01'; });
+  await page.click('#rfq button[type=submit]');
+  const links = await page.$$eval('#error-list a', as => as.map(a => a.getAttribute('href')));
+  if (links.join() !== '#f-date') fail(where, `a past date should give one summary link to #f-date, got ${links.join() || 'none'}`);
+  else {
+    await page.waitForFunction(() => document.getElementById('f-date').checkVisibility(), null, {timeout: 2000}); // the packing panel opens
+    await page.click('#error-list a');
+    const r = await page.evaluate(() => ({focus: document.activeElement.id, msg: document.getElementById('e-date').textContent,
+      invalid: document.getElementById('f-date').getAttribute('aria-invalid')}));
+    if (r.focus !== 'f-date') fail(where, `the date summary link does not focus the field (focus on ${r.focus})`);
+    if (!r.msg || r.invalid !== 'true') fail(where, 'the date field has no inline message or aria-invalid');
+  }
+  await page.fill('#f-date', today);
+  if (await page.textContent('#e-date')) fail(where, 'the date message stays after choosing today');
+  await page.goto(`${origin}/index.html`);
+  await page.focus('.families>a');
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); // keyboard focus, so :focus-visible applies
+  const lifted = await page.waitForFunction(() => getComputedStyle(document.activeElement).translate === '0px -5px', null, {timeout: 2000})
+    .then(() => true, () => false); // waits out the 0.4 s lift transition
+  if (!lifted) fail('cards', 'a product card shows no hover effect on keyboard focus');
+}
+
 async function tickerPause({page, origin}) {
   const state = () => page.evaluate(() => getComputedStyle(document.querySelector('.facts-strip'), '::before').animationPlayState);
   await page.emulateMedia({reducedMotion: 'no-preference'});
@@ -475,7 +512,7 @@ async function tickerPause({page, origin}) {
   await page.emulateMedia({reducedMotion: null});
 }
 
-const FLOW_CHECKS = [focusNotUnderHeader, tickerPause, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
+const FLOW_CHECKS = [focusNotUnderHeader, formExtras, tickerPause, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

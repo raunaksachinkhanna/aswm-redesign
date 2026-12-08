@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Repo checks with no dependencies: storage budgets, internal links and fragments, img sizes,
-// banned words, implied agency approval, em dashes, and files that must never be committed.
+// banned words, implied agency approval, em dashes, inline style attributes, and files that must never be committed.
 // Run: node scripts/check.mjs   (exit 1 on any failure)
 //
 // n = number of files plus total bytes. Time O(n): every file is read once and every regex is linear in
@@ -15,7 +15,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 const KB = 1024;
 // total: 1.6 MB (1 Dec 2026, founder's citation), then 1.8 MB (8 Dec 2026, approved by the user) for the owner's
 // requests: the citation at full resolution, the second video and the Galaxy photographs.
-export const BUDGETS = {total: 1.8 * KB * KB, image: 120 * KB, hero: 80 * KB, html: 25 * KB, css: 16 * KB, js: 10 * KB, pdf: 100 * KB};
+export const BUDGETS = {total: 1.8 * KB * KB, image: 120 * KB, hero: 80 * KB, html: 25 * KB, css: 17 * KB, js: 11 * KB, pdf: 100 * KB};
 const SKIP_ANYWHERE = new Set(['.git', 'node_modules']);
 const SKIP_AT_ROOT = new Set(['screenshots', 'reports', 'source-images', 'tmp', '_site']); // gitignored output folders
 const IMAGE = /\.(?:avif|webp|jpe?g|png|gif|svg)$/i;
@@ -129,6 +129,9 @@ export const pdfLinks = html => {
 // The size label a download link must show: whole KB, rounded up so it never understates the file.
 export const sizeLabel = bytes => `(PDF, ${Math.max(1, Math.ceil(bytes / KB))} KB)`;
 
+// n = text length. Time O(n), auxiliary space O(hits). Style attributes on any tag: styles belong in assets/*.css,
+// where the CSS budget counts them and dark mode can override them.
+export const findInlineStyles = text => lineHits(text, line => line.match(/<[a-z][^>]*?\sstyle\s*=/i)?.[0].slice(0, 40) ?? null);
 export const findEmDashes = text => lineHits(text, line => line.includes(EM_DASH) ? EM_DASH : null);
 export const findAgencies = text => lineHits(text, line => line.match(AGENCIES)?.[0] ?? null);
 
@@ -215,6 +218,7 @@ export function run(root) {
       if (problem) errors.push(`${h.path}:${ref.line} ${ref.attr}="${ref.url}": ${problem}`);
     }
     for (const hit of imgsWithoutSize(h.text)) errors.push(`${h.path}:${hit.line} <img> without width and height: ${hit.match}`);
+    for (const hit of findInlineStyles(h.text)) errors.push(`${h.path}:${hit.line} inline style attribute: ${hit.match}`);
   }
 
   // Copy rules

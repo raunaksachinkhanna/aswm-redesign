@@ -56,11 +56,15 @@ Fixed on the `ui-quality-pass` branch (8 Dec 2026), each with a check in `script
 33. Between 761 and 1000 px the sticky header wraps to two lines (129 px), but anchors and focus cleared only 96 px, so a field or link reached with Shift+Tab sat under the header (WCAG 2.4.11). Scroll padding is now 9rem at those widths (`focusNotUnderHeader` in `scripts/qa.mjs`).
 34. The enquiry form asked for "Quantity in pieces" for every family, but fabric is sold by length and yarn by weight. The field is now "Quantity" with a Unit choice (pieces, metres, kg). Fabric and yarn quotation links choose metres and kg.
 35. The facts strip ticker moves for 60 s at a time and paused only on hover or keyboard focus, not on touch (WCAG 2.2.2). A "Pause the moving text" checkbox now pauses it without JavaScript. It shows only when motion is on.
+36. Choosing Woollen fabric or Woollen yarn by hand did not change the unit. The family choice now sets it (fabric metres, yarn kg, blankets pieces; "Not sure yet" leaves it). Unit tests for `unitFor`; `formExtras` in `scripts/qa.mjs`.
+37. The delivery date accepted dates in the past. Its earliest date is now the visitor's local today, and an earlier date gets an inline message and a summary link, which opens the packing section so the link reaches the field. Unit tests for `localDate`; `formExtras`.
+38. The product cards, video thumbnails and swatches lifted or zoomed on hover only. The same effects now show on keyboard focus (`:focus-visible`).
+39. `company.html` (7) and `index.html` (1) carried inline style attributes, outside the CSS budget and out of reach of dark mode. They are now rules in `site.css`, with identical computed styles at 1280, 820 and 375 px, and `scripts/check.mjs` rejects any new style attribute.
+
+The CSS budget went from 16 KB to 17 KB and the JS budget from 10 KB to 11 KB for items 36 to 39 (owner's approval, 8 Dec 2026).
 
 ## Gaps against the brief
 
-- Choosing Woollen fabric or Woollen yarn by hand in the form does not change the unit; only the quotation links do. Doing it in the script needs about 110 bytes, and `site.js` has 67 left.
-- Inline styles on `company.html` (7) and `index.html` (1), keyboard-focus versions of the card hover effects, and a minimum on the delivery date wait for room in the `site.css` (27 bytes left) and `site.js` budgets.
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.

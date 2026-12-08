@@ -26,9 +26,9 @@ To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own ha
 | 6 | Delivery port or city | Delivery port or city | text | No | | |
 | 7 | Product family | Product family | select | No | | |
 | 8 | Product code or specification | Product code or specification | text | No | | |
-| 9 | Quantity | Quantity | text, numeric keypad, followed by a Unit select (pieces, metres, kg; default pieces) | Yes | | Enter the quantity as a whole number, for example 5000. |
+| 9 | Quantity | Quantity | text, numeric keypad, followed by a Unit select (pieces, metres, kg; default pieces). Choosing a family sets the unit: fabric metres, yarn kg, blankets pieces; "Not sure yet" leaves it | Yes | | Enter the quantity as a whole number, for example 5000. |
 | 10 | Required bale configuration | Bale configuration | text | No | | |
-| 11 | Required delivery date | Required delivery date | date | No | | |
+| 11 | Required delivery date | Required delivery date | date, earliest today (the visitor's local date, set by the script) | No | | Choose a delivery date from today onwards. |
 | 12 | Incoterm | Incoterm | select: Not sure, EXW, FCA, FOB, CFR, CIF, DAP, DDP | No | | |
 | 13 | Packing and marking requirements | Packing and marking | textarea | No | | |
 | 14 | Also send: Samples / Test reports / Specification sheet | Samples, Test reports, Specification sheet | checkboxes | No | | |

@@ -3,7 +3,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 
-const {parseQuantity} = createRequire(import.meta.url)('../assets/site.js');
+const {parseQuantity, localDate, unitFor} = createRequire(import.meta.url)('../assets/site.js');
 
 test('parseQuantity accepts plain and grouped whole numbers', () => {
   assert.equal(parseQuantity('1'), 1);
@@ -48,4 +48,20 @@ test('netWeightKg rejects bad quantities, bad weights and overflow', () => {
   for (const [qty, g] of [['', 1500], ['1.5', 1500], ['0', 1500], ['5000', 0], ['5000', -1], ['5000', 1.5], ['5000', NaN], ['5000', undefined], [String(Number.MAX_SAFE_INTEGER), 1500]]) {
     assert.equal(netWeightKg(qty, g), null, `expected ${qty} x ${g} to be rejected`);
   }
+});
+
+test('localDate gives the local calendar date, not the UTC one', () => {
+  assert.match(localDate(new Date()), /^\d{4}-\d{2}-\d{2}$/);
+  const d = new Date(2026, 11, 8, 0, 5); // 00:05 local on 8 Dec 2026, the day before in UTC east of Greenwich
+  assert.equal(localDate(d), '2026-12-08');
+  assert.equal(localDate(new Date(2026, 11, 31, 23, 59)), '2026-12-31');
+  assert.equal(localDate(new Date(2028, 1, 29, 12)), '2028-02-29'); // leap day
+});
+
+test('unitFor maps fabric to metres, yarn to kg, blankets to pieces, and leaves the unit alone otherwise', () => {
+  assert.equal(unitFor('Woollen fabric'), 'metres');
+  assert.equal(unitFor('Woollen yarn'), 'kg');
+  for (const f of ['Relief blankets', 'Institutional blankets', 'Traditional blankets', 'Lifestyle blankets and throws']) assert.equal(unitFor(f), 'pieces');
+  assert.equal(unitFor(''), '');
+  assert.equal(unitFor('Not sure yet'), '');
 });
