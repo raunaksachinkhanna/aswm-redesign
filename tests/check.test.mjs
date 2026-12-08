@@ -27,6 +27,9 @@ test('findBanned flags superlatives, and allows quoted text only when asked', ()
   assert.equal(findBanned('Drop the "largest" claim.', {quotedAllowed: true}).length, 0);
   assert.equal(findBanned('Drop the "largest" claim.').length, 1);
   assert.equal(findBanned('The largest "mill"', {quotedAllowed: true}).length, 1);
+  assert.equal(findBanned('Watch Why Recycled Wool Is More Eco-Friendly').length, 0); // owner-approved heading only
+  assert.equal(findBanned('Our blankets are eco-friendly').length, 1);
+  assert.equal(findBanned('Why recycled wool is more eco-friendly, and sustainable').length, 1);
   assert.deepEqual(findBanned(''), []);
 });
 
