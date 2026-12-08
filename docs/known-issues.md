@@ -54,11 +54,13 @@ Fixed on the `ui-quality-pass` branch (8 Dec 2026), each with a check in `script
 31. A stored theme value other than light or dark forced the light theme; it is now ignored.
 32. Model specification tables and the company facts and contact tables had no accessible name; each is now named by its heading. The founder's citation was two adjacent links to the same image; it is now one.
 33. Between 761 and 1000 px the sticky header wraps to two lines (129 px), but anchors and focus cleared only 96 px, so a field or link reached with Shift+Tab sat under the header (WCAG 2.4.11). Scroll padding is now 9rem at those widths (`focusNotUnderHeader` in `scripts/qa.mjs`).
+34. The enquiry form asked for "Quantity in pieces" for every family, but fabric is sold by length and yarn by weight. The field is now "Quantity" with a Unit choice (pieces, metres, kg). Fabric and yarn quotation links choose metres and kg.
+35. The facts strip ticker moves for 60 s at a time and paused only on hover or keyboard focus, not on touch (WCAG 2.2.2). A "Pause the moving text" checkbox now pauses it without JavaScript. It shows only when motion is on.
 
 ## Gaps against the brief
 
-- The enquiry form asks for "Quantity in pieces" for every family, but fabric is sold by length and yarn by weight. Changing the field (a unit choice, or a family-dependent label) needs the owner's decision and an update to `docs/rfq-form-spec.md`.
-- The facts strip ticker moves for 60 s at a time and pauses only on hover or keyboard focus, not on touch (WCAG 2.2.2). A pause button, or stopping after one pass, needs the owner's decision on the motion design.
+- Choosing Woollen fabric or Woollen yarn by hand in the form does not change the unit; only the quotation links do. Doing it in the script needs about 110 bytes, and `site.js` has 67 left.
+- Inline styles on `company.html` (7) and `index.html` (1), keyboard-focus versions of the card hover effects, and a minimum on the delivery date wait for room in the `site.css` (27 bytes left) and `site.js` budgets.
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.

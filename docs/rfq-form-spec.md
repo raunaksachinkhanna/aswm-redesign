@@ -9,7 +9,7 @@ Location: `company.html#enquiry`. Linked from every page header ("Request quotat
 | Submitting | The script checks the five required fields (organisation, contact name, email, phone, quantity). If any fail, the `#errors` summary appears and takes focus, with one link per problem that moves focus to the field, and a text message under each invalid field (`aria-invalid` set). Typed values are kept. When all pass, the script opens a `mailto:info@hansablankets.com` draft with one `Label: value` line per filled field. |
 | Reviewing | "Review enquiry text" opens a live preview of the email body, with a Copy enquiry button. |
 | JavaScript off | The browser checks required fields and the quantity pattern with its own messages. The form posts to `mailto:info@hansablankets.com` with `enctype="text/plain"`, so the email app opens with the field names and values. Browser handling varies; the email address is also on the page. |
-| Arriving from a product link | `?family=`, `&product=`, `&qty=` and `&bale=` in the URL prefill those fields. |
+| Arriving from a product link | `?family=`, `&product=`, `&qty=`, `&unit=` and `&bale=` in the URL prefill those fields. Fabric links set `unit=metres` and yarn links `unit=kg`. A prefilled bale field opens its section. |
 | Sending | Nothing is sent by the website. The buyer reviews and sends from their own email app. |
 
 To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own handler), change the form `action` and `method` and remove the `mailto` block in `assets/site.js`. Keep the field names.
@@ -26,7 +26,7 @@ To switch to a server endpoint later (Formspree, Netlify Forms, or ASWM's own ha
 | 6 | Delivery port or city | Delivery port or city | text | No | | |
 | 7 | Product family | Product family | select | No | | |
 | 8 | Product code or specification | Product code or specification | text | No | | |
-| 9 | Quantity in pieces | Quantity (pieces) | text, numeric keypad | Yes | | Enter the quantity as a whole number of pieces, for example 5000. |
+| 9 | Quantity | Quantity | text, numeric keypad, followed by a Unit select (pieces, metres, kg; default pieces) | Yes | | Enter the quantity as a whole number, for example 5000. |
 | 10 | Required bale configuration | Bale configuration | text | No | | |
 | 11 | Required delivery date | Required delivery date | date | No | | |
 | 12 | Incoterm | Incoterm | select: Not sure, EXW, FCA, FOB, CFR, CIF, DAP, DDP | No | | |

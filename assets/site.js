@@ -25,7 +25,7 @@ const byId=id=>document.getElementById(id);
 const rfq=byId('rfq');
 if(rfq){
   const params=new URLSearchParams(location.search);
-  for(const key of ['family','product','qty','bale']){ // a select only takes a value it has, else it shows blank
+  for(const key of ['family','product','qty','unit','bale']){ // a select only takes a value it has, else it shows blank
     const el=byId('f-'+key),v=params.get(key);
     if(v!==null&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v)))el.value=v;
   }
@@ -36,7 +36,7 @@ if(rfq){
     ['name','Enter the name of the person we should reply to.',v=>v.trim()!==''],
     ['email','Enter an email address like name@organisation.org.',(v,el)=>v.trim()!==''&&!el.validity.typeMismatch],
     ['phone','Enter a phone or WhatsApp number with the country code.',v=>(v.match(/\d/g)||[]).length>=7&&/^\+?[\d\s()-]+$/.test(v.trim())],
-    ['qty','Enter the quantity as a whole number of pieces, for example 5000.',v=>parseQuantity(v)!==null]
+    ['qty','Enter the quantity as a whole number, for example 5000.',v=>parseQuantity(v)!==null]
   ];
   const mark=(key,message)=>{
     byId('e-'+key).textContent=message;

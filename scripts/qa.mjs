@@ -307,7 +307,7 @@ async function mobileMenu({page, origin}) {
 
 // n = 4 parameters. Time O(1), auxiliary space O(1).
 async function enquiryPrefill({page, origin}) {
-  const want = {family: 'Relief blankets', product: 'Afghan', qty: '5000', bale: '2 × 30 pcs + 1 × 40 pcs'};
+  const want = {family: 'Relief blankets', product: 'Afghan', qty: '5000', unit: 'metres', bale: '2 × 30 pcs + 1 × 40 pcs'};
   await page.goto(`${origin}/company.html?${new URLSearchParams(want)}#enquiry`);
   for (const [key, value] of Object.entries(want)) {
     const got = await page.inputValue('#f-' + key);
@@ -317,6 +317,12 @@ async function enquiryPrefill({page, origin}) {
   if (!await page.isVisible('#f-bale')) fail('enquiry prefill', 'a prefilled bale field is hidden inside a closed section');
   await page.goto(`${origin}/company.html?family=Not%20a%20family#enquiry`);
   if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
+  // Fabric is sold by length and yarn by weight, so their quotation buttons choose the unit.
+  for (const [name, unit] of [['fabrics.html', 'metres'], ['yarn.html', 'kg']]) {
+    await page.goto(`${origin}/${name}`);
+    await page.click('main a.btn[href*="#enquiry"]');
+    if (await page.inputValue('#f-unit') !== unit) fail('enquiry prefill', `${name} quotation button should choose the unit ${unit}`);
+  }
 }
 
 // n = videos on the company page. Time O(n), auxiliary space O(n). Every thumbnail shows and links to YouTube; clicking
@@ -450,7 +456,26 @@ async function focusNotUnderHeader({page, origin}) {
   await page.setViewportSize({width: 1440, height: 900}); // later checks expect the desktop size
 }
 
-const FLOW_CHECKS = [focusNotUnderHeader, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
+// WCAG 2.2.2. n = 1 page. Time O(1), auxiliary space O(1). The ticker moves for more than 5 s, so with motion on a
+// checkbox pauses it (no JavaScript needed); with reduced motion nothing moves and the checkbox is hidden.
+async function tickerPause({page, origin}) {
+  const state = () => page.evaluate(() => getComputedStyle(document.querySelector('.facts-strip'), '::before').animationPlayState);
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.goto(`${origin}/index.html`);
+  if (!await page.isVisible('.pause')) fail('ticker', 'no visible pause control while the ticker moves');
+  else {
+    await page.check('.pause input');
+    await page.evaluate(() => document.activeElement.blur());
+    await page.mouse.move(0, 0);
+    if (await state() !== 'paused') fail('ticker', 'the pause checkbox does not pause the ticker');
+  }
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`${origin}/index.html`);
+  if (await page.isVisible('.pause')) fail('ticker', 'pause control shown under reduced motion, where nothing moves');
+  await page.emulateMedia({reducedMotion: null});
+}
+
+const FLOW_CHECKS = [focusNotUnderHeader, tickerPause, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
