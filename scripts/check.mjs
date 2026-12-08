@@ -79,7 +79,8 @@ function lineHits(text, test) {
 // curly quotes are ignored, so the claims register can quote the old site's removed claims.
 // OWNER_APPROVED: exact phrases the owner asked for in writing, each recorded in docs/copy-deck.md. Only the whole
 // phrase is exempt; the same word anywhere else is still flagged. Owner, 8 Dec 2026: the second video's heading.
-export const OWNER_APPROVED = [/why recycled wool is more eco-friendly/gi];
+// Word-bounded, so the phrase is exempt only as whole words, never inside a longer word.
+export const OWNER_APPROVED = [/\bwhy recycled wool is more eco-friendly\b/gi];
 export function findBanned(text, {quotedAllowed = false} = {}) {
   return lineHits(text, line => {
     let scan = quotedAllowed ? line.replace(/"[^"]*"|“[^”]*”/g, '""') : line;

@@ -77,6 +77,17 @@ function logoOps(root) {
 }
 
 // Key figures for the tiles: short values buyers scan first. n = rows. Time O(n), auxiliary space O(1).
+// The span of published weights ("1,300 g" style values) for a family sheet's summary tile: "1,300 g to 2,000 g", or one
+// figure when all are equal. Values that are not grams (empty, "To be confirmed") are left out; fewer than two weights
+// give null, because a range of one model says nothing a per-model tile would not. n = values. Time O(n), space O(n).
+export function weightRange(values) {
+  const grams = values.map(v => /^(\d{1,3}(?:,\d{3})*|\d+) g$/.exec(v)?.[1]).filter(Boolean).map(g => Number(g.replace(/,/g, '')));
+  if (grams.length < 2) return null;
+  const fmt = n => `${n.toLocaleString('en-GB')} g`;
+  const lo = Math.min(...grams), hi = Math.max(...grams);
+  return lo === hi ? fmt(lo) : `${fmt(lo)} to ${fmt(hi)}`;
+}
+
 function tilesFor(columns, rows) {
   const value = label => rows.find(([l]) => l === label)?.[1];
   const shared = label => { const v = value(label); return v && v.every(x => x === v[0]) ? v[0] : null; };
@@ -85,11 +96,11 @@ function tilesFor(columns, rows) {
     const out = [];
     if (shared('Finished size')) out.push(['Finished size', shared('Finished size')]);
     const w = value('Weight per blanket');
-    // Up to three models get a weight tile each; more than three would not fit, so one tile shows the range.
-    const grams = (w ?? []).map(x => /^([\d,]+) g$/.exec(x)?.[1]).filter(Boolean).map(x => Number(x.replace(/,/g, '')));
-    const fmt = n => `${n.toLocaleString('en-GB')} g`;
-    if (w && columns.length <= 3) columns.forEach((c, i) => out.push([`${c}, weight per blanket`, w[i]]));
-    else if (grams.length > 1) out.push(['Weight per blanket', `${fmt(Math.min(...grams))} to ${fmt(Math.max(...grams))}`]);
+    // One weight tile per model when they all fit in the three slots beside any shared size tile; otherwise one tile
+    // shows the range, so no model's weight is silently dropped.
+    const fits = out.length + columns.length <= 3, range = w && !fits ? weightRange(w) : null;
+    if (w && fits) columns.forEach((c, i) => out.push([`${c}, weight per blanket`, w[i]]));
+    else if (range) out.push(['Weight per blanket', range]);
     return out.slice(0, 3);
   }
   const picks = [['Weight per blanket', 'Weight per blanket'], ['Finished size', 'Finished size'], ['Area weight', 'Area weight'],
@@ -154,8 +165,10 @@ export function specSheet(root, {eyebrow, title, subtitle, columns, rows, notes,
   if (columns.length > 1) {
     y -= 16;
     text('F2', 9.5, M, y, 'Model');
-    columns.forEach((c, i) => text('F2', 9.5, colX[i], y, c));
-    y -= 8;
+    // Names wrap inside their own column, so a long name cannot run into the next one when there are many columns.
+    const names = columns.map(c => wrap(c, 9.5, colW, true));
+    names.forEach((lines, i) => lines.forEach((l, j) => text('F2', 9.5, colX[i], y - j * 12, l)));
+    y -= 8 + (Math.max(...names.map(l => l.length)) - 1) * 12;
     rule(y, INK, 1);
   } else rule(y, INK, 1);
   y -= 16;
