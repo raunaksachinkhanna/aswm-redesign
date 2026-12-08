@@ -40,6 +40,20 @@ Fixed after a code review (8 Dec 2026), each with a test or QA check:
 20. Browser QA checked only the first video; it now checks every video and that each player has its own title.
 21. The weekly audit failed with a generic error after a minute of setup when no auth secret is set. It now stops at once and names the secret to add (still to do: issue #18).
 
+Fixed on the `ui-quality-pass` branch (8 Dec 2026), each with a check in `scripts/qa.mjs` or a unit test:
+
+22. Enquiry form errors sat inside each field's label, so screen readers read every message twice (as part of the field name and as its description). They now sit after the label.
+23. On a device with no email app, "Open email draft" did nothing visible. A valid submit now opens the enquiry text with a note to copy it to info@hansablankets.com.
+24. Hovered buttons in the dark theme were white on salmon, 2.2:1. They now use the theme's own text colour (8.3:1 dark, 6.2:1 light).
+25. On phones the case study comparison table scrolled sideways but could not take keyboard focus. It is now a named, focusable region.
+26. The order weight estimate carried the quantity into only one of the two quotation links on a model page; it now updates both. A malformed quantity is reported on change, not on every keystroke.
+27. A prefilled bale size was hidden inside the closed "Packing, delivery and sample requests" section; that section now opens.
+28. Screen readers read the facts strip ticker (two copies of the facts) as page text. It now has empty alternative text, and keyboard focus pauses it.
+29. In Windows contrast themes the theme button showed the same empty circle for light and dark. Its icon now keeps its fill.
+30. Printing from Chrome dropped the indigo backgrounds but kept cream text, so page heads and model specifications printed nearly blank. Pages now print with their colours.
+31. A stored theme value other than light or dark forced the light theme; it is now ignored.
+32. Model specification tables and the company facts and contact tables had no accessible name; each is now named by its heading. The founder's citation was two adjacent links to the same image; it is now one.
+
 ## Gaps against the brief
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.

@@ -195,7 +195,15 @@ async function noForcedCapitals({page, where}) {
   if (caps.length) fail(where, `text-transform:uppercase on: ${caps.slice(0, 3).join('; ')}`);
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast, noForcedCapitals];
+// n = .table-wrap boxes on the page. Time O(n), auxiliary space O(n). A box that scrolls sideways must take keyboard
+// focus itself or hold something focusable, or keyboard users cannot scroll it (axe scrollable-region-focusable).
+async function scrollRegionsFocusable({page, where}) {
+  const stuck = await page.$$eval('.table-wrap', els => els.filter(el => el.scrollWidth > el.clientWidth + 1
+    && el.tabIndex < 0 && !el.querySelector('a[href],button,input,select,textarea,[tabindex]')).map(el => el.querySelector('caption')?.textContent.trim() || 'table'));
+  if (stuck.length) fail(where, `sideways-scrolling table cannot take keyboard focus: ${stuck.join('; ')}`);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast, noForcedCapitals, scrollRegionsFocusable];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 
@@ -225,6 +233,9 @@ async function enquiryErrorSummary({page, origin}) {
   if (r.invalid.join() !== 'f-name,f-email,f-phone,f-qty') fail(where, `aria-invalid on ${r.invalid.join()}`);
   if (r.org !== 'Test Org' || r.qty !== '1.5') fail(where, 'typed values were not kept');
   if (r.url.startsWith('mailto:')) fail(where, 'invalid form opened an email draft');
+  // A message inside the <label> becomes part of the field's name, so screen readers would read it twice.
+  const inLabel = await page.$$eval('#rfq label .err', els => els.map(el => el.id));
+  if (inLabel.length) fail(where, `error messages inside labels (${inLabel.join()}); keep them outside, linked by aria-describedby`);
   if (r.links.length) await page.click('#error-list a');
   if (await page.evaluate(() => document.activeElement?.id) !== 'f-name') fail(where, 'summary link does not focus its field');
   await page.fill('#f-name', 'Test Person');
@@ -236,6 +247,9 @@ async function enquiryErrorSummary({page, origin}) {
   await page.fill('#f-qty', '5,000');
   await page.evaluate(() => document.getElementById('rfq').requestSubmit());
   if (!(await page.evaluate(() => document.getElementById('errors').hidden))) fail(where, 'error summary still shown after a valid submit');
+  // Without an email app nothing visible happens, so the copyable text opens with a note naming the address.
+  const after = await page.evaluate(() => ({open: document.getElementById('preview').open, note: document.getElementById('copy-state').textContent}));
+  if (!after.open || !after.note.includes('info@hansablankets.com')) fail(where, 'a valid submit does not open the copyable enquiry with a fallback note');
   // The no-JS pattern must agree with parseQuantity, so a no-JS submit cannot carry a quantity JS would reject.
   const patternCases = {'5000': true, '5,000': true, '5 000': true, '10,00,000': true, '1,000,000': true,
     '1234,567': false, '1,234 567': false, '1.5': false, '0': false, '05000': false, '1,5': false, ['9'.repeat(30)]: false};
@@ -300,6 +314,7 @@ async function enquiryPrefill({page, origin}) {
     if (got !== value) fail('enquiry prefill', `${key} is "${got}", expected "${value}"`);
   }
   if (!await page.isVisible('#preview')) fail('enquiry prefill', 'enquiry preview should be visible with JS on');
+  if (!await page.isVisible('#f-bale')) fail('enquiry prefill', 'a prefilled bale field is hidden inside a closed section');
   await page.goto(`${origin}/company.html?family=Not%20a%20family#enquiry`);
   if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
 }
@@ -339,6 +354,9 @@ async function darkMode({page, origin}) {
       await page.goto(`${origin}/${name}`);
       await textContrast({page, where});
       await noHorizontalOverflow({page, where});
+      // Hovered buttons too: white on the dark theme's light accent was 2.2:1. Transitions take 0.2 s.
+      const btn = page.locator('main .btn:visible').first();
+      if (await btn.count()) { await btn.hover(); await page.waitForTimeout(300); await textContrast({page, where: where + ' button hover'}); await page.mouse.move(0, 0); }
       const r = await page.evaluate(() => ({bg: getComputedStyle(document.body).backgroundColor, logo: getComputedStyle(document.querySelector('.brand img')).filter}));
       const [R, G, B] = r.bg.match(/\d+/g).map(Number);
       if (R + G + B > 150) fail(where, `page background is not dark (${r.bg})`);
@@ -384,7 +402,35 @@ async function motionSafe({page, origin}) {
   if (names.join() !== 'none') fail('motion', `reduced motion still animates (${names.join()})`);
 }
 
-const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe];
+// n = 1 model page, a few inputs. Time O(1), auxiliary space O(1). The order weight estimate carries the quantity into
+// every quotation link on the page, and reports a malformed quantity on change, not on every keystroke.
+async function orderEstimate({page, origin}) {
+  const where = 'order estimate';
+  await page.goto(`${origin}/models/afghan.html`);
+  const hrefs = () => page.$$eval('main a[href*="#enquiry"]', as => as.map(a => new URL(a.href).searchParams.get('qty')));
+  await page.fill('#est', '5,000');
+  const withQty = await hrefs();
+  if (withQty.length < 2 || withQty.some(q => q !== '5000')) fail(where, `quotation links carry qty ${JSON.stringify(withQty)}, expected 5000 on every link`);
+  if (!(await page.textContent('.estimate output')).includes('7,500 kg')) fail(where, '5,000 x 1,500 g should read 7,500 kg');
+  await page.fill('#est', '5.5');
+  if (await page.textContent('.estimate output')) fail(where, 'a malformed quantity is announced while it is still being typed');
+  await page.press('#est', 'Tab');
+  if (!(await page.textContent('.estimate output')).startsWith('Enter a whole number')) fail(where, 'a malformed quantity gets no message on change');
+  if ((await hrefs()).some(q => q !== null)) fail(where, 'quotation links keep an old quantity after it became invalid');
+}
+
+// n = 1 page. Time O(1), auxiliary space O(1). A stored theme value other than light or dark (edited or corrupted
+// storage) is ignored, so the device setting decides instead of a silent forced light theme.
+async function themeIgnoresBadValue({page, origin}) {
+  const p = await page.context().newPage();
+  await p.emulateMedia({colorScheme: 'dark'});
+  await p.addInitScript(() => { try { localStorage.setItem('theme', 'sepia'); } catch {} });
+  await p.goto(`${origin}/index.html`);
+  if (!await p.evaluate(() => matchMedia(document.getElementById('dark').media).matches)) fail('theme', 'an unknown stored theme overrides the device dark setting');
+  await p.close();
+}
+
+const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

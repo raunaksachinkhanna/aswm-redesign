@@ -214,7 +214,7 @@ ${gallery}</section>
 <section class="section split model" aria-labelledby="spec-h">
 <div>
 <h2 id="spec-h">Specifications</h2>
-<table class="spec"><tbody>
+<table class="spec" aria-labelledby="spec-h"><tbody>
 ${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
 </tbody></table>
 ${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}</div>

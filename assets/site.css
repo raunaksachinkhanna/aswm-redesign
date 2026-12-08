@@ -28,10 +28,10 @@ p{text-wrap:pretty}
 .nav a:hover,.nav a[aria-current]{background-size:100% 1px}
 .nav a[aria-current]{color:var(--ac)}
 .theme{display:grid;place-items:center;width:40px;height:40px;margin-left:.6rem;border:1px solid var(--ink);border-radius:50%;background:none;color:var(--ink);cursor:pointer}
-.theme::before{content:"";width:16px;height:16px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,#0000 0);transition:rotate .5s var(--e)}
+.theme::before{content:"";width:16px;height:16px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,#0000 0);transition:rotate .5s var(--e);forced-color-adjust:none}
 .theme[aria-pressed=true]::before{rotate:180deg}
 .btn,#copy{display:inline-flex;background:var(--ink);color:var(--on);padding:.95rem 1.5rem;border:0;font:600 .95rem/1.3 inherit;text-decoration:none;cursor:pointer;outline:1px dashed color-mix(in srgb,var(--on) 55%,#0000);outline-offset:-5px;transition:background-color .2s,transform .2s var(--e)}
-.btn:hover,#copy:hover{background:var(--ac);color:#fff}
+.btn:hover,#copy:hover{background:var(--ac);color:var(--on)}
 .btn:active{transform:scale(.97)}
 .kicker,.go,.req{color:var(--ac)}
 .kicker,.go{font-size:.9rem;font-weight:600;letter-spacing:.02em}
@@ -116,10 +116,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .plain{list-style:none;margin:0;padding:0}
 .plain li+li{margin-top:.35rem}
 .band,.site-foot{color:var(--bi);background:var(--bd)}
-.band .muted,.band figcaption,.step p,.site-foot .concept{color:var(--bm)}
+.band .muted,.band figcaption,.band .kicker,.step p,.site-foot .concept{color:var(--bm)}
 .band a,.site-foot a{color:var(--bi)}
 .band .section{border:0}
-.band .kicker{color:var(--bm)}
 .stages{list-style:none;margin:2.5rem 0 4rem;padding:0;--c:4;gap:2rem;counter-reset:s}
 .step{border-top:1px solid var(--br);padding-top:1rem}
 .step h3::before{counter-increment:s;content:counter(s,decimal-leading-zero);display:block;margin-bottom:1rem;font:italic 400 5rem/1 var(--se);color:#0000;-webkit-text-stroke:1px var(--bm)}
@@ -142,7 +141,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .site-foot .wrap{align-items:start;gap:2rem}
 .site-foot b{font:400 1.5rem/1.2 var(--se)}
 .site-foot .concept{font-size:.8rem;margin:0 auto 1.5rem}
-/* Coloured page heads: full-bleed indigo, a selvedge stripe along the foot, photo on the right */
+/* Page heads: indigo, selvedge foot, photo right */
 .page-head{position:relative;color:var(--bi);background:var(--bd);border:0;padding-bottom:clamp(4rem,8vw,7rem);border-image:linear-gradient(0deg,var(--sv),var(--bd) 9px) fill 0//0 100vmax}
 .page-head.split{align-items:end}
 .page-head .kicker,.page-head .crumbs a,.page-head .lede,.page-head tbody th,.facts-strip dt{color:var(--bm)}
@@ -154,7 +153,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .page-head figure{margin:0;justify-self:end;width:100%;max-width:440px}
 .page-head .model-photo img{outline:1px dashed var(--bm);outline-offset:-9px}
 .keys{font:italic 400 clamp(1.2rem,1.8vw,1.5rem)/1.4 var(--se);color:var(--bm);max-width:48ch}
-/* Home: the specification example as a sheet, the closing quotation band in madder */
+/* Home: spec sheet, madder quotation band */
 .sheet{background:var(--sf);border:1px solid var(--ru);outline:1px dashed var(--ln);outline-offset:-9px;padding:1.6rem 1.8rem 1.2rem;box-shadow:0 30px 50px -40px #1a214266}
 .cta{color:#fbf2e8;background:var(--md);border:0;border-image:linear-gradient(var(--bd) 0 5px,#fbf2e8 5px 7px,var(--bd) 7px 9px,var(--md) 9px) fill 0//0 100vmax}
 .cta .section-head{background:linear-gradient(#fbf2e8 0 0) 0 100%/100% 1px no-repeat}
@@ -162,6 +161,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .cta a{text-decoration-color:#f3d9cf88}
 .cta .btn{background:#fbf2e8;color:#7c1d15;outline-color:#7c1d1566}
 .cta .btn:hover{background:var(--bd);color:#fff}
+@media print{html{print-color-adjust:exact}}
 /* Blanket tables share one column grid, so the five tables line up */
 @media(min-width:761px){.cols{table-layout:fixed}.cols tr>*{vertical-align:middle}.cols tr>:nth-child(-n+2){width:20%}.cols tr>:nth-child(3),.cols tr>:nth-child(4){width:13%}.cols tr>:nth-child(5){width:18%}.cols tr>:nth-child(6){width:16%;text-align:right}}
 @media(max-width:1000px){.stages{--c:2}.site-head .nav{gap:1.2rem}.families{grid-auto-columns:minmax(270px,44%)}}

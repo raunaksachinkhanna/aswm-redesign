@@ -29,6 +29,7 @@ if(rfq){
     const el=byId('f-'+key),v=params.get(key);
     if(v!==null&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v)))el.value=v;
   }
+  if(byId('f-bale').value)byId('f-bale').closest('details').open=true; // show a prefilled field
   rfq.noValidate=true; // our summary replaces browser pop-ups; without JS the browser still checks required fields
   const rules=[
     ['org','Enter your organisation or company name.',v=>v.trim()!==''],
@@ -74,6 +75,8 @@ if(rfq){
     const what=byId('f-product').value.trim()||byId('f-family').value; // family is optional, so the subject may have neither
     const subject='Bulk enquiry'+(what?': '+what:'');
     location.href='mailto:info@hansablankets.com?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    byId('preview').open=true; // no email app, or a body too long for it: the text stays one click from copying
+    byId('copy-state').textContent=' If no email opened, copy the enquiry and send it to info@hansablankets.com.';
   });
 }
 
@@ -97,32 +100,33 @@ if(rfq){
   rfq.addEventListener('input',refresh);refresh();byId('preview').hidden=false;
   byId('copy').onclick=async()=>{try{await navigator.clipboard.writeText(draft());byId('copy-state').textContent=' Copied.'}catch{const range=document.createRange();range.selectNodeContents(byId('summary'));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);byId('copy-state').textContent=' Text selected. Use your device’s copy command.'}};
 }
-// n = spec rows (under 10) once, then quantity length per keystroke. Time O(rows) on load, O(n) per input, auxiliary
+// n = spec rows (under 10) once, then quantity length per keystroke. Time O(rows) on load, O(n + links) per input, auxiliary
 // space O(n). Blanket model pages: estimates net order weight from the "Weight per blanket" row and carries the
-// quantity into the quotation link. Rows with two weights ("2,300 g or 2,400 g") get no estimate rather than a guess.
+// quantity into every quotation link on the page. A malformed quantity is reported on change (blur or Enter), not
+// on every keystroke, so screen readers are not interrupted while the number is typed. Rows with two weights ("2,300 g or 2,400 g") get no estimate rather than a guess.
 // Without JavaScript the page is unchanged.
 const quote=document.querySelector('.model a.btn[href*="#enquiry"]');
 const row=[...document.querySelectorAll('.model .spec th')].find(th=>th.textContent==='Weight per blanket');
 const per=/^(\d{1,3}(?:,\d{3})*) g$/.exec(row?row.nextElementSibling.textContent.trim():'');
 if(quote&&per){
-  const grams=Number(per[1].replace(/,/g,'')),base=quote.href,box=document.createElement('div');
+  const grams=Number(per[1].replace(/,/g,'')),box=document.createElement('div');
+  const links=[...document.querySelectorAll('main a[href*="#enquiry"]')].map(a=>[a,a.href]);
   box.className='estimate';
   box.innerHTML='<label for="est">Estimate order weight: quantity in pieces<input id="est" inputmode="numeric" autocomplete="off" placeholder="for example 5,000"></label><output for="est" aria-live="polite"></output>';
   const out=box.querySelector('output');
-  box.querySelector('input').addEventListener('input',event=>{
-    const v=event.target.value.trim(),kg=netWeightKg(v,grams),url=new URL(base);
-    if(kg!==null)url.searchParams.set('qty',String(parseQuantity(v,grams)));
-    quote.href=url.href;
-    out.textContent=kg!==null?'Net weight approx. '+kg.toLocaleString('en-GB',{maximumFractionDigits:1})+' kg (calculated from '+per[1]+' g per blanket, before packing).':v?'Enter a whole number of pieces, for example 5000.':'';
-  });
+  const show=event=>{
+    const v=event.target.value.trim(),kg=netWeightKg(v,grams);
+    for(const [a,base] of links){const url=new URL(base);if(kg!==null)url.searchParams.set('qty',String(parseQuantity(v,grams)));a.href=url.href}
+    out.textContent=kg!==null?'Net weight approx. '+kg.toLocaleString('en-GB',{maximumFractionDigits:1})+' kg (calculated from '+per[1]+' g per blanket, before packing).':v&&event.type==='change'?'Enter a whole number of pieces, for example 5000.':'';
+  };
+  box.querySelector('input').addEventListener('input',show);box.querySelector('input').addEventListener('change',show);
   quote.parentElement.before(box);
 }
-// n = 1 click. Time O(1), auxiliary space O(1). Light and dark switch. The dark palette is assets/dark.css, linked for
-// prefers-color-scheme: dark; choosing sets that link's media to all or not all and remembers it (a snippet in each
-// page head applies it before paint). Without JavaScript or storage the device setting decides. Trade-off: two states
-// (light, dark), not three, so one button is enough; clearing site data returns to the device setting.
-// While the device setting decides, a device switch (for example macOS "Auto" at sunset) re-syncs the button, or it
-// would report the old theme and its first press would change nothing.
+// n = 1 click. Time O(1), auxiliary space O(1). Light and dark switch: sets the media of the assets/dark.css link to
+// all or not all and remembers it (assets/theme.js applies it before paint). Without JavaScript or storage the device
+// setting decides. Trade-off: two states, not three, so one button; clearing site data returns to the device setting.
+// While the device decides, a device switch (macOS "Auto" at sunset) re-syncs the button, or its first press would
+// change nothing.
 const dark=byId('dark'),head=document.querySelector('.site-head .wrap');
 if(dark&&head){
   const button=document.createElement('button');
