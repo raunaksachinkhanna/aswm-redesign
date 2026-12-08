@@ -85,7 +85,11 @@ function tilesFor(columns, rows) {
     const out = [];
     if (shared('Finished size')) out.push(['Finished size', shared('Finished size')]);
     const w = value('Weight per blanket');
-    if (w) columns.forEach((c, i) => out.push([`${c}, weight per blanket`, w[i]]));
+    // Up to three models get a weight tile each; more than three would not fit, so one tile shows the range.
+    const grams = (w ?? []).map(x => /^([\d,]+) g$/.exec(x)?.[1]).filter(Boolean).map(x => Number(x.replace(/,/g, '')));
+    const fmt = n => `${n.toLocaleString('en-GB')} g`;
+    if (w && columns.length <= 3) columns.forEach((c, i) => out.push([`${c}, weight per blanket`, w[i]]));
+    else if (grams.length > 1) out.push(['Weight per blanket', `${fmt(Math.min(...grams))} to ${fmt(Math.max(...grams))}`]);
     return out.slice(0, 3);
   }
   const picks = [['Weight per blanket', 'Weight per blanket'], ['Finished size', 'Finished size'], ['Area weight', 'Area weight'],
@@ -142,7 +146,8 @@ export function specSheet(root, {eyebrow, title, subtitle, columns, rows, notes,
   }
 
   // Specification table.
-  const colX = columns.length > 1 ? [M + 165, M + 165 + (WIDTH - 165) / columns.length] : [M + 165];
+  // One x position per model column, evenly spaced after the label column (any number of columns, not only two).
+  const colX = columns.map((_, i) => M + 165 + i * (WIDTH - 165) / columns.length);
   const colW = (WIDTH - 165) / columns.length - 10;
   text('F2', 10, M, y, 'Specification');
   y -= 10;

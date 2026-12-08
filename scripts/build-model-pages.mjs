@@ -13,8 +13,8 @@ import {readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync}
 // Product photographs (from ASWM's own product pages) live in assets/img/models/<slug>.webp, with extra colourways
 // as <slug>-2.webp, <slug>-3.webp and so on. A model page shows them when the files exist.
 const PHOTOS = 'assets/img/models';
-// Colourway names for extra photographs, from the file names on aswm.com.
-const COLOURWAYS = {'super-cheviot-throw-2': 'grey checks', 'sunshine-throws-2': 'red', 'sunshine-throws-3': 'lavender', 'sunshine-throws-4': 'maroon'};
+// Colourway names for extra photographs, from the file names on aswm.com (galaxy-2: the owner's photograph, 8 Dec 2026).
+const COLOURWAYS = {'super-cheviot-throw-2': 'grey checks', 'galaxy-2': 'four assorted plaids', 'sunshine-throws-2': 'red', 'sunshine-throws-3': 'lavender', 'sunshine-throws-4': 'maroon'};
 import {join, resolve} from 'node:path';
 import {specSheet, pdfContent, pdfText} from './spec-pdf.mjs';
 export {pdfText, pdfContent};
@@ -146,13 +146,15 @@ export function specPdf(model, family, rows, root = ROOT_DIR) {
   return specSheet(root, {eyebrow: family.title, title: model.name, subtitle: 'Specification sheet', columns: [model.name],
     rows: rows.map(([l, v]) => [l, [v]]), notes: sheetNotes(rows), quote: `Request a quotation for ${model.name}`});
 }
+// "A", "A and B", "A, B and C". n = names. Time O(n), auxiliary space O(n).
+export const listNames = names => names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 // A family sheet with one column per model (the relief comparison). n = models x fields. Time O(n), space O(n).
 export function familyPdf(models, family, root = ROOT_DIR) {
   const specs = models.map(m => specRows(m).slice(1)); // fields plus calculated area weight, without the name row
   const labels = [...new Set(specs.flat().map(([l]) => l))];
   const rows = labels.map(l => [l, specs.map(s => s.find(([x]) => x === l)?.[1] ?? '')]);
   return specSheet(root, {eyebrow: family.title, title: `${family.title.replace(/s$/, '')} specifications`,
-    subtitle: models.map(m => m.name).join(' and '), columns: models.map(m => m.name), rows,
+    subtitle: listNames(models.map(m => m.name)), columns: models.map(m => m.name), rows,
     notes: ['Area weight is calculated from the nominal finished size (3 m²) and the published weight per blanket. It is not measured.',
       'Weights are nominal net weights and exclude packaging.', 'All values are subject to confirmation on order.'],
     quote: `Request a quotation for ${family.title.toLowerCase()}`});

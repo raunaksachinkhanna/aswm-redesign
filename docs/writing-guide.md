@@ -194,6 +194,8 @@ Procurement officers check what suppliers say. One claim we cannot prove damages
 - export quality, international quality, meets international standards
 - eco-friendly, sustainable, fireproof, hypoallergenic
 
+One owner-approved exception: the heading of the owner's own video, "Watch Why Recycled Wool Is More Eco-Friendly" (8 Dec 2026, recorded in `docs/copy-deck.md`). Use the word nowhere else.
+
 **Rules for specific claims**
 
 | Claim | Rule |
