@@ -162,3 +162,21 @@ test('familyPdf wraps a long model name inside its column instead of running int
   assert.doesNotMatch(pdf, new RegExp(`\\(${long}\\) Tj`));
   for (const l of lines) assert.match(pdf, new RegExp(`\\(${l}\\) Tj`));
 });
+
+test('unlabelled lines leave out values not published yet; the table keeps them, labelled', () => {
+  const page = buildAll(ROOT).get('models/galaxy.html');
+  assert.match(page, /<p class="keys">65% wool, 35% other fibres · 2,000 g<\/p>/);
+  assert.doesNotMatch(page, /<meta name="description" content="[^"]*To be confirmed/);
+  assert.match(page, /<th scope="row">Finished size<\/th><td>To be confirmed<\/td>/);
+});
+
+// The model page head aligns its text to the bottom of the main photo. A portrait main photo (Galaxy, 440 x 587, on
+// 8 Dec 2026) made the head so tall that the name and quotation button fell below the fold. Extra colourway photos
+// show as thumbnails, so only the main photo must be landscape.
+test('every model page leads with a landscape photo', () => {
+  for (const [path, html] of buildAll(ROOT)) {
+    if (!path.startsWith('models/')) continue;
+    const m = /<figure class="model-photo"><img src="[^"]+" width="(\d+)" height="(\d+)"/.exec(html);
+    if (m) assert.ok(Number(m[1]) >= Number(m[2]), `${path}: main photo is ${m[1]} x ${m[2]}; crop it to landscape`);
+  }
+});

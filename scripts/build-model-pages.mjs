@@ -160,12 +160,17 @@ export function familyPdf(models, family, root = ROOT_DIR) {
     quote: `Request a quotation for ${family.title.toLowerCase()}`});
 }
 
+// Table values that stand for "not published yet", rather than a specification.
+export const UNPUBLISHED = new Set(['To be confirmed']);
 function modelPage(model, family, siblings, {header, footer}, photos = [], pdf = null) {
   const rows = specRows(model);
   const calculated = rows.some(([, v]) => v.includes('(calculated)'));
-  const summary = model.fields.map(([, v]) => v).join(', ');
+  // The unlabelled lines (meta description, key line) leave out values that are not published yet, such as a size
+  // "To be confirmed": without its label the reader cannot tell which field it is. The table still shows it, labelled.
+  const known = model.fields.filter(([, v]) => !UNPUBLISHED.has(v));
+  const summary = known.map(([, v]) => v).join(', ');
   // The first three published fields (composition, size or width, weight) as one line under the name.
-  const keys = model.fields.filter(([l]) => l !== 'Colour').slice(0, 3).map(([, v]) => v).join(' · ');
+  const keys = known.filter(([l]) => l !== 'Colour').slice(0, 3).map(([, v]) => v).join(' · ');
   // Use the table's own quotation link; tables without one (fabric, yarn) get a link prefilled with family and product.
   if (!model.enquiry && !family.enquiry) throw new Error(`#${family.table}: "${model.name}" has no quotation link and the family has no enquiry name`);
   const href = model.enquiry ?? esc(`company.html?${new URLSearchParams({family: family.enquiry, product: model.name}).toString().replace(/\+/g, '%20')}#enquiry`);
