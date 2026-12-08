@@ -53,8 +53,12 @@ Fixed on the `ui-quality-pass` branch (8 Dec 2026), each with a check in `script
 30. Printing from Chrome dropped the indigo backgrounds but kept cream text, so page heads and model specifications printed nearly blank. Pages now print with their colours.
 31. A stored theme value other than light or dark forced the light theme; it is now ignored.
 32. Model specification tables and the company facts and contact tables had no accessible name; each is now named by its heading. The founder's citation was two adjacent links to the same image; it is now one.
+33. Between 761 and 1000 px the sticky header wraps to two lines (129 px), but anchors and focus cleared only 96 px, so a field or link reached with Shift+Tab sat under the header (WCAG 2.4.11). Scroll padding is now 9rem at those widths (`focusNotUnderHeader` in `scripts/qa.mjs`).
 
 ## Gaps against the brief
+
+- The enquiry form asks for "Quantity in pieces" for every family, but fabric is sold by length and yarn by weight. Changing the field (a unit choice, or a family-dependent label) needs the owner's decision and an update to `docs/rfq-form-spec.md`.
+- The facts strip ticker moves for 60 s at a time and pauses only on hover or keyboard focus, not on touch (WCAG 2.2.2). A pause button, or stopping after one pass, needs the owner's decision on the motion design.
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.

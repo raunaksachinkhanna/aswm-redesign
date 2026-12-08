@@ -162,9 +162,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .cta .btn{background:#fbf2e8;color:#7c1d15;outline-color:#7c1d1566}
 .cta .btn:hover{background:var(--bd);color:#fff}
 @media print{html{print-color-adjust:exact}}
-/* Blanket tables share one column grid, so the five tables line up */
+/* Blanket tables: one shared column grid */
 @media(min-width:761px){.cols{table-layout:fixed}.cols tr>*{vertical-align:middle}.cols tr>:nth-child(-n+2){width:20%}.cols tr>:nth-child(3),.cols tr>:nth-child(4){width:13%}.cols tr>:nth-child(5){width:18%}.cols tr>:nth-child(6){width:16%;text-align:right}}
-@media(max-width:1000px){.stages{--c:2}.site-head .nav{gap:1.2rem}.families{grid-auto-columns:minmax(270px,44%)}}
+@media(max-width:1000px){html{scroll-padding-top:9rem}.stages{--c:2}.site-head .nav{gap:1.2rem}.families{grid-auto-columns:minmax(270px,44%)}}
 @media(max-width:760px){
 html{scroll-padding-top:1rem}
 body{font-size:16px}

@@ -430,7 +430,27 @@ async function themeIgnoresBadValue({page, origin}) {
   await p.close();
 }
 
-const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
+// WCAG 2.4.11. n = focus stops (up to 80 Shift+Tab presses) x 2 widths. Time O(n), auxiliary space O(1). Between
+// 761 and 1000 px the sticky header wraps to two lines (about 130 px), so scroll-padding-top must clear it, or a field
+// reached backwards sits under the header.
+async function focusNotUnderHeader({page, origin}) {
+  for (const width of [1440, 820]) {
+    await page.setViewportSize({width, height: 700});
+    for (const name of ['company.html', 'blankets.html']) {
+      await page.goto(`${origin}/${name}`);
+      await page.evaluate(() => [...document.querySelectorAll('main a, main button, main input')].at(-1).focus());
+      for (let i = 0; i < 80; i++) {
+        await page.keyboard.press('Shift+Tab');
+        const hid = await page.evaluate(() => { const a = document.activeElement, h = document.querySelector('.site-head');
+          return a?.closest('main') && a.getBoundingClientRect().top < h.getBoundingClientRect().bottom - 2 ? a.id || a.textContent.trim().slice(0, 30) : null; });
+        if (hid) { fail(`focus ${name} @${width}px`, `"${hid}" is focused under the sticky header`); break; }
+      }
+    }
+  }
+  await page.setViewportSize({width: 1440, height: 900}); // later checks expect the desktop size
+}
+
+const FLOW_CHECKS = [focusNotUnderHeader, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
