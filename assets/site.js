@@ -121,6 +121,8 @@ if(quote&&per){
 // prefers-color-scheme: dark; choosing sets that link's media to all or not all and remembers it (a snippet in each
 // page head applies it before paint). Without JavaScript or storage the device setting decides. Trade-off: two states
 // (light, dark), not three, so one button is enough; clearing site data returns to the device setting.
+// While the device setting decides, a device switch (for example macOS "Auto" at sunset) re-syncs the button, or it
+// would report the old theme and its first press would change nothing.
 const dark=byId('dark'),head=document.querySelector('.site-head .wrap');
 if(dark&&head){
   const button=document.createElement('button');
@@ -137,5 +139,6 @@ if(dark&&head){
     document.startViewTransition(apply).finished.finally(()=>root.classList.remove('theming'));
   };
   head.append(button);
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',sync);
 }
 }

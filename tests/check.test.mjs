@@ -109,6 +109,8 @@ test('visibleText keeps copy and attribute text, drops markup, keeps line number
 
 test('jsStrings keeps only string literal copy and skips code strings', () => {
   assert.equal(jsStrings("if(!a&&b.tagName!=='SELECT')x='Request a quotation'"), 'Request a quotation');
+  assert.equal(jsStrings("matchMedia('(prefers-color-scheme: dark)')"), ''); // a media query is code
+  assert.equal(findStyle(jsStrings("x='Pick a color'")).length, 1); // copy is still checked
   assert.equal(jsStrings("addEventListener('submit',f)"), '');
 });
 

@@ -33,6 +33,13 @@ Added on the `order-weight-estimate` branch (7 Dec 2026):
 
 17. The home page promised a net weight calculator that the site did not have. Blanket model pages now estimate net order weight and pass the quantity to the enquiry form (JavaScript only; without it the page is unchanged).
 
+Fixed after a code review (8 Dec 2026), each with a test or QA check:
+
+18. The theme button kept reporting the old theme after the device switched between light and dark while a page was open (macOS "Auto"), so its first press changed nothing. It now re-syncs on the device change (`themeFollowsDevice` in `scripts/qa.mjs`).
+19. Family spec sheets: with three models and a shared size, one model's weight tile was dropped; a model with no weight got an empty tile; equal weights read "1,300 g to 1,300 g"; long model names could run into the next column.
+20. Browser QA checked only the first video; it now checks every video and that each player has its own title.
+21. The weekly audit failed with a generic error after a minute of setup when no auth secret is set. It now stops at once and names the secret to add (still to do: issue #18).
+
 ## Gaps against the brief
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
