@@ -33,7 +33,8 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 - Progressive enhancement: navigation, product data and the form must work without JavaScript.
 
 ## Storage rules
-- Budgets (enforced by `scripts/check.mjs`): working tree under 1.6 MB (raised from 1.5 MB by the owner, 1 Dec 2026, for the founder's citation); image 120 KB; hero 80 KB;
+- Budgets (enforced by `scripts/check.mjs`): working tree under 1.8 MB (1.5 MB, then 1.6 MB on 1 Dec 2026
+  for the founder's citation, then 1.8 MB on 8 Dec 2026 for the full-resolution citation, second video and Galaxy photos); image 120 KB; hero 80 KB;
   HTML 25 KB; CSS 16 KB (raised from 10 KB by the owner for dark mode and motion, then from 12 KB for the selvedge redesign, 7 Dec 2026); JS 10 KB; PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
   gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
