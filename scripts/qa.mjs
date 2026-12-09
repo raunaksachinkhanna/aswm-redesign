@@ -195,7 +195,15 @@ async function noForcedCapitals({page, where}) {
   if (caps.length) fail(where, `text-transform:uppercase on: ${caps.slice(0, 3).join('; ')}`);
 }
 
-const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast, noForcedCapitals];
+// n = .table-wrap boxes on the page. Time O(n), auxiliary space O(n). A box that scrolls sideways must take keyboard
+// focus itself or hold something focusable, or keyboard users cannot scroll it (axe scrollable-region-focusable).
+async function scrollRegionsFocusable({page, where}) {
+  const stuck = await page.$$eval('.table-wrap', els => els.filter(el => el.scrollWidth > el.clientWidth + 1
+    && el.tabIndex < 0 && !el.querySelector('a[href],button,input,select,textarea,[tabindex]')).map(el => el.querySelector('caption')?.textContent.trim() || 'table'));
+  if (stuck.length) fail(where, `sideways-scrolling table cannot take keyboard focus: ${stuck.join('; ')}`);
+}
+
+const PAGE_CHECKS = [noHorizontalOverflow, stackedTablesFit, headersDoNotBreakWords, worksWithoutJs, imagesLoad, textContrast, noForcedCapitals, scrollRegionsFocusable];
 
 // ---- Flow checks run once, with JavaScript on. Each receives {page, origin}. ----
 
@@ -225,6 +233,9 @@ async function enquiryErrorSummary({page, origin}) {
   if (r.invalid.join() !== 'f-name,f-email,f-phone,f-qty') fail(where, `aria-invalid on ${r.invalid.join()}`);
   if (r.org !== 'Test Org' || r.qty !== '1.5') fail(where, 'typed values were not kept');
   if (r.url.startsWith('mailto:')) fail(where, 'invalid form opened an email draft');
+  // A message inside the <label> becomes part of the field's name, so screen readers would read it twice.
+  const inLabel = await page.$$eval('#rfq label .err', els => els.map(el => el.id));
+  if (inLabel.length) fail(where, `error messages inside labels (${inLabel.join()}); keep them outside, linked by aria-describedby`);
   if (r.links.length) await page.click('#error-list a');
   if (await page.evaluate(() => document.activeElement?.id) !== 'f-name') fail(where, 'summary link does not focus its field');
   await page.fill('#f-name', 'Test Person');
@@ -236,6 +247,9 @@ async function enquiryErrorSummary({page, origin}) {
   await page.fill('#f-qty', '5,000');
   await page.evaluate(() => document.getElementById('rfq').requestSubmit());
   if (!(await page.evaluate(() => document.getElementById('errors').hidden))) fail(where, 'error summary still shown after a valid submit');
+  // Without an email app nothing visible happens, so the copyable text opens with a note naming the address.
+  const after = await page.evaluate(() => ({open: document.getElementById('preview').open, note: document.getElementById('copy-state').textContent}));
+  if (!after.open || !after.note.includes('info@hansablankets.com')) fail(where, 'a valid submit does not open the copyable enquiry with a fallback note');
   // The no-JS pattern must agree with parseQuantity, so a no-JS submit cannot carry a quantity JS would reject.
   const patternCases = {'5000': true, '5,000': true, '5 000': true, '10,00,000': true, '1,000,000': true,
     '1234,567': false, '1,234 567': false, '1.5': false, '0': false, '05000': false, '1,5': false, ['9'.repeat(30)]: false};
@@ -293,15 +307,22 @@ async function mobileMenu({page, origin}) {
 
 // n = 4 parameters. Time O(1), auxiliary space O(1).
 async function enquiryPrefill({page, origin}) {
-  const want = {family: 'Relief blankets', product: 'Afghan', qty: '5000', bale: '2 × 30 pcs + 1 × 40 pcs'};
+  const want = {family: 'Relief blankets', product: 'Afghan', qty: '5000', unit: 'metres', bale: '2 × 30 pcs + 1 × 40 pcs'};
   await page.goto(`${origin}/company.html?${new URLSearchParams(want)}#enquiry`);
   for (const [key, value] of Object.entries(want)) {
     const got = await page.inputValue('#f-' + key);
     if (got !== value) fail('enquiry prefill', `${key} is "${got}", expected "${value}"`);
   }
   if (!await page.isVisible('#preview')) fail('enquiry prefill', 'enquiry preview should be visible with JS on');
+  if (!await page.isVisible('#f-bale')) fail('enquiry prefill', 'a prefilled bale field is hidden inside a closed section');
   await page.goto(`${origin}/company.html?family=Not%20a%20family#enquiry`);
   if (await page.inputValue('#f-family') !== '') fail('enquiry prefill', 'unknown family should leave the select on "Choose one"');
+  // Fabric is sold by length and yarn by weight, so their quotation buttons choose the unit.
+  for (const [name, unit] of [['fabrics.html', 'metres'], ['yarn.html', 'kg']]) {
+    await page.goto(`${origin}/${name}`);
+    await page.click('main a.btn[href*="#enquiry"]');
+    if (await page.inputValue('#f-unit') !== unit) fail('enquiry prefill', `${name} quotation button should choose the unit ${unit}`);
+  }
 }
 
 // n = videos on the company page. Time O(n), auxiliary space O(n). Every thumbnail shows and links to YouTube; clicking
@@ -339,6 +360,9 @@ async function darkMode({page, origin}) {
       await page.goto(`${origin}/${name}`);
       await textContrast({page, where});
       await noHorizontalOverflow({page, where});
+      // Hovered buttons too: white on the dark theme's light accent was 2.2:1. Transitions take 0.2 s.
+      const btn = page.locator('main .btn:visible').first();
+      if (await btn.count()) { await btn.hover(); await page.waitForTimeout(300); await textContrast({page, where: where + ' button hover'}); await page.mouse.move(0, 0); }
       const r = await page.evaluate(() => ({bg: getComputedStyle(document.body).backgroundColor, logo: getComputedStyle(document.querySelector('.brand img')).filter}));
       const [R, G, B] = r.bg.match(/\d+/g).map(Number);
       if (R + G + B > 150) fail(where, `page background is not dark (${r.bg})`);
@@ -384,7 +408,111 @@ async function motionSafe({page, origin}) {
   if (names.join() !== 'none') fail('motion', `reduced motion still animates (${names.join()})`);
 }
 
-const FLOW_CHECKS = [enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe];
+// n = 1 model page, a few inputs. Time O(1), auxiliary space O(1). The order weight estimate carries the quantity into
+// every quotation link on the page, and reports a malformed quantity on change, not on every keystroke.
+async function orderEstimate({page, origin}) {
+  const where = 'order estimate';
+  await page.goto(`${origin}/models/afghan.html`);
+  const hrefs = () => page.$$eval('main a[href*="#enquiry"]', as => as.map(a => new URL(a.href).searchParams.get('qty')));
+  await page.fill('#est', '5,000');
+  const withQty = await hrefs();
+  if (withQty.length < 2 || withQty.some(q => q !== '5000')) fail(where, `quotation links carry qty ${JSON.stringify(withQty)}, expected 5000 on every link`);
+  if (!(await page.textContent('.estimate output')).includes('7,500 kg')) fail(where, '5,000 x 1,500 g should read 7,500 kg');
+  await page.fill('#est', '5.5');
+  if (await page.textContent('.estimate output')) fail(where, 'a malformed quantity is announced while it is still being typed');
+  await page.press('#est', 'Tab');
+  if (!(await page.textContent('.estimate output')).startsWith('Enter a whole number')) fail(where, 'a malformed quantity gets no message on change');
+  if ((await hrefs()).some(q => q !== null)) fail(where, 'quotation links keep an old quantity after it became invalid');
+}
+
+// n = 1 page. Time O(1), auxiliary space O(1). A stored theme value other than light or dark (edited or corrupted
+// storage) is ignored, so the device setting decides instead of a silent forced light theme.
+async function themeIgnoresBadValue({page, origin}) {
+  const p = await page.context().newPage();
+  await p.emulateMedia({colorScheme: 'dark'});
+  await p.addInitScript(() => { try { localStorage.setItem('theme', 'sepia'); } catch {} });
+  await p.goto(`${origin}/index.html`);
+  if (!await p.evaluate(() => matchMedia(document.getElementById('dark').media).matches)) fail('theme', 'an unknown stored theme overrides the device dark setting');
+  await p.close();
+}
+
+// WCAG 2.4.11. n = focus stops (up to 80 Shift+Tab presses) x 2 widths. Time O(n), auxiliary space O(1). Between
+// 761 and 1000 px the sticky header wraps to two lines (about 130 px), so scroll-padding-top must clear it, or a field
+// reached backwards sits under the header.
+async function focusNotUnderHeader({page, origin}) {
+  for (const width of [1440, 820]) {
+    await page.setViewportSize({width, height: 700});
+    for (const name of ['company.html', 'blankets.html']) {
+      await page.goto(`${origin}/${name}`);
+      await page.evaluate(() => [...document.querySelectorAll('main a, main button, main input')].at(-1).focus());
+      for (let i = 0; i < 80; i++) {
+        await page.keyboard.press('Shift+Tab');
+        const hid = await page.evaluate(() => { const a = document.activeElement, h = document.querySelector('.site-head');
+          return a?.closest('main') && a.getBoundingClientRect().top < h.getBoundingClientRect().bottom - 2 ? a.id || a.textContent.trim().slice(0, 30) : null; });
+        if (hid) { fail(`focus ${name} @${width}px`, `"${hid}" is focused under the sticky header`); break; }
+      }
+    }
+  }
+  await page.setViewportSize({width: 1440, height: 900}); // later checks expect the desktop size
+}
+
+// WCAG 2.2.2. n = 1 page. Time O(1), auxiliary space O(1). The ticker moves for more than 5 s, so with motion on a
+// checkbox pauses it (no JavaScript needed); with reduced motion nothing moves and the checkbox is hidden.
+// The form picks the unit for a family chosen by hand, refuses a past delivery date with a reachable message,
+// and accepts today. Card hover effects also show on keyboard focus.
+async function formExtras({page, origin}) {
+  const where = 'enquiry form extras';
+  await page.goto(`${origin}/company.html#enquiry`);
+  await page.selectOption('#f-unit', 'kg');
+  await page.selectOption('#f-family', 'Woollen fabric');
+  if (await page.inputValue('#f-unit') !== 'metres') fail(where, 'choosing Woollen fabric does not set the unit to metres');
+  await page.selectOption('#f-family', 'Not sure yet');
+  if (await page.inputValue('#f-unit') !== 'metres') fail(where, 'choosing Not sure yet changed the unit');
+  await page.selectOption('#f-family', 'Relief blankets');
+  if (await page.inputValue('#f-unit') !== 'pieces') fail(where, 'choosing a blanket family does not set the unit to pieces');
+  const today = await page.evaluate(() => {const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);});
+  if (await page.getAttribute('#f-date', 'min') !== today) fail(where, `delivery date min is not today (${today})`);
+  for (const [id, v] of [['#f-org', 'Org'], ['#f-name', 'A Name'], ['#f-email', 'a@b.org'], ['#f-phone', '+91 98765 43210'], ['#f-qty', '500']]) await page.fill(id, v);
+  await page.$eval('#f-date', el => { el.value = '2020-01-01'; });
+  await page.click('#rfq button[type=submit]');
+  const links = await page.$$eval('#error-list a', as => as.map(a => a.getAttribute('href')));
+  if (links.join() !== '#f-date') fail(where, `a past date should give one summary link to #f-date, got ${links.join() || 'none'}`);
+  else {
+    await page.waitForFunction(() => document.getElementById('f-date').checkVisibility(), null, {timeout: 2000}); // the packing panel opens
+    await page.click('#error-list a');
+    const r = await page.evaluate(() => ({focus: document.activeElement.id, msg: document.getElementById('e-date').textContent,
+      invalid: document.getElementById('f-date').getAttribute('aria-invalid')}));
+    if (r.focus !== 'f-date') fail(where, `the date summary link does not focus the field (focus on ${r.focus})`);
+    if (!r.msg || r.invalid !== 'true') fail(where, 'the date field has no inline message or aria-invalid');
+  }
+  await page.fill('#f-date', today);
+  if (await page.textContent('#e-date')) fail(where, 'the date message stays after choosing today');
+  await page.goto(`${origin}/index.html`);
+  await page.focus('.families>a');
+  await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); // keyboard focus, so :focus-visible applies
+  const lifted = await page.waitForFunction(() => getComputedStyle(document.activeElement).translate === '0px -5px', null, {timeout: 2000})
+    .then(() => true, () => false); // waits out the 0.4 s lift transition
+  if (!lifted) fail('cards', 'a product card shows no hover effect on keyboard focus');
+}
+
+async function tickerPause({page, origin}) {
+  const state = () => page.evaluate(() => getComputedStyle(document.querySelector('.facts-strip'), '::before').animationPlayState);
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await page.goto(`${origin}/index.html`);
+  if (!await page.isVisible('.pause')) fail('ticker', 'no visible pause control while the ticker moves');
+  else {
+    await page.check('.pause input');
+    await page.evaluate(() => document.activeElement.blur());
+    await page.mouse.move(0, 0);
+    if (await state() !== 'paused') fail('ticker', 'the pause checkbox does not pause the ticker');
+  }
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`${origin}/index.html`);
+  if (await page.isVisible('.pause')) fail('ticker', 'pause control shown under reduced motion, where nothing moves');
+  await page.emulateMedia({reducedMotion: null});
+}
+
+const FLOW_CHECKS = [focusNotUnderHeader, formExtras, tickerPause, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

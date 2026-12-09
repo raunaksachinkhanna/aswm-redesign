@@ -217,7 +217,7 @@ Some buyers use translation tools, magnification or software that reads the page
 - Use common words: "use" not "utilise", "buy" not "procure" in general text, "help" not "facilitate".
 - Spell out a short form the first time on each page: "minimum order quantity (MOQ)".
 - Never rely on colour alone to carry meaning. Say it in words as well.
-- Form labels say exactly what to enter: "Quantity in pieces", "Reply email". Error messages say how to fix the problem: "Enter the quantity as a whole number, for example 5000."
+- Form labels say exactly what to enter: "Quantity" beside a "Unit" choice, "Reply email". Error messages say how to fix the problem: "Enter the quantity as a whole number, for example 5000."
 
 **Image descriptions** (the short text read aloud in place of a photograph):
 

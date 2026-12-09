@@ -40,7 +40,31 @@ Fixed after a code review (8 Dec 2026), each with a test or QA check:
 20. Browser QA checked only the first video; it now checks every video and that each player has its own title.
 21. The weekly audit failed with a generic error after a minute of setup when no auth secret is set. It now stops at once and names the secret to add (still to do: issue #18).
 
+Fixed on the `ui-quality-pass` branch (8 Dec 2026), each with a check in `scripts/qa.mjs` or a unit test:
+
+22. Enquiry form errors sat inside each field's label, so screen readers read every message twice (as part of the field name and as its description). They now sit after the label.
+23. On a device with no email app, "Open email draft" did nothing visible. A valid submit now opens the enquiry text with a note to copy it to info@hansablankets.com.
+24. Hovered buttons in the dark theme were white on salmon, 2.2:1. They now use the theme's own text colour (8.3:1 dark, 6.2:1 light).
+25. On phones the case study comparison table scrolled sideways but could not take keyboard focus. It is now a named, focusable region.
+26. The order weight estimate carried the quantity into only one of the two quotation links on a model page; it now updates both. A malformed quantity is reported on change, not on every keystroke.
+27. A prefilled bale size was hidden inside the closed "Packing, delivery and sample requests" section; that section now opens.
+28. Screen readers read the facts strip ticker (two copies of the facts) as page text. It now has empty alternative text, and keyboard focus pauses it.
+29. In Windows contrast themes the theme button showed the same empty circle for light and dark. Its icon now keeps its fill.
+30. Printing from Chrome dropped the indigo backgrounds but kept cream text, so page heads and model specifications printed nearly blank. Pages now print with their colours.
+31. A stored theme value other than light or dark forced the light theme; it is now ignored.
+32. Model specification tables and the company facts and contact tables had no accessible name; each is now named by its heading. The founder's citation was two adjacent links to the same image; it is now one.
+33. Between 761 and 1000 px the sticky header wraps to two lines (129 px), but anchors and focus cleared only 96 px, so a field or link reached with Shift+Tab sat under the header (WCAG 2.4.11). Scroll padding is now 9rem at those widths (`focusNotUnderHeader` in `scripts/qa.mjs`).
+34. The enquiry form asked for "Quantity in pieces" for every family, but fabric is sold by length and yarn by weight. The field is now "Quantity" with a Unit choice (pieces, metres, kg). Fabric and yarn quotation links choose metres and kg.
+35. The facts strip ticker moves for 60 s at a time and paused only on hover or keyboard focus, not on touch (WCAG 2.2.2). A "Pause the moving text" checkbox now pauses it without JavaScript. It shows only when motion is on.
+36. Choosing Woollen fabric or Woollen yarn by hand did not change the unit. The family choice now sets it (fabric metres, yarn kg, blankets pieces; "Not sure yet" leaves it). Unit tests for `unitFor`; `formExtras` in `scripts/qa.mjs`.
+37. The delivery date accepted dates in the past. Its earliest date is now the visitor's local today, and an earlier date gets an inline message and a summary link, which opens the packing section so the link reaches the field. Unit tests for `localDate`; `formExtras`.
+38. The product cards, video thumbnails and swatches lifted or zoomed on hover only. The same effects now show on keyboard focus (`:focus-visible`).
+39. `company.html` (7) and `index.html` (1) carried inline style attributes, outside the CSS budget and out of reach of dark mode. They are now rules in `site.css`, with identical computed styles at 1280, 820 and 375 px, and `scripts/check.mjs` rejects any new style attribute.
+
+The CSS budget went from 16 KB to 17 KB and the JS budget from 10 KB to 11 KB for items 36 to 39 (owner's approval, 8 Dec 2026).
+
 ## Gaps against the brief
+
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.

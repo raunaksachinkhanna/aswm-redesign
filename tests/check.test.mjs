@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {BUDGETS, budgetFor, findBanned, findEmDashes, findAgencies, extractRefs, collectIds, checkRef, heroImages, imgsWithoutSize,
-  findStyle, visibleText, jsStrings, pdfLinks, sizeLabel} from '../scripts/check.mjs';
+  findStyle, findInlineStyles, visibleText, jsStrings, pdfLinks, sizeLabel} from '../scripts/check.mjs';
 import {readFileSync} from 'node:fs';
 
 const DASH = String.fromCharCode(0x2014);
@@ -124,4 +124,11 @@ test('pdfLinks and sizeLabel', () => {
   assert.equal(sizeLabel(2381), '(PDF, 3 KB)');
   assert.equal(sizeLabel(1024), '(PDF, 1 KB)');
   assert.equal(sizeLabel(0), '(PDF, 1 KB)');
+});
+
+test('findInlineStyles flags style attributes but not the word in text or other attributes', () => {
+  assert.deepEqual(findInlineStyles('<p>\n<h2 id="x" style="margin:0">'), [{line: 2, match: '<h2 id="x" style='}]);
+  assert.equal(findInlineStyles('<p>Our style guide</p><link rel="stylesheet" href="a.css">').length, 0);
+  assert.equal(findInlineStyles('<div data-style="a">').length, 0);
+  assert.equal(findInlineStyles('').length, 0);
 });

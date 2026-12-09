@@ -26,8 +26,8 @@ export const FAMILIES = [
   {page: 'blankets.html', table: 't-hotel', title: 'Hotel and hospital blankets', section: 'hotel'},
   {page: 'blankets.html', table: 't-trad', title: 'Traditional blankets and rugs', section: 'traditional'},
   {page: 'blankets.html', table: 't-life', title: 'Lifestyle blankets and throws', section: 'lifestyle'},
-  {page: 'fabrics.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', prefix: 'fabric-', enquiry: 'Woollen fabric'},
-  {page: 'yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', prefix: 'yarn-', enquiry: 'Woollen yarn'}
+  {page: 'fabrics.html', table: 't-fabric', title: 'Woollen fabric', section: 'fabric', prefix: 'fabric-', enquiry: 'Woollen fabric', unit: 'metres'},
+  {page: 'yarn.html', table: 't-yarn', title: 'Woollen yarn', section: 'yarn', prefix: 'yarn-', enquiry: 'Woollen yarn', unit: 'kg'}
 ];
 
 // Every generated page carries this line; cleanup only ever removes files that have it.
@@ -173,7 +173,7 @@ function modelPage(model, family, siblings, {header, footer}, photos = [], pdf =
   const keys = known.filter(([l]) => l !== 'Colour').slice(0, 3).map(([, v]) => v).join(' · ');
   // Use the table's own quotation link; tables without one (fabric, yarn) get a link prefilled with family and product.
   if (!model.enquiry && !family.enquiry) throw new Error(`#${family.table}: "${model.name}" has no quotation link and the family has no enquiry name`);
-  const href = model.enquiry ?? esc(`company.html?${new URLSearchParams({family: family.enquiry, product: model.name}).toString().replace(/\+/g, '%20')}#enquiry`);
+  const href = model.enquiry ?? esc(`company.html?${new URLSearchParams({family: family.enquiry, product: model.name, ...(family.unit && {unit: family.unit})}).toString().replace(/\+/g, '%20')}#enquiry`);
   const enquiry = /^(?:[a-z]+:|#|\/)/.test(href) ? href : '../' + href; // relative links move one folder up
   const others = siblings.filter(s => s !== model);
   const colour = model.fields.find(([l]) => l === 'Colour')?.[1];
@@ -214,7 +214,7 @@ ${gallery}</section>
 <section class="section split model" aria-labelledby="spec-h">
 <div>
 <h2 id="spec-h">Specifications</h2>
-<table class="spec"><tbody>
+<table class="spec" aria-labelledby="spec-h"><tbody>
 ${rows.map(([l, v]) => `<tr><th scope="row">${esc(l)}</th><td>${esc(v)}</td></tr>`).join('\n')}
 </tbody></table>
 ${calculated ? '<p class="note">Area weight is calculated from the finished size and weight. It is not measured.</p>\n' : ''}</div>

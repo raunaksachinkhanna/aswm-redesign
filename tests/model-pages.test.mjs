@@ -67,6 +67,22 @@ test('parseTable reads row and column tables and fails loudly on a bad one', () 
   assert.match(dollar.linked, />Rug \$&amp; Co<\/a>/); // linked text is literal; buildAll inserts it with a replacer function
 });
 
+test('every model page names its specification table after the Specifications heading', () => {
+  for (const [p, html] of buildAll(ROOT)) if (p.startsWith('models/')) {
+    assert.match(html, /<h2 id="spec-h">Specifications<\/h2>\n<table class="spec" aria-labelledby="spec-h">/, p);
+  }
+});
+
+test('fabric and yarn quotation links choose their unit; blanket links do not', () => {
+  const units = {'fabric-': 'unit=metres', 'yarn-': 'unit=kg'};
+  for (const [p, html] of buildAll(ROOT)) if (p.startsWith('models/')) {
+    const want = Object.entries(units).find(([prefix]) => p.startsWith('models/' + prefix))?.[1];
+    const links = html.match(/company\.html\?[^"]*#enquiry/g);
+    for (const href of links) assert.equal(href.includes('unit='), !!want, p);
+    if (want) assert.ok(links.every(href => href.includes(want)), p);
+  }
+});
+
 test('every generated page carries the generator marker', () => {
   for (const [p, html] of buildAll(ROOT)) if (p.startsWith('models/')) assert.ok(html.includes(MARKER), p);
 });
