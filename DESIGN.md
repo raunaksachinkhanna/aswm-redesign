@@ -1,61 +1,54 @@
-# Design brief: Khaddar & Floss
+# Design brief: Sample Room
 
 Unofficial concept redesign of aswm.com for bulk buyers: procurement officers at relief agencies, governments,
 institutions and exporters. They arrive with a tender and want to know fast whether a model fits and how to ask for a
-quotation. `CLAUDE.md` holds the rules; this file explains the choices. Adopted 9 Dec 2026, replacing "Warp & Weft".
+quotation. `CLAUDE.md` holds the rules; this file explains the choices. Adopted 9 Dec 2026, replacing "Khaddar &
+Floss" (same day) and "Warp & Weft".
 
 ## Concept
 
-Khaddar is the unbleached handloom cloth of Punjab; floss is the gold silk darned into it in phulkari. The site is
-the khaddar: quiet paper, iron type, ruled tables like the mill's ledger. The floss is used once, as a band of gold
-diamonds where a maroon page head meets the page and where the footer begins. Everything else is type, photographs
-and colour blocks, the way a design school would set an editorial page rather than a template.
-
-## Lessons taken from design-school sites (SCAD and peers)
-
-- One strong typeface at large sizes does the work that icons and ornaments do on template sites.
-- Colour arrives in whole blocks (maroon heads, iron mill band, marigold quotation band), not as accents everywhere.
-- Asymmetric editorial grid on the home page: headline across eight of twelve columns, lede and actions in the
-  remaining four, the photograph offset right with its caption in the empty left columns.
-- Real photography only, at its native size, never upscaled.
-- Almost nothing moves.
+Every mill has a sample room: white walls, swatches pinned edge to edge, a typed paper ticket on each. The site is
+that room. Walls are white, type is black, and the only colour on the page comes from ASWM's own blankets, fabric and
+yarn. The direction takes its cue from art-school and gallery sites such as SCAD's and from stark product walls:
+huge confident type, strict grid lines, real photography, almost no interface chrome.
 
 ## System
 
-- **Colour**, measured contrast: iron on paper 15.7:1; muted on paper 6.0:1; brick links on paper 7.4:1; paper on
-  maroon 11.8:1; muted on maroon 8.2:1; iron on marigold 8.1:1. Dark theme: paper on night 15.6:1, muted 8.0:1,
-  salmon links 9.3:1. Tokens in `:root` of `assets/site.css`; dark set in `assets/dark.css`.
-- **Type**: Young Serif (Noirblancrouge, SIL OFL) for headings and model names, subset to Latin, 16 KB, `swap`;
-  system sans for reading text and tabular figures. Gurmukhi uses the device's own font (Noto Sans Gurmukhi,
-  Gurmukhi MN, Raavi), so it costs nothing to load.
-- **Motif**: the phulkari diamond band, drawn in CSS (`--ph`), 16 px high. Two places only.
-- **Motion**: page transitions, the theme reveal, the opening photograph and the header shade. Off under reduced
-  motion.
+- **Colour**, measured contrast: ink on white 19.7:1; muted on white 6.7:1 and on cells 6.1:1; white on signal red
+  4.9:1 (large button text only); muted on black 8.3:1. Dark: ink 17.6:1, muted 7.8:1, black on signal red 7.0:1.
+  Signal red marks only the current page, matcher fits and button hover.
+- **Type**: system grotesk (Helvetica Neue, Helvetica, Arial) at 500 weight with tight tracking for headings, up to
+  10rem on the home page; system monospace for tags, labels, kickers and captions. No web fonts, so text appears at
+  once and costs no bytes. Gurmukhi uses the device's font.
+- **Grid**: 12 columns; 1 px black lines divide facts, families and mill steps like a spec sheet.
+- **Swatch wall**: product photos at 1 px gaps, full width. A typewriter tag with the model name appears on hover or
+  keyboard focus, and is always visible on touch screens, where there is no hover.
+- **Motion**: page transitions, the theme reveal, the opening photograph, the header shade, the swatch zoom. Off under
+  reduced motion.
 
 ## Mobile first
 
-Designed at 320 px up: single column, the quotation link as a full-width button under the navigation, tables as
-cards with a maroon top rule, two matcher fields per row, 44 px tap targets. Checked at 320, 390, 720 and 1440 px with
-and without JavaScript, plus phone and tablet profiles.
+Designed at 320 px up: single column, a two-across swatch wall with tags always visible, the quotation link as a
+full-width black button under the navigation, tables as ruled cards. Checked at 320, 390, 720 and 1440 px with and
+without JavaScript, plus phone and tablet profiles.
 
 ## AI-look audit (9 Dec 2026)
 
-| Tell | Before | Now |
-|---|---|---|
-| Kicker with a decorative line or dot above every heading | Yes | Plain small text; the home kicker gives Amritsar in Gurmukhi |
-| Arrows on links ("View specifications →") | Yes | Removed |
-| Numbered badges on cards, stroked "01 02 03" steps | Yes | Removed |
-| Cards that lift with a shadow on hover | Yes | Removed; titles underline on hover and focus |
-| Scrolling marquee of facts | Yes | Removed (also removes a WCAG 2.2.2 pause control) |
-| Fade-in on scroll for every section | Yes | Removed |
-| Dashed "stitch" outlines on every card | Yes | Hairline rules and solid colour blocks |
-| Centred hero with two buttons and three cards | No | Editorial 12-column hero |
-| Gradients, glassmorphism, emoji, stock photos, fake stats | No | No |
+| Tell | Now |
+|---|---|
+| Kicker with a decorative line or dot above every heading | Plain typewriter label; the home label gives Amritsar in Gurmukhi |
+| Arrows on links, numbered badges, stroked step numbers | Removed |
+| Cards that lift with a shadow on hover | Removed; titles underline on hover and focus |
+| Scrolling marquee, fade-in on scroll | Removed |
+| Rounded cards with identical padding | None; cells divided by grid lines |
+| Centred hero with two buttons and three cards | Editorial 12-column hero, then the swatch wall |
+| Gradients, glassmorphism, emoji, stock photos, fake stats | None |
+| Decorative cultural motifs used as ornament | None; Gurmukhi appears only as the city's name |
 
 ## Brief items not adopted, and why
 
-- **Truck-art or religious imagery**: phulkari is a textile craft and fits a woollen mill; religious symbols are
-  not used as decoration.
+- **Web font, phulkari or truck-art motifs**: the gallery direction lets products carry all colour and character;
+  the earlier phulkari version was judged too decorated.
 - **WhatsApp and call buttons, opening hours, LocalBusiness data, sitemap**: no verified number or hours are
   published for this concept, and the site is `noindex` because it is unofficial. The enquiry form keeps a Phone /
   WhatsApp field.

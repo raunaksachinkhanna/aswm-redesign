@@ -6,9 +6,9 @@ import {readFileSync} from 'node:fs';
 import {deflateSync, inflateSync} from 'node:zlib';
 
 const A4 = {w: 595, h: 842}, M = 48, RIGHT = A4.w - M, WIDTH = RIGHT - M;
-// The site's tokens: iron #1c1814, brick #8f2a1a, maroon #5a1612, floss gold #e3a531, muted #625a50, rule #c9bca6, tint #efe7d8.
-const INK = '0.110 0.094 0.078', RUST = '0.561 0.165 0.102', MUTED = '0.384 0.353 0.314', RULE = '0.788 0.737 0.651',
-  TINT = '0.937 0.906 0.847', WHITE = '1 1 1', SOFT = '0.86 0.82 0.75', MAROON = '0.353 0.086 0.071', GOLD = '0.890 0.647 0.192';
+// The site's tokens: ink #0b0b0b, muted #5c5c5c, rule #d9d9d6, tint #f5f5f3, signal red #d4351c (one thin line).
+const INK = '0.043 0.043 0.043', RUST = '0.043 0.043 0.043', MUTED = '0.361 0.361 0.361', RULE = '0.851 0.851 0.839',
+  TINT = '0.961 0.961 0.953', WHITE = '1 1 1', SOFT = '0.85 0.85 0.85', MAROON = '0.043 0.043 0.043', GOLD = '0.831 0.208 0.110';
 const CONTACTS = 'info@hansablankets.com  ·  +91 92160 14406  ·  +91 82830 33162';
 const COMPANY = 'Amritsar Swadeshi Textile Corporation Pvt. Ltd.';
 

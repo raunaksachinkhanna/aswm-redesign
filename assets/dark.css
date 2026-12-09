@@ -1,4 +1,5 @@
-/* Dark palette (night loom). Linked with media="(prefers-color-scheme: dark)"; the theme switch in site.js sets that
-   media to all (always dark) or not all (always light), so the palette is written once. */
-:root{color-scheme:dark;--bg:#14110e;--sf:#1d1915;--tn:#26211b;--ink:#f1e9dc;--mu:#b3a899;--ac:#f0a585;--on:#14110e;--er:#ff9a87;--ru:#2f2923;--ln:#4a4037;--fc:#8cb8ff;--bd:#3a0f0c;--bi:#f1e9dc;--bm:#e0bfae;--br:#5a2620;--fd:#5a4f44;--gd:#e8b04a;--ir:#0c0a08;--im:#b3a899}
+/* Dark palette (sample room after hours). Linked with media="(prefers-color-scheme: dark)"; the theme switch in
+   site.js sets that media to all (always dark) or not all (always light), so the palette is written once. */
+:root{color-scheme:dark;--bg:#0b0b0b;--sf:#161616;--tn:#1f1f1f;--ink:#f2f2f0;--mu:#a3a3a3;--ac:#f2f2f0;--hi:#ff6a4d;--on:#0b0b0b;--er:#ff8a7a;--ru:#2a2a2a;--ln:#f2f2f0;--fc:#8cb8ff;--bd:#000;--bi:#f2f2f0;--bm:#a3a3a3;--br:#2e2e2e;--fd:#6e6e6e;--gd:#f2f2f0}
 .brand img{filter:brightness(0) invert(.93)}
+.band,.site-foot{border-top:1px solid var(--ru)}
