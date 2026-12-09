@@ -279,6 +279,7 @@ async function keyboardFocus({page, origin}) {
       const r = await page.evaluate(() => {
         const el = document.activeElement;
         if (!el || el === document.body || el === window.__prev) return {done: true}; // Firefox leaves focus on the last stop when Tab exits the page
+        if (window.__prev && el.classList.contains('skip')) return {done: true}; // some Chrome builds wrap from the last stop to the first
         const cs = getComputedStyle(el), rect = el.getBoundingClientRect();
         const label = el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + ' "' + (el.textContent || el.value || '').trim().slice(0, 30) + '"';
         const backwards = window.__prev && !(window.__prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -295,14 +296,14 @@ async function keyboardFocus({page, origin}) {
   }
 }
 
-// n = 1 page. Time O(1), auxiliary space O(1). On phones the four nav links show straight away, with no Menu button.
+// n = 1 page. Time O(1), auxiliary space O(1). On phones the four nav links and the quotation link show straight away, with no Menu button.
 async function mobileMenu({page, origin}) {
   await page.setViewportSize({width: 320, height: 700});
   await page.goto(`${origin}/index.html`);
   const r = await page.evaluate(() => ({toggle: !!document.querySelector('.nav-toggle'),
     shown: [...document.querySelectorAll('.site-head nav a')].filter(a => a.getClientRects().length > 0).length}));
   if (r.toggle) fail('mobile menu', 'a Menu button is still added');
-  if (r.shown !== 4) fail('mobile menu', `${r.shown} of 4 nav links visible on a 320 px phone`);
+  if (r.shown !== 5) fail('mobile menu', `${r.shown} of 5 nav links visible on a 320 px phone`);
 }
 
 // n = 4 parameters. Time O(1), auxiliary space O(1).
@@ -456,10 +457,8 @@ async function focusNotUnderHeader({page, origin}) {
   await page.setViewportSize({width: 1440, height: 900}); // later checks expect the desktop size
 }
 
-// WCAG 2.2.2. n = 1 page. Time O(1), auxiliary space O(1). The ticker moves for more than 5 s, so with motion on a
-// checkbox pauses it (no JavaScript needed); with reduced motion nothing moves and the checkbox is hidden.
-// The form picks the unit for a family chosen by hand, refuses a past delivery date with a reachable message,
-// and accepts today. Card hover effects also show on keyboard focus.
+// n = 1 page. Time O(1), auxiliary space O(1). The form picks the unit for a family chosen by hand, refuses a past delivery date with a reachable message,
+// and accepts today. The card hover effect (title underline) also shows on keyboard focus.
 async function formExtras({page, origin}) {
   const where = 'enquiry form extras';
   await page.goto(`${origin}/company.html#enquiry`);
@@ -490,36 +489,67 @@ async function formExtras({page, origin}) {
   await page.goto(`${origin}/index.html`);
   await page.focus('.families>a');
   await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); // keyboard focus, so :focus-visible applies
-  const lifted = await page.waitForFunction(() => getComputedStyle(document.activeElement).translate === '0px -5px', null, {timeout: 2000})
+  const lifted = await page.waitForFunction(() => getComputedStyle(document.activeElement.querySelector('h3')).textDecorationLine.includes('underline'), null, {timeout: 2000})
     .then(() => true, () => false); // waits out the 0.4 s lift transition
   if (!lifted) fail('cards', 'a product card shows no hover effect on keyboard focus');
 }
 
-async function tickerPause({page, origin}) {
-  const state = () => page.evaluate(() => getComputedStyle(document.querySelector('.facts-strip'), '::before').animationPlayState);
-  await page.emulateMedia({reducedMotion: 'no-preference'});
-  await page.goto(`${origin}/index.html`);
-  if (!await page.isVisible('.pause')) fail('ticker', 'no visible pause control while the ticker moves');
-  else {
-    await page.check('.pause input');
-    await page.evaluate(() => document.activeElement.blur());
-    await page.mouse.move(0, 0);
-    if (await state() !== 'paused') fail('ticker', 'the pause checkbox does not pause the ticker');
-  }
-  await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.goto(`${origin}/index.html`);
-  if (await page.isVisible('.pause')) fail('ticker', 'pause control shown under reduced motion, where nothing moves');
-  await page.emulateMedia({reducedMotion: null});
+
+// Tender specification matcher. n = blanket rows (31). Time O(n), auxiliary space O(n). Typed figures mark fits and
+// misses, survive a reload through the address, carry into the enquiry form, and Clear restores every row.
+async function specMatcher({page, origin}) {
+  const where = 'spec matcher';
+  await page.goto(`${origin}/blankets.html`);
+  if (!(await page.isVisible('#match'))) return fail(where, 'matcher not shown with JavaScript');
+  await page.fill('#m-w', '150'); await page.fill('#m-l', '200'); await page.fill('#m-tol', '3');
+  const r = await page.evaluate(() => ({fit: document.querySelectorAll('tr.fit').length, miss: document.querySelectorAll('tr.miss').length,
+    count: document.querySelector('.m-count')?.textContent, url: location.search, quote: document.querySelector('#m-out a.btn')?.href}));
+  if (!r.fit || !r.miss) fail(where, `expected fits and misses, got ${r.fit} and ${r.miss}`);
+  if (!r.count?.startsWith(`${r.fit} of `)) fail(where, `count reads "${r.count}"`);
+  if (!r.url.includes('w=150')) fail(where, 'figures not kept in the address');
+  if (!r.quote?.includes('msg=')) fail(where, 'quotation link does not carry the specification');
+  await page.reload();
+  if (await page.inputValue('#m-l') !== '200') fail(where, 'figures lost on reload');
+  await page.fill('#m-wool', 'abc');
+  if (await page.getAttribute('#m-wool', 'aria-invalid') !== 'true') fail(where, 'invalid figure not flagged');
+  await page.click('.m-clear');
+  await page.waitForFunction(() => !document.querySelector('tr.miss, tr.fit'));
+  await page.goto(r.quote);
+  if (!(await page.inputValue('#f-msg')).startsWith('Tender specification: size 150 × 200 cm')) fail(where, 'enquiry message not prefilled');
 }
 
-const FLOW_CHECKS = [focusNotUnderHeader, formExtras, tickerPause, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
+// Fig. 1, the fibre field. n = fibres (at most 2,400). Time O(n) per frame, auxiliary space O(n). With JavaScript the
+// section shows, the canvas has paint, and the toggle cards and releases the fibres; under reduced motion a still
+// frame is painted and no animation frame keeps running.
+async function fibreField({page, origin}) {
+  const where = 'fibre field';
+  await page.goto(`${origin}/index.html`);
+  if (!(await page.isVisible('.fibres canvas'))) return fail(where, 'section not shown with JavaScript');
+  await page.locator('.fibres').scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+  const lit = () => page.evaluate(() => { const c = document.querySelector('.fibres canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 0; i < d.length; i += 64) if (d[i] > 120 || d[i + 1] > 120) n++; return n; });
+  if ((await lit()) < 20) fail(where, 'canvas has no fibres painted');
+  await page.click('.fib-btn');
+  if (await page.getAttribute('.fib-btn', 'aria-pressed') !== 'true') fail(where, 'toggle does not report pressed');
+  await page.click('.fib-btn');
+  if (await page.getAttribute('.fib-btn', 'aria-pressed') !== 'false') fail(where, 'toggle does not release');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`${origin}/index.html`); await page.locator('.fibres').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  if ((await lit()) < 20) fail(where, 'no still frame under reduced motion');
+  const moving = await page.evaluate(() => new Promise(done => { let n = 0; const c = document.querySelector('.fibres canvas'), x = c.getContext('2d');
+    const a = x.getImageData(0, 0, 40, 40).data.join(); setTimeout(() => done(a !== x.getImageData(0, 0, 40, 40).data.join()), 500); }));
+  if (moving) fail(where, 'still animating under reduced motion');
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+}
+
+const FLOW_CHECKS = [specMatcher, focusNotUnderHeader, formExtras, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue, fibreField];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox
   const pw = loadPlaywright();
   if (!['chromium', 'webkit', 'firefox'].includes(engine)) throw new Error(`QA_BROWSER must be chromium, webkit or firefox, not ${engine}`);
   const {server, origin} = await serve();
-  const browser = await pw[engine].launch();
+  const browser = await pw[engine].launch(engine === 'chromium' && process.env.PW_EXECUTABLE ? {executablePath: process.env.PW_EXECUTABLE} : {});
   const ACTION_MS = 5000;
   await mkdir(SHOTS, {recursive: true});
   try {

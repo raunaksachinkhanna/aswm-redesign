@@ -6,9 +6,9 @@ import {readFileSync} from 'node:fs';
 import {deflateSync, inflateSync} from 'node:zlib';
 
 const A4 = {w: 595, h: 842}, M = 48, RIGHT = A4.w - M, WIDTH = RIGHT - M;
-// The site's tokens: indigo #1a2142, madder #a3271c, muted #575c70, rule #c4b8a2, tint #e8dfcf.
-const INK = '0.102 0.129 0.259', RUST = '0.639 0.153 0.110', MUTED = '0.341 0.361 0.439', RULE = '0.769 0.722 0.635',
-  TINT = '0.910 0.875 0.812', WHITE = '1 1 1', SOFT = '0.86 0.82 0.75';
+// The site's tokens: ink #0b0b0b, muted #5c5c5c, rule #d9d9d6, tint #f5f5f3, signal red #d4351c (one thin line).
+const INK = '0.043 0.043 0.043', RUST = '0.043 0.043 0.043', MUTED = '0.361 0.361 0.361', RULE = '0.851 0.851 0.839',
+  TINT = '0.961 0.961 0.953', WHITE = '1 1 1', SOFT = '0.85 0.85 0.85', MAROON = '0.043 0.043 0.043', GOLD = '0.831 0.208 0.110';
 const CONTACTS = 'info@hansablankets.com  ·  +91 92160 14406  ·  +91 82830 33162';
 const COMPANY = 'Amritsar Swadeshi Textile Corporation Pvt. Ltd.';
 
@@ -125,7 +125,8 @@ export function specSheet(root, {eyebrow, title, subtitle, columns, rows, notes,
   const right = (size, y, str, colour) => text('F1', size, (RIGHT - textWidth(str, size)).toFixed(2), y, str, colour);
 
   // Accent bar, logo, company and contact block.
-  fill(RUST, 0, A4.h - 6, A4.w, 6);
+  fill(MAROON, 0, A4.h - 6, A4.w, 6);
+  fill(GOLD, 0, A4.h - 8, A4.w, 2);
   const s = 46 / 320.31;
   ops.push(`q ${INK} rg ${INK} RG ${(0.7 / s).toFixed(2)} w ${s.toFixed(5)} 0 0 ${(-s).toFixed(5)} ${M} 806 cm\n${logoOps(root)}\nQ`);
   ops.push(`${SOFT} RG 0.6 w 92 764 m 92 802 l S`);

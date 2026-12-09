@@ -1,0 +1,20 @@
+/* Tender specification matcher (blankets.html only). Phones first: two figures per row, four from 760 px. */
+.match{border:1px solid var(--ink);background:var(--sf);padding:clamp(1rem,4vw,2rem)}
+.match .section-head{margin-top:0;border-top:0;padding-top:0}
+.match .fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1rem;max-width:none;align-items:end}
+.match label{display:grid;gap:.3rem;font-weight:500}
+.match label .muted{font-weight:400;font-size:.85rem}
+.match input{width:100%;min-height:2.75rem;font:inherit;font-variant-numeric:tabular-nums}
+.m-clear{min-height:2.75rem;font:inherit;background:none;color:var(--ink);border:1px solid var(--ink);padding:.5rem .9rem;cursor:pointer}
+.m-clear:hover{background:var(--ink);color:var(--bg)}
+.m-out{margin-top:1.2rem}
+.m-count{font:500 clamp(1.6rem,4vw,2.4rem)/1.1 var(--se);letter-spacing:-.03em;margin:0 0 .8rem}
+.m-out ul{list-style:none;padding:0;margin:0 0 1.2rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.m-out li{border:1px solid var(--ru);border-left:3px solid var(--hi);padding:.45rem .7rem;display:flex;flex-direction:column}
+.m-out li span{font-size:.85rem;color:var(--mu)}
+tr.miss{opacity:.32}
+tr.fit>th{box-shadow:inset 4px 0 var(--hi)}
+@media (min-width:760px){.match .fields{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:760px){tr.fit{box-shadow:inset 5px 0 var(--hi)}tr.fit>th{box-shadow:none}}
+@media (prefers-reduced-motion:no-preference){tbody tr{transition:opacity .3s var(--e)}}
+@media print{.match{display:none}tr.miss{opacity:1}}

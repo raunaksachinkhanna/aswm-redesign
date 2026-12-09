@@ -30,7 +30,7 @@ const byId=id=>document.getElementById(id);
 const rfq=byId('rfq');
 if(rfq){
   const params=new URLSearchParams(location.search);
-  for(const key of ['family','product','qty','unit','bale']){ // a select only takes a value it has, else it shows blank
+  for(const key of ['family','product','qty','unit','bale','msg']){ // a select only takes a value it has, else it shows blank
     const el=byId('f-'+key),v=params.get(key);
     if(v!==null&&(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===v)))el.value=v;
   }

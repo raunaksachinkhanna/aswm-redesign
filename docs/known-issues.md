@@ -63,9 +63,42 @@ Fixed on the `ui-quality-pass` branch (8 Dec 2026), each with a check in `script
 
 The CSS budget went from 16 KB to 17 KB and the JS budget from 10 KB to 11 KB for items 36 to 39 (owner's approval, 8 Dec 2026).
 
+Added on the `spec-matcher` branch (9 Dec 2026), after a competitor review (Panipat and Ludhiana mills sell through
+marketplace listings with a price and MOQ but no model specifications; humanitarian tenders state size, tolerance and
+g/m² ranges), each with a unit test or a check in `scripts/qa.mjs`:
+
+40. Tender specification matcher on `blankets.html`: width, length, tolerance, minimum weight, area weight range and
+    minimum wool share. Fitting models stay in full colour, others dim, and fits are listed with their calculated area
+    weight. Models with no confirmed size are reported as "ask ASWM", never as fits. The figures live in the address,
+    so a buyer can forward the filtered page to a colleague, and the quotation link carries them into the enquiry
+    message. Hidden without JavaScript; the tables are unchanged (`tests/match.test.mjs`, `specMatcher`).
+41. Every page header has a "Request a quotation" link to the enquiry form (closes the `docs/rfq-form-spec.md` gap). On
+    phones it is a full-width button under the navigation, never inside a menu (`mobileMenu`, device QA).
+42. The home page and case study have Open Graph and Twitter card tags with a 1200 x 630 JPEG share image, so a link
+    shared on LinkedIn shows a preview card.
+43. `scripts/qa.mjs` and `scripts/qa-devices.mjs` accept `PW_EXECUTABLE` (a system Chrome) and `QA_ENGINES`, and the
+    keyboard check treats a wrap from the last Tab stop to the skip link as leaving the page (some Chrome builds do
+    this; it failed on `main` too).
+
+The working tree budget went from 1.8 MB to 1.9 MB for items 40 to 42 (owner's request, 9 Dec 2026).
+
+Revamp on the `revamp-sample-room` branch (9 Dec 2026, owner's request; replaces the Khaddar & Floss look of the
+`redesign-phulkari` branch), each checked by `scripts/qa.mjs`:
+
+44. New look, "Sample Room" (see `DESIGN.md`): white walls, black grotesk type, typewriter tags, 1 px grid lines,
+    signal red for the current page and fits. No web fonts. Spec sheets and the share image match.
+45. Home: the swatch wall moved directly under the hero and runs edge to edge; tags appear on hover and focus, and
+    are always visible on touch screens.
+46. Template patterns removed: link arrows, card badges and lifts, stroked step numbers, kicker rules, scroll fades and
+    the facts ticker (with its pause control and QA check). The card check now expects a title underline on focus.
+47. Fig. 1, the fibre field on the home page (`assets/fibres.js`, `tests/fibres.test.mjs`, `fibreField` in QA): a live
+    Van Gogh-palette painting of wool fibres that the pointer stirs and a button cards straight. Accent colour moved
+    from signal red to ultramarine, with chrome yellow swatch tags.
+
 ## Gaps against the brief
 
 
 - Unconfirmed packing, commercial and registration details are left off the pages (by choice, see README). `docs/copy-deck.md` lists them.
+- Safari (WebKit) and Firefox device QA for items 40 to 42 is still to run: only Chrome could be installed in the
+  session that built them.
 - The privacy note doesn't yet say how ASWM keeps enquiry data.
-- `docs/rfq-form-spec.md` says every page header links to the form. The headers do not; adding the link to every page needs about 3.5 KB of the working tree budget.

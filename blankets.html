@@ -8,16 +8,17 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="assets/img/hansa.svg">
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/match.css">
 <link rel="stylesheet" href="assets/dark.css" media="(prefers-color-scheme: dark)" id="dark">
 <script src="assets/theme.js"></script>
 <link rel="stylesheet" href="assets/motion.css" media="(prefers-reduced-motion: no-preference)">
-<script src="assets/site.js" defer></script>
+<script src="assets/site.js" defer></script><script src="assets/match.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head"><div class="wrap">
 <a class="brand" href="index.html"><img src="assets/img/hansa.svg" alt="Hansa" width="49" height="64"><span>Amritsar Swadeshi <span class="accent">Textile Corporation</span></span></a>
-<nav class="nav" aria-label="Main"><a href="blankets.html" aria-current="page">Blankets</a><a href="fabrics.html">Fabrics</a><a href="yarn.html">Yarn</a><a href="company.html">Company &amp; Contact</a></nav>
+<nav class="nav" aria-label="Main"><a href="blankets.html" aria-current="page">Blankets</a><a href="fabrics.html">Fabrics</a><a href="yarn.html">Yarn</a><a href="company.html">Company &amp; Contact</a><a class="nav-q" href="company.html#enquiry">Request a quotation</a></nav>
 </div></header>
 <main id="main">
 
@@ -30,6 +31,15 @@
 <nav class="jump" aria-label="On this page"><a href="#relief">Relief</a><a href="#institutional">Army, police and railway</a><a href="#hotel">Hotel and hospital</a><a href="#traditional">Traditional</a><a href="#lifestyle">Lifestyle</a></nav>
 </div>
 <ul class="swatches"><li><a href="models/ankur-throw.html"><img src="assets/img/models/ankur-throw.webp" width="440" height="352" alt="" decoding="async"><span>Ankur Throw</span></a></li><li><a href="models/gold-cup.html"><img src="assets/img/models/gold-cup.webp" width="440" height="352" alt="" decoding="async"><span>Gold Cup</span></a></li><li><a href="models/scarlet.html"><img src="assets/img/models/scarlet.webp" width="440" height="352" alt="" decoding="async"><span>Scarlet</span></a></li><li><a href="models/sun-valley-blanket.html"><img src="assets/img/models/sun-valley-blanket.webp" width="440" height="352" alt="" decoding="async"><span>Sun Valley</span></a></li></ul>
+</section>
+
+<section class="section match" id="match-tool" aria-labelledby="mh" hidden>
+<div class="section-head"><h2 id="mh">Match your tender specification</h2></div>
+<p class="muted">Type the figures from your tender and leave the rest blank. Models that fit stay in full colour below. Area weight is calculated from nominal size and weight. Share this page's address and colleagues see the same figures.</p>
+<form id="match" class="fields" aria-label="Tender specification">
+<label for="m-w">Width <span class="muted">cm</span><input id="m-w" name="w" inputmode="numeric" autocomplete="off"></label><label for="m-l">Length <span class="muted">cm</span><input id="m-l" name="l" inputmode="numeric" autocomplete="off"></label><label for="m-tol">Tolerance <span class="muted">± %</span><input id="m-tol" name="tol" inputmode="decimal" autocomplete="off"></label><label for="m-min">Weight per blanket <span class="muted">at least, g</span><input id="m-min" name="min" inputmode="numeric" autocomplete="off"></label><label for="m-gmin">Area weight from <span class="muted">g/m²</span><input id="m-gmin" name="gmin" inputmode="numeric" autocomplete="off"></label><label for="m-gmax">Area weight to <span class="muted">g/m²</span><input id="m-gmax" name="gmax" inputmode="numeric" autocomplete="off"></label><label for="m-wool">Wool <span class="muted">at least, %</span><input id="m-wool" name="wool" inputmode="numeric" autocomplete="off"></label><button type="reset" class="m-clear">Clear figures</button>
+</form>
+<div id="m-out" class="m-out" aria-live="polite"></div>
 </section>
 
 <section class="section" id="relief" aria-labelledby="rh">
