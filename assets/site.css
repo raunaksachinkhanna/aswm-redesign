@@ -211,3 +211,5 @@ th,td{padding:.5rem .6rem}
 .swatches span{position:absolute;inset:auto 0 0;padding:.45rem .8rem;font:italic 1.05rem/1.2 var(--se);background:#1a2142e6}
 .page-head .swatches{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,440px);justify-self:end}
 @media(max-width:760px){.swatches{grid-template-columns:repeat(3,minmax(0,1fr))}.swatches span{font-size:.9rem}.page-head .swatches{justify-self:start}}
+.nav .nav-q{background:var(--ac);color:var(--on);padding:.4rem .8rem;outline-offset:3px}.nav .nav-q:hover{background:var(--ink);color:var(--bg)}
+@media(max-width:760px){.site-head .nav{row-gap:.5rem}.nav .nav-q{flex-basis:100%;text-align:center;padding:.65rem}}

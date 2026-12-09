@@ -31,6 +31,8 @@ Works on GitHub Pages or any static host as-is.
 
 ## How it works
 
+- "Match your tender specification" on the blankets page: type size, tolerance, weight, g/m² and wool share, and the models that fit are marked. The address keeps the figures, so the page can be forwarded, and the quotation link carries them into the enquiry.
+- "Request a quotation" sits in every page header.
 - "Enquire" links carry the family and model into the enquiry form.
 - "Open email draft" opens the visitor's own email app. Nothing is sent or stored by the site, and it does not place an order.
 - Navigation, product information and the form work without JavaScript.

@@ -5,7 +5,8 @@ blankets, woollen fabric and yarn). Portfolio piece, not affiliated with ASWM. A
 humanitarian, government, NGO and export buyers ordering in bulk. Goal: qualified bulk enquiries. Design: minimal.
 
 Static site, no build step: `index.html`, `blankets.html`, `fabrics.html`, `yarn.html`,
-`company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. `models/*.html` are generated from the
+`company.html`, `assets/site.css`, `assets/site.js`, `assets/img/`, one PDF. The tender specification matcher on
+`blankets.html` is `assets/match.js` and `assets/match.css`, loaded on that page only. Design brief: `DESIGN.md`. `models/*.html` are generated from the
 product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet each in `assets/specs/`: edit the tables,
   then rebuild; never edit model pages or spec sheets by hand. Docs in `docs/` (claims register:
 `docs/copy-deck.md`). Tooling: `scripts/check.mjs`, `scripts/qa.mjs`, `tests/`. Agents: `.claude/agents/`.
@@ -29,16 +30,19 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
   (quantity x 1,500 g must stay a safe integer).
 - Watch hidden costs: DOM queries or layout reads inside loops, string building in loops, copies, sorts.
 - Simple and clear beats clever. Measure before optimising. Do not mutate inputs. Iterate, don't recurse deeply.
-- Test small, boundary and large inputs. Pure logic lives in `assets/site.js` behind `typeof module` exports.
+- Test small, boundary and large inputs. Pure logic lives in `assets/site.js` (or `assets/match.js`) behind `typeof module` exports.
 - Progressive enhancement: navigation, product data and the form must work without JavaScript.
 
 ## Storage rules
-- Budgets (enforced by `scripts/check.mjs`): working tree under 1.8 MB (1.5 MB, then 1.6 MB on 1 Dec 2026
-  for the founder's citation, then 1.8 MB on 8 Dec 2026 for the full-resolution citation, second video and Galaxy photos); image 120 KB; hero 80 KB;
+- Budgets (enforced by `scripts/check.mjs`): working tree under 1.9 MB (1.5 MB, then 1.6 MB on 1 Dec 2026
+  for the founder's citation, then 1.8 MB on 8 Dec 2026 for the full-resolution citation, second video and Galaxy photos, then 1.9 MB on 9 Dec 2026
+  for the header quotation link on every page, the specification matcher and the share image, owner's request); image 120 KB; hero 80 KB;
   HTML 25 KB; CSS 17 KB (raised from 10 KB by the owner for dark mode and motion, then from 12 KB for the selvedge redesign, 7 Dec 2026, then from 16 KB on 8 Dec 2026 for focus styles and moving inline styles into CSS); JS 11 KB (raised from 10 KB on 8 Dec 2026 for the unit switch and delivery date check); PDF 100 KB.
 - Images: commit only AVIF + WebP at the sizes used in srcset, with width and height. Sources go in the
   gitignored `/source-images/`. Exception: product photos in `assets/img/models/` are WebP only (400 px, from
-  aswm.com), because AVIF copies would break the working tree budget. Never commit an AVIF larger than its WebP:
+  aswm.com), because AVIF copies would break the working tree budget. Second exception: `assets/img/share.jpg` (1200 x 630) is
+  the Open Graph share image and must stay JPEG, because LinkedIn cannot read WebP or AVIF. Rebuild it from product
+  photos rather than screenshots. Never commit an AVIF larger than its WebP:
   browsers prefer AVIF, so a larger one costs visitors bytes (the founder's citation is WebP only for this reason).
   Encode AVIF with sharp or avifenc, never macOS `sips`: Firefox cannot decode `sips` AVIF files.
 - Never commit screenshots, reports, node_modules or unneeded lockfiles. Screenshots are CI artifacts (7 days).
@@ -51,5 +55,6 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 node scripts/check.mjs          # budgets, links, fragments, img sizes, banned words, em dashes, inline styles
 node --test                     # unit tests in tests/
 PW_DIR=/tmp/pw node scripts/qa.mjs   # browser QA; install Playwright in /tmp/pw first (see file header)
+# If Playwright cannot download its browser, add PW_EXECUTABLE=/path/to/chrome (and QA_ENGINES=chromium for qa-devices)
 ```
 Run all three before opening a pull request. Work on a branch; never push to main.

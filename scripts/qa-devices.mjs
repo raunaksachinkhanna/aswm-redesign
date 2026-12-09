@@ -16,8 +16,10 @@ import {fileURLToPath} from 'node:url';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const PAGES = ['index.html', 'blankets.html', 'fabrics.html', 'yarn.html', 'company.html', 'models/sabina.html',
   'models/sunshine-throws.html', 'models/fabric-401.html'];
-const DEVICES = [['iPhone 15 Pro', 'webkit'], ['iPhone SE', 'webkit'], ['iPad Pro 11', 'webkit'], ['iPad Mini landscape', 'webkit'],
+const ALL_DEVICES = [['iPhone 15 Pro', 'webkit'], ['iPhone SE', 'webkit'], ['iPad Pro 11', 'webkit'], ['iPad Mini landscape', 'webkit'],
   ['Pixel 7', 'chromium'], ['Galaxy S9+', 'chromium'], ['Desktop Safari', 'webkit'], ['Desktop Chrome', 'chromium'], ['Desktop Firefox', 'firefox']];
+// QA_ENGINES=chromium (comma-separated) runs a subset, for machines where only Chrome is installed.
+const DEVICES = ALL_DEVICES.filter(([, e]) => !process.env.QA_ENGINES || process.env.QA_ENGINES.split(',').includes(e));
 const TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp',
   '.avif': 'image/avif', '.svg': 'image/svg+xml', '.pdf': 'application/pdf'};
 
@@ -45,7 +47,7 @@ async function main() {
   const browsers = {};
   try {
     for (const [name, engine] of DEVICES) {
-      browsers[engine] ??= await pw[engine].launch();
+      browsers[engine] ??= await pw[engine].launch(engine === 'chromium' && process.env.PW_EXECUTABLE ? {executablePath: process.env.PW_EXECUTABLE} : {});
       const profile = {...pw.devices[name]};
       if (engine === 'firefox') delete profile.isMobile; // Firefox has no mobile emulation
       const ctx = await browsers[engine].newContext(profile);
@@ -71,7 +73,7 @@ async function main() {
       // Touch: every nav link is visible without a tap; the video swaps in its player.
       await page.goto(`${origin}/company.html`);
       const navLinks = await page.evaluate(() => [...document.querySelectorAll('.site-head nav a')].filter(a => a.getClientRects().length > 0).length);
-      if (navLinks !== 4) fail(name, `${navLinks} of 4 nav links visible`);
+      if (navLinks !== 5) fail(name, `${navLinks} of 5 nav links visible`);
       await page.$eval('.video-link', a => a.scrollIntoView());
       await (profile.hasTouch ? page.tap('.video-link') : page.click('.video-link'));
       if (!(await page.$('.video iframe[src*="youtube-nocookie.com/embed/"]'))) fail(name, 'video thumbnail does not open the player');
