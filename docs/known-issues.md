@@ -82,6 +82,15 @@ g/m² ranges), each with a unit test or a check in `scripts/qa.mjs`:
 
 The working tree budget went from 1.8 MB to 1.9 MB for items 40 to 42 (owner's request, 9 Dec 2026).
 
+Redesign on the `redesign-phulkari` branch (9 Dec 2026, owner's request), each checked by `scripts/qa.mjs`:
+
+44. New look, "Khaddar & Floss" (see `DESIGN.md`): Young Serif headings, khaddar, iron, brick, phulkari maroon and
+    floss gold, editorial home hero, ledger tables, one phulkari diamond band motif. Spec sheets recoloured.
+45. Template patterns removed: link arrows, card badges and lifts, stroked step numbers, kicker rules, scroll fades and
+    the facts ticker (with its pause control and QA check). The card check now expects a title underline on focus.
+46. Colour blocks that bleed to the page edge keep a real background colour (QA measures contrast from it), and the
+    diamond bands are sized with container units so they never widen the page.
+
 ## Gaps against the brief
 
 

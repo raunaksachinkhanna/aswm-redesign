@@ -457,10 +457,8 @@ async function focusNotUnderHeader({page, origin}) {
   await page.setViewportSize({width: 1440, height: 900}); // later checks expect the desktop size
 }
 
-// WCAG 2.2.2. n = 1 page. Time O(1), auxiliary space O(1). The ticker moves for more than 5 s, so with motion on a
-// checkbox pauses it (no JavaScript needed); with reduced motion nothing moves and the checkbox is hidden.
-// The form picks the unit for a family chosen by hand, refuses a past delivery date with a reachable message,
-// and accepts today. Card hover effects also show on keyboard focus.
+// n = 1 page. Time O(1), auxiliary space O(1). The form picks the unit for a family chosen by hand, refuses a past delivery date with a reachable message,
+// and accepts today. The card hover effect (title underline) also shows on keyboard focus.
 async function formExtras({page, origin}) {
   const where = 'enquiry form extras';
   await page.goto(`${origin}/company.html#enquiry`);
@@ -491,27 +489,11 @@ async function formExtras({page, origin}) {
   await page.goto(`${origin}/index.html`);
   await page.focus('.families>a');
   await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Tab'); // keyboard focus, so :focus-visible applies
-  const lifted = await page.waitForFunction(() => getComputedStyle(document.activeElement).translate === '0px -5px', null, {timeout: 2000})
+  const lifted = await page.waitForFunction(() => getComputedStyle(document.activeElement.querySelector('h3')).textDecorationLine.includes('underline'), null, {timeout: 2000})
     .then(() => true, () => false); // waits out the 0.4 s lift transition
   if (!lifted) fail('cards', 'a product card shows no hover effect on keyboard focus');
 }
 
-async function tickerPause({page, origin}) {
-  const state = () => page.evaluate(() => getComputedStyle(document.querySelector('.facts-strip'), '::before').animationPlayState);
-  await page.emulateMedia({reducedMotion: 'no-preference'});
-  await page.goto(`${origin}/index.html`);
-  if (!await page.isVisible('.pause')) fail('ticker', 'no visible pause control while the ticker moves');
-  else {
-    await page.check('.pause input');
-    await page.evaluate(() => document.activeElement.blur());
-    await page.mouse.move(0, 0);
-    if (await state() !== 'paused') fail('ticker', 'the pause checkbox does not pause the ticker');
-  }
-  await page.emulateMedia({reducedMotion: 'reduce'});
-  await page.goto(`${origin}/index.html`);
-  if (await page.isVisible('.pause')) fail('ticker', 'pause control shown under reduced motion, where nothing moves');
-  await page.emulateMedia({reducedMotion: null});
-}
 
 // Tender specification matcher. n = blanket rows (31). Time O(n), auxiliary space O(n). Typed figures mark fits and
 // misses, survive a reload through the address, carry into the enquiry form, and Clear restores every row.
@@ -536,7 +518,7 @@ async function specMatcher({page, origin}) {
   if (!(await page.inputValue('#f-msg')).startsWith('Tender specification: size 150 × 200 cm')) fail(where, 'enquiry message not prefilled');
 }
 
-const FLOW_CHECKS = [specMatcher, focusNotUnderHeader, formExtras, tickerPause, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
+const FLOW_CHECKS = [specMatcher, focusNotUnderHeader, formExtras, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

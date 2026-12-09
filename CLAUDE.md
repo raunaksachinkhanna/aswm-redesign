@@ -18,11 +18,15 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 - Never imply UN, ICRC, IFRC, UNICEF, UNHCR or MSF approval.
 - No em dashes in site copy, docs or commit messages. Use commas, colons or full stops.
 - Write to `docs/writing-guide.md`: Indian (British) English, "quotation" not "quote", standard labels and units.
-- Keep the look ("Warp & Weft", owner's request, 29 Nov 2026): system serif headings (Iowan, Palatino, Georgia) and
-  system sans body, no web fonts; raw-wool cream #f2ebdf, indigo ink #1a2142, madder #a3271c; woven background,
-  dashed "stitch" outlines, arch hero, product rail, selvedge stripe (madder, cream, madder) on coloured bands,
-  indigo page heads, a madder quotation band, and ASWM product photos as square swatches. Spec sheets use the same palette. Dark palette in
-  `assets/dark.css` (light/dark switch in the header), motion in `assets/motion.css` (off under reduced motion).
+- Keep the look ("Khaddar & Floss", owner's request, 9 Dec 2026, replacing "Warp & Weft"): headings in Young Serif
+  (one self-hosted 16 KB subset, `assets/fonts/`, SIL OFL; no other web fonts), system sans body; khaddar paper
+  #f6f1e7, iron ink #1c1814, brick #8f2a1a for links and actions, phulkari maroon #5a1612 page heads, floss gold
+  #e3a531; a band of gold phulkari diamonds at the foot of page heads and the top of the footer only; iron mill band
+  and footer; marigold quotation band; ledger-ruled tables; an editorial 12-column home hero; ASWM product photos as
+  square swatches; Amritsar in Gurmukhi (ਅੰਮ੍ਰਿਤਸਰ) beside the English name. No ornament beyond that: no arrows, badges,
+  stroked numbers, tickers, hover lifts or scroll fades (see `DESIGN.md`). Spec sheets use the same palette. Dark
+  palette in `assets/dark.css` (light/dark switch in the header), motion in `assets/motion.css` (page transitions,
+  hero photo and header shade only; off under reduced motion).
 
 ## Engineering standards
 - Correctness first, then complexity. Above every function: `n = ... Time O(...), auxiliary space O(...). Trade-off: ...`
