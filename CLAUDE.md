@@ -19,15 +19,18 @@ product tables by `node scripts/build-model-pages.mjs`, with a PDF spec sheet ea
 - No em dashes in site copy, docs or commit messages. Use commas, colons or full stops.
 - Write to `docs/writing-guide.md`: Indian (British) English, "quotation" not "quote", standard labels and units.
 - Keep the look ("Sample Room", owner's request, 9 Dec 2026, replacing "Khaddar & Floss" and "Warp & Weft"): a
-  stark gallery. White walls #fff, black ink #0b0b0b, muted #5c5c5c, signal red #d4351c only for the current page,
-  matcher fits and button hover; system grotesk throughout (Helvetica Neue, Arial), headlines huge and tight;
+  stark gallery. White walls #fff, black ink #0b0b0b, muted #5c5c5c; a Van Gogh night palette as the only colour
+  beyond the products: ultramarine #2337a8 for the current page, matcher fits and button hover, chrome yellow
+  #f2b705 for swatch tags and the fibre field button. Home has "Fig. 1", a full-width live painting of wool fibres
+  (`assets/fibres.js`, night blue #0e1848) that the pointer stirs and "Card the fibres" straightens; it paints one
+  still frame under reduced motion and pauses off screen. Never copy a specific painting; system grotesk throughout (Helvetica Neue, Arial), headlines huge and tight;
   typewriter monospace for tags, labels, kickers and captions, like the paper tickets on mill samples; 1 px black grid
   lines instead of ornament; an edge-to-edge swatch wall of ASWM product photos whose typewriter tags appear on hover
   (always shown on touch); black mill band and footer; no web fonts. Amritsar in Gurmukhi (ਅੰਮ੍ਰਿਤਸਰ) beside the
   English name. No ornament beyond that: no arrows, badges, stroked numbers, tickers, hover lifts or scroll fades
   (see `DESIGN.md`). Spec sheets use the same palette. Dark palette in `assets/dark.css` (light/dark switch in the
   header), motion in `assets/motion.css` (page transitions, hero photo and header shade only; off under reduced
-  motion).
+  motion) plus the fibre field.
 
 ## Engineering standards
 - Correctness first, then complexity. Above every function: `n = ... Time O(...), auxiliary space O(...). Trade-off: ...`

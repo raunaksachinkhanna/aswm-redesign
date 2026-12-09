@@ -518,7 +518,31 @@ async function specMatcher({page, origin}) {
   if (!(await page.inputValue('#f-msg')).startsWith('Tender specification: size 150 × 200 cm')) fail(where, 'enquiry message not prefilled');
 }
 
-const FLOW_CHECKS = [specMatcher, focusNotUnderHeader, formExtras, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue];
+// Fig. 1, the fibre field. n = fibres (at most 2,400). Time O(n) per frame, auxiliary space O(n). With JavaScript the
+// section shows, the canvas has paint, and the toggle cards and releases the fibres; under reduced motion a still
+// frame is painted and no animation frame keeps running.
+async function fibreField({page, origin}) {
+  const where = 'fibre field';
+  await page.goto(`${origin}/index.html`);
+  if (!(await page.isVisible('.fibres canvas'))) return fail(where, 'section not shown with JavaScript');
+  await page.locator('.fibres').scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
+  const lit = () => page.evaluate(() => { const c = document.querySelector('.fibres canvas'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 0; i < d.length; i += 64) if (d[i] > 120 || d[i + 1] > 120) n++; return n; });
+  if ((await lit()) < 20) fail(where, 'canvas has no fibres painted');
+  await page.click('.fib-btn');
+  if (await page.getAttribute('.fib-btn', 'aria-pressed') !== 'true') fail(where, 'toggle does not report pressed');
+  await page.click('.fib-btn');
+  if (await page.getAttribute('.fib-btn', 'aria-pressed') !== 'false') fail(where, 'toggle does not release');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.goto(`${origin}/index.html`); await page.locator('.fibres').scrollIntoViewIfNeeded(); await page.waitForTimeout(300);
+  if ((await lit()) < 20) fail(where, 'no still frame under reduced motion');
+  const moving = await page.evaluate(() => new Promise(done => { let n = 0; const c = document.querySelector('.fibres canvas'), x = c.getContext('2d');
+    const a = x.getImageData(0, 0, 40, 40).data.join(); setTimeout(() => done(a !== x.getImageData(0, 0, 40, 40).data.join()), 500); }));
+  if (moving) fail(where, 'still animating under reduced motion');
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+}
+
+const FLOW_CHECKS = [specMatcher, focusNotUnderHeader, formExtras, enquiryErrorSummary, keyboardFocus, mobileMenu, enquiryPrefill, videoThumbnail, darkMode, themeFollowsDevice, motionSafe, orderEstimate, themeIgnoresBadValue, fibreField];
 
 async function main() {
   const engine = ENGINE; // chromium (Chrome, Edge, Android), webkit (Safari), firefox

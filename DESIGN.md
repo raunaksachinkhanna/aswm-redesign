@@ -14,9 +14,9 @@ huge confident type, strict grid lines, real photography, almost no interface ch
 
 ## System
 
-- **Colour**, measured contrast: ink on white 19.7:1; muted on white 6.7:1 and on cells 6.1:1; white on signal red
-  4.9:1 (large button text only); muted on black 8.3:1. Dark: ink 17.6:1, muted 7.8:1, black on signal red 7.0:1.
-  Signal red marks only the current page, matcher fits and button hover.
+- **Colour**, measured contrast: ink on white 19.7:1; muted on white 6.7:1 and on cells 6.1:1; white on ultramarine
+  9.6:1; black on chrome yellow 10.8:1; fibre caption on night blue 10.8:1; muted on black 8.3:1. Dark: ink 17.6:1,
+  muted 7.8:1, black on periwinkle 9.5:1. Ultramarine marks only the current page, matcher fits and button hover.
 - **Type**: system grotesk (Helvetica Neue, Helvetica, Arial) at 500 weight with tight tracking for headings, up to
   10rem on the home page; system monospace for tags, labels, kickers and captions. No web fonts, so text appears at
   once and costs no bytes. Gurmukhi uses the device's font.
@@ -25,6 +25,20 @@ huge confident type, strict grid lines, real photography, almost no interface ch
   keyboard focus, and is always visible on touch screens, where there is no hover.
 - **Motion**: page transitions, the theme reveal, the opening photograph, the header shade, the swatch zoom. Off under
   reduced motion.
+
+## Fig. 1: the fibre field
+
+Inspired by SCAD's habit of putting the work itself at the centre of the page, and by Van Gogh's brushwork: short,
+directional strokes in ultramarine, cobalt, chrome yellow and white that follow a swirling current. On a woollen mill
+site the strokes are wool fibres. Move the pointer across them and they spiral around it; press "Card the fibres" and
+they straighten into parallel lines, which is what the carding machine does before spinning. It is a live painting,
+not a copy of any painting.
+
+- `assets/fibres.js`: about 2,400 strokes at most, drawn as five paths a frame (one per colour); paused off screen and
+  in hidden tabs; device pixel ratio capped at 2; one still frame under reduced motion; hidden without JavaScript.
+- The canvas is decorative (`aria-hidden`); the caption and the toggle button are real text and a real control.
+- The same palette becomes the site's only accent: ultramarine for actions and the current page, chrome yellow for
+  swatch tags.
 
 ## Mobile first
 

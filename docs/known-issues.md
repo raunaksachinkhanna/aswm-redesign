@@ -91,6 +91,9 @@ Revamp on the `revamp-sample-room` branch (9 Dec 2026, owner's request; replaces
     are always visible on touch screens.
 46. Template patterns removed: link arrows, card badges and lifts, stroked step numbers, kicker rules, scroll fades and
     the facts ticker (with its pause control and QA check). The card check now expects a title underline on focus.
+47. Fig. 1, the fibre field on the home page (`assets/fibres.js`, `tests/fibres.test.mjs`, `fibreField` in QA): a live
+    Van Gogh-palette painting of wool fibres that the pointer stirs and a button cards straight. Accent colour moved
+    from signal red to ultramarine, with chrome yellow swatch tags.
 
 ## Gaps against the brief
 

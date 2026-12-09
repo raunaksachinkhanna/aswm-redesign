@@ -1,7 +1,7 @@
 /* ASWM "Sample Room": white walls, black type, grid lines in place of ornament, typewriter tags like the paper
    tickets pinned to mill samples. The products bring the colour. Tokens: bg wall, sf cell, tn tint, ink, mu muted,
    hi signal red (current page, fits), bd/bi/bm/br black band and its text, muted and rules. Also dark.css, motion.css. */
-:root{color-scheme:light;--bg:#fff;--sf:#f5f5f3;--tn:#ededeb;--ink:#0b0b0b;--mu:#5c5c5c;--ac:#0b0b0b;--hi:#d4351c;--on:#fff;--er:#b3261e;--ru:#d9d9d6;--ln:#0b0b0b;--fc:#1f5fd1;--bd:#0b0b0b;--bi:#fff;--bm:#a8a8a8;--br:#2e2e2e;--fd:#8a8a8a;--gd:#0b0b0b;--se:"Helvetica Neue",Helvetica,Arial,"Nimbus Sans","Liberation Sans",system-ui,sans-serif;--mo:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--e:cubic-bezier(.2,.7,.2,1);interpolate-size:allow-keywords}
+:root{color-scheme:light;--bg:#fff;--sf:#f5f5f3;--tn:#ededeb;--ink:#0b0b0b;--mu:#5c5c5c;--ac:#0b0b0b;--hi:#2337a8;--yl:#f2b705;--on:#fff;--er:#b3261e;--ru:#d9d9d6;--ln:#0b0b0b;--fc:#1f5fd1;--bd:#0b0b0b;--bi:#fff;--bm:#a8a8a8;--br:#2e2e2e;--fd:#8a8a8a;--gd:#0b0b0b;--se:"Helvetica Neue",Helvetica,Arial,"Nimbus Sans","Liberation Sans",system-ui,sans-serif;--mo:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;--e:cubic-bezier(.2,.7,.2,1);interpolate-size:allow-keywords}
 *{box-sizing:border-box}
 html{scroll-padding-top:6rem}
 body{margin:0;overflow-x:clip;container-type:inline-size;color:var(--ink);background:var(--bg);font:17px/1.55 var(--se)}
@@ -31,14 +31,14 @@ p{text-wrap:pretty}
 .nav a{text-decoration:none;font-size:.95rem;padding:.3rem 0;border-bottom:2px solid #0000;transition:border-color .2s}
 .nav a:hover{border-color:var(--ink)}
 .nav a[aria-current]{border-color:var(--hi)}
-.nav .nav-q{background:var(--ink);color:var(--on);padding:.5rem .9rem;border:0;transition:background-color .2s}
-.nav .nav-q:hover{background:var(--hi)}
+.nav .nav-q{background:var(--ink);color:var(--on);padding:.5rem .9rem;border:0}
+.nav .nav-q:hover{background:var(--hi);transition:background-color .2s}
 .theme{display:grid;place-items:center;width:38px;height:38px;margin-left:.4rem;border:1px solid var(--ink);border-radius:50%;background:none;color:var(--ink);cursor:pointer}
 .theme::before{content:"";width:16px;height:16px;border:2px solid;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,#0000 0);transition:rotate .5s var(--e);forced-color-adjust:none}
 .theme[aria-pressed=true]::before{rotate:180deg}
 /* Type helpers: tags are typewriter text */
-.btn,#copy{display:inline-flex;background:var(--ink);color:var(--on);padding:1rem 1.5rem;border:0;font:500 .95rem/1.3 var(--se);text-decoration:none;cursor:pointer;transition:background-color .2s}
-.btn:hover,#copy:hover{background:var(--hi);color:var(--on)}
+.btn,#copy{display:inline-flex;background:var(--ink);color:var(--on);padding:1rem 1.5rem;border:0;font:500 .95rem/1.3 var(--se);text-decoration:none;cursor:pointer}
+.btn:hover,#copy:hover{background:var(--hi);color:var(--on);transition:background-color .2s}
 .kicker,.go,.req,.small,figcaption,.note,.privacy,.trust dt,thead th,.crumbs,.swatches span,.facts-strip dt{font-family:var(--mo);font-size:.8rem;letter-spacing:0;line-height:1.5}
 .kicker{color:var(--mu);margin:0 0 1.4rem}
 .kicker [lang=pa]{color:var(--ink);margin-right:.8rem}
@@ -154,7 +154,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sf);border:1px 
 .estimate{max-width:26rem;margin:0 0 1.2rem}.estimate output{display:block;min-height:1lh;margin-top:.5rem;font-weight:500}
 .model-more{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:1px;margin-top:1.4rem;max-width:440px}
 .siblings{display:flex;flex-wrap:wrap;gap:.5rem;list-style:none;padding:0;margin:0 0 1.6rem}
-.siblings a{display:block;padding:.5rem .9rem;text-decoration:none;border:1px solid var(--ink);transition:background-color .2s,color .2s}
+.siblings a{display:block;padding:.5rem .9rem;text-decoration:none;border:1px solid var(--ink)}
 .siblings a:hover{background:var(--ink);color:var(--on)}
 .site-foot{padding:4.5rem 0 2.5rem;font-size:.95rem}
 .site-foot .wrap{align-items:start;gap:2rem}
@@ -223,7 +223,15 @@ th,td{padding:.5rem .6rem .5rem 0}
 .swatches a{position:relative;display:block;overflow:hidden;aspect-ratio:1;text-decoration:none;color:var(--ink);background:var(--tn)}
 .swatches img{display:block;width:100%;height:100%;object-fit:cover;scale:1.3;transition:scale .9s var(--e)}
 .swatches a:hover img,.swatches a:focus-visible img{scale:1.5}
-.swatches span{position:absolute;left:.6rem;bottom:.6rem;padding:.25rem .5rem;background:#fff;color:#0b0b0b;border:1px solid #0b0b0b;transition:opacity .25s,translate .25s var(--e)}
+.swatches span{position:absolute;left:.6rem;bottom:.6rem;padding:.25rem .5rem;background:var(--yl);color:#0b0b0b;border:1px solid #0b0b0b;transition:opacity .25s,translate .25s var(--e)}
 @media(hover:hover){.swatches a:not(:hover,:focus-visible) span{opacity:0;translate:0 .4rem}}
 .page-head .swatches{grid-template-columns:repeat(2,minmax(0,1fr));width:min(100%,440px);justify-self:end;margin:0}
 @media(max-width:760px){.swatches{grid-template-columns:repeat(2,minmax(0,1fr))}.page-head .swatches{justify-self:start}}
+/* Fig. 1, the fibre field: a live painting in a night-sky palette (fibres.js) */
+.fibres{background:#0e1848;color:#f4f1e8;margin-inline:calc(50% - 50cqw)}
+.fibres canvas{display:block;width:100%;height:clamp(300px,56vh,600px);touch-action:pan-y;cursor:crosshair}
+.fibres .wrap{width:min(94cqw,1400px)}
+.fib-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem 2rem;padding:1rem 0 1.2rem;flex-wrap:wrap}
+.fib-cap{font:.8rem/1.6 var(--mo);margin:0;color:#c9cdea;max-width:72ch}
+.fib-btn{font:500 .95rem/1.2 var(--se);background:#f2b705;color:#0b0b0b;border:0;padding:.85rem 1.3rem;cursor:pointer}
+.fib-btn[aria-pressed=true]{background:#f4f1e8}
