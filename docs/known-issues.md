@@ -94,6 +94,11 @@ Revamp on the `revamp-sample-room` branch (9 Dec 2026, owner's request; replaces
 47. Fig. 1, the fibre field on the home page (`assets/fibres.js`, `tests/fibres.test.mjs`, `fibreField` in QA): a live
     Van Gogh-palette painting of wool fibres that the pointer stirs and a button cards straight. Accent colour moved
     from signal red to ultramarine, with chrome yellow swatch tags.
+48. Consistency pass (10 Dec 2026): one grid-line pattern (dividers between cells, first cell flush with its heading)
+    for facts, product families and mill steps; no stacked rules under the facts or on the spec-sheet example; one gap
+    between consecutive sections instead of two; a neutral square holds the photo slot for models without a photo so
+    names line up; one h3 size; two button sizes (52 px primary, 44 px secondary); "Company & Contact" matches the
+    other pages on the case study.
 
 ## Gaps against the brief
 
