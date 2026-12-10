@@ -94,6 +94,11 @@ Revamp on the `revamp-sample-room` branch (9 Dec 2026, owner's request; replaces
 47. Fig. 1, the fibre field on the home page (`assets/fibres.js`, `tests/fibres.test.mjs`, `fibreField` in QA): a live
     Van Gogh-palette painting of wool fibres that the pointer stirs and a button cards straight. Accent colour moved
     from signal red to ultramarine, with chrome yellow swatch tags.
+49. The founder's citation is now 2x (1872 x 3914 px, 255 KB, owner's request 10 Dec 2026), made from the 936 px scan
+    without generative upscaling: Lanczos 2x, levels from the scan's own histogram (paper to white, ink to black,
+    gamma 1.35), unsharp mask, near-white and near-black flattened, four grey levels, lossless WebP. Letterforms are
+    the scan's own; nothing is redrawn. It still displays at 936 px wide, lazy-loaded. A higher-resolution original
+    from ASWM would replace it.
 
 ## Gaps against the brief
 
